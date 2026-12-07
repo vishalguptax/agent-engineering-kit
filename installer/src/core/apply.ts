@@ -155,6 +155,7 @@ function ensureDir(target: Target, dir: string): string[] {
 
 function updateEntries(record: InstallRecord, plan: Plan, writes: FileWrite[], backup: { dir: string; paths: Set<string> } | null) {
   for (const action of plan.actions) {
+    if (action.userOwned) continue;
     const write = writes.find((w) => w.action === action);
     if (action.dropEntry || write?.content === null) {
       removeEntry(record, action.path);

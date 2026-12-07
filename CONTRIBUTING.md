@@ -3,7 +3,7 @@
 Thanks for helping. This repo has two parts:
 
 - **`kit/`**: what gets installed into people's projects (rules, the AGENTS.md block, agents, skills, the format hook, the pre-commit check). It's Markdown written once for every tool, a Node script and a POSIX `sh` script.
-- **`installer/`**: the tool that installs it (GUI, terminal wizard, CLI). It's TypeScript on Node.js 18+, with no runtime dependencies.
+- **`installer/`**: the tool that installs it (quick setup, guided terminal steps, CLI). It's TypeScript on Node.js 18+, with no runtime dependencies.
 
 Work the way the kit asks agents to work (see [`kit/rules/RULES.md`](kit/rules/RULES.md)): plan first, make small focused changes, test first for logic, verify for real, and explain *why* in commits and PRs.
 
@@ -14,8 +14,8 @@ cd installer
 npm install          # dev tools only: typescript, tsx, @types/node
 npm test             # all tests (node:test)
 npm run typecheck
-npm run dev          # run the GUI from source
-npx tsx src/index.ts --terminal          # terminal wizard from source
+npm run dev          # quick setup from source (run it in a scratch project folder)
+npx tsx src/index.ts --terminal          # guided steps from source
 npx tsx src/index.ts --target /tmp/x --dry-run
 ```
 
@@ -77,22 +77,22 @@ Tools are data. Only a new *format* needs code.
 
 ## Change the installer
 
-- **Core logic** lives in `installer/src/core/`: scan, plan, apply, merge, uninstall, the record and path safety. It has no UI code, and the three front ends (`src/cli.ts`, `src/wizard.ts`, `src/server/` + `ui/`) only call into it. Keep it that way.
+- **Core logic** lives in `installer/src/core/`: scan, plan, apply, merge, uninstall, the record and path safety. It has no UI code, and the front ends (`src/cli.ts` for flags, `src/wizard.ts` for the quick setup and the guided steps) only call into it. Keep it that way.
 - **Write the test first** for any logic change. Fixtures for the five project shapes (empty, existing settings, AGENTS.md only, already installed, invalid settings) are in `installer/test/fixtures.ts`.
 - **Treat the target project as untrusted.** Read and write only through `resolveInside` / `readTargetFile`, and never trust paths from `.agent-kit/install.json` without validating them. `installer/test/security.test.ts` holds the regression tests; add one for any new file operation.
 - **No runtime dependencies.** If you think one is needed, open an issue first explaining why.
 
-## Change the UI
+## Change the website
 
-[`DESIGN.md`](DESIGN.md) is the design system, in the [DESIGN.md format](https://github.com/google-labs-code/design.md). Follow it, and change tokens in `DESIGN.md` and `installer/ui/style.css` together; `installer/test/design.test.ts` checks they match. Check every UI change in a real browser in light mode, dark mode and at phone width.
+The website lives in `site/`; [`site/DESIGN.md`](site/DESIGN.md) is its design system. Check every change in a real browser in light mode, dark mode and at phone width.
 
 ## Releasing
 
-The repo root is the npm package; `files` in the root `package.json` limits it to the built installer, its UI, the manifest and `kit/`.
+The repo root is the npm package; `files` in the root `package.json` limits it to the built installer, the manifest and `kit/`.
 1. Bump `version` in `package.json` and `kitVersion` in `installer/kit.manifest.json`, and add a CHANGELOG entry.
 2. Check the contents with `npm pack --dry-run`, and try the tarball: `npx ./agent-engineering-kit-<version>.tgz --target /tmp/try --dry-run`.
 3. Run `npm publish`. `prepublishOnly` rebuilds `dist/`, regenerates the docs and runs the tests first.
 
 ## Pull requests
 
-Keep each PR to one concern. Describe what changed and why, how you tested it (commands plus results, screenshots for UI), and any risks. The kit's `/ship` skill writes this for you.
+Keep each PR to one concern. Describe what changed and why, how you tested it (commands plus results, screenshots for UI), and any risks. The kit's `/ship-change` skill writes this for you.

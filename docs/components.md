@@ -6,9 +6,11 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship, /learn, project-conventions skill, Auto-format hook, Secret guard |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| everything | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
+| everything | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
+| harness-lite | kickoff skill, harness-setup skill, Stop-gate hook, Anti-cheat checks |
+| harness-full | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -29,7 +31,7 @@ Dependencies are added automatically; required components are always installed.
 
 `instructions` · A short block in AGENTS.md that switches the rules on for every tool.
 
-- **What it is:** Adds a marked block to AGENTS.md, which almost every AI coding tool reads: the core rules as short, checkable lines (about 600 tokens), what "done" means, and when to use the feature, quick-fix, verify-change, ship and learn skills. Claude Code gets a one-line @AGENTS.md import in CLAUDE.md, and Gemini CLI a one-line setting, so they read it too. The block sits between marker comments, so it can be updated or removed cleanly.
+- **What it is:** Adds a marked block to AGENTS.md, which almost every AI coding tool reads: the core rules as short, checkable lines (about 700 tokens), what "done" means, when the agent may ask you things (the decision gates), and when to use the kickoff, feature, quick-fix, verify-change, ship and learn skills. Claude Code gets a one-line @AGENTS.md import in CLAUDE.md, and Gemini CLI a one-line setting, so they read it too. The block sits between marker comments, so it can be updated or removed cleanly.
 - **When it's used:** Your tools load it at the start of every session.
 - **Example:** `Open AGENTS.md after install: the block is between <!-- agent-engineering-kit:start --> and <!-- agent-engineering-kit:end -->.`
 - **Also installs:** Engineering rules
@@ -60,7 +62,7 @@ Dependencies are added automatically; required components are always installed.
 `security-reviewer` · A read-only security audit of the current change.
 
 - **What it is:** An agent that checks the diff for leaked secrets, injection, XSS, missing auth checks, path traversal, unsafe dependencies and similar issues, and reports only concrete findings.
-- **When it's used:** For changes that touch auth, user input, APIs, files, secrets, payments or dependencies. /feature and /ship call it when relevant.
+- **When it's used:** For changes that touch auth, user input, APIs, files, secrets, payments or dependencies. /feature and /ship-change call it when relevant.
 - **Example:** `"Have the security-reviewer look at this diff."`
 - **Installs:** the `security-reviewer` agent in each selected tool's agent format, plus `.agent-kit/agents/security-reviewer.md`
 
@@ -87,7 +89,7 @@ Dependencies are added automatically; required components are always installed.
 `silent-failure-hunter` · Finds errors that get swallowed or hidden in the change.
 
 - **What it is:** A read-only reviewer that looks for empty catches, ignored error codes, unawaited promises, and fallbacks that make a failure look like success, and reports each with a concrete fix.
-- **When it's used:** When reviewing changes with error handling, I/O, network, parsing, or async code. /feature and /ship call it when relevant.
+- **When it's used:** When reviewing changes with error handling, I/O, network, parsing, or async code. /feature and /ship-change call it when relevant.
 - **Example:** `"Run the silent-failure-hunter on this diff."`
 - **Installs:** the `silent-failure-hunter` agent in each selected tool's agent format, plus `.agent-kit/agents/silent-failure-hunter.md`
 
@@ -96,7 +98,7 @@ Dependencies are added automatically; required components are always installed.
 `test-analyzer` · Checks that the tests really prove the change works.
 
 - **What it is:** A read-only reviewer that maps every changed behavior to the tests that cover it, flags missing edge cases and error paths, and catches skipped, weakened or flaky tests.
-- **When it's used:** Before declaring a change done or opening a PR. /feature and /ship call it on every change.
+- **When it's used:** Before declaring a change done or opening a PR. /feature and /ship-change call it on every change.
 - **Example:** `"Have the test-analyzer check coverage for this change."`
 - **Installs:** the `test-analyzer` agent in each selected tool's agent format, plus `.agent-kit/agents/test-analyzer.md`
 
@@ -143,16 +145,16 @@ Dependencies are added automatically; required components are always installed.
 - **Needs (not installed by the tool):** Optional: Matt Pocock's diagnosing-bugs skill for hard failures.
 - **Installs:** the `verify-change` skill in each selected tool's skills folder
 
-### /ship
+### /ship-change
 
-`ship` · Focused commits and a pull request description.
+`ship-change` · Focused commits and a pull request description.
 
 - **What it is:** Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.
 - **When it's used:** When you're ready to commit.
-- **Example:** `/ship pr`
+- **Example:** `/ship-change pr`
 - **Also installs:** /verify-change, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent
 - **Needs (not installed by the tool):** Optional: Matt Pocock's code-review skill for the review gate.
-- **Installs:** the `ship` skill in each selected tool's skills folder
+- **Installs:** the `ship-change` skill in each selected tool's skills folder
 
 ### /learn
 
@@ -172,6 +174,26 @@ Dependencies are added automatically; required components are always installed.
 - **Example:** `"Use the project-conventions skill and fill in the project section of CLAUDE.md."`
 - **Also installs:** Engineering rules
 - **Installs:** the `project-conventions` skill in each selected tool's skills folder
+
+### harness-setup skill
+
+`harness-setup` · Asks you once how the agent should work in this project, and remembers it as your Harness Profile.
+
+- **What it is:** A skill that asks at most 6 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and the token budget. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .agent-kit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.
+- **When it's used:** Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.
+- **Example:** `"Set up my harness settings" → 6 questions → AGENTS.md gets your Harness Profile.`
+- **Also installs:** Engineering rules
+- **Installs:** the `harness-setup` skill in each selected tool's skills folder
+
+### kickoff skill
+
+`kickoff` · Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.
+
+- **What it is:** A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. It also adds the decision-gate rules (when the agent may ask you, and when it must not) to the AGENTS.md block and the rulebook.
+- **When it's used:** Automatically, before the first edit of a feature or multi-file change.
+- **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
+- **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
+- **Installs:** the `kickoff` skill in each selected tool's skills folder
 
 ## Hooks & Safety
 
@@ -203,3 +225,36 @@ Dependencies are added automatically; required components are always installed.
 - **Example:** `git commit → "check test: npm test … FAILED" → the commit is stopped until the tests pass.`
 - **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
 - **Installs:** `.agent-kit/check.sh`, `.agent-kit/checks.conf`, `.agent-kit/protected`, and a git pre-commit hook when it's safe to add
+
+### Anti-cheat checks
+
+`anti-cheat` · Fails the checks when a change silences an error or skips or deletes a test instead of fixing it.
+
+- **What it is:** A small script, .agent-kit/anti-cheat.sh, that the pre-commit checks run. It looks only at the lines a change adds and fails on new suppression comments (such as @ts-ignore, @ts-expect-error, eslint-disable, # noqa, # type: ignore, nolint, @SuppressWarnings), newly skipped tests (such as it.skip, xit, pytest.skip, @Disabled, @Ignore, t.Skip) and deleted test files. When one is intended, add "agent-kit: allow" and the reason to that line, or list a deleted test in .agent-kit/anti-cheat.allow, so a reviewer sees it. It's a tripwire, not a guarantee: renamed tests, emptied tests or edited test-runner config aren't caught, so the reviewer agents still matter.
+- **When it's used:** Whenever the checks run: on every commit, when the verify skill runs, and at the stop-gate if it's installed.
+- **Example:** `An agent adds // @ts-ignore → "anti-cheat: new suppression: src/api.ts:42" → the commit is stopped until the error is really fixed.`
+- **Also installs:** Pre-commit checks
+- **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
+- **Installs:** `.agent-kit/anti-cheat.sh`, which `.agent-kit/check.sh` runs (project installs only)
+
+### Stop-gate hook
+
+`stop-gate` · Keeps the agent working while the project's checks fail, instead of letting it say "done".
+
+- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, so a question-and-answer turn costs nothing.
+- **When it's used:** Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.
+- **Example:** `The agent says it's done → the tests fail → "The project's checks fail … (stop-gate block 1 of 3)" → it fixes the test and finishes.`
+- **Also installs:** Pre-commit checks
+- **Needs (not installed by the tool):** Node.js 18+ (the hook is a small Node script); git
+- **Installs:** `.agent-kit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)
+
+### Continuous checks hook
+
+`sense-hook` · After each edit, runs your quick checks and tells the agent only what failed.
+
+- **What it is:** A small Node script plus an after-edit hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Augment). After each edit it runs the [fast] checks in .agent-kit/checks.conf (lint, type-check), on just the edited file where the tool says which file it was, and sends back only the failures, trimmed to 40 lines. A passing check costs nothing. It runs only when your Harness Profile asks for continuous checking (or in Strict mode), so the default stays a single final check that saves tokens.
+- **When it's used:** After every file edit, when .agent-kit/harness.conf says "verification: continuous" or "mode: strict".
+- **Example:** `The agent edits api.ts → "check lint FAILED: npx eslint src/api.ts … 'user' is never used" → it fixes it right away instead of at the end.`
+- **Also installs:** Pre-commit checks
+- **Needs (not installed by the tool):** Node.js 18+ (the hook is a small Node script)
+- **Installs:** `.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)

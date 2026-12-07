@@ -447,7 +447,7 @@ function renderHeader(page) {
         <li>Edition <span data-bake="version">0.0.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">0</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -812,7 +812,7 @@ export function renderLlms(pages, data) {
     "",
     `> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the habits of a careful senior engineer: plan first, make surgical changes, verify with evidence, simplify and review. A safe installer (\`npx ${PACKAGE}\`) puts it into any project in the format of each of ${data.toolCount} AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.`,
     "",
-    "The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 600 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
+    "The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
     "",
     "## Pages",
     "",

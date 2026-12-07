@@ -37,10 +37,10 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.2.3</span></li>
+        <li>Edition <span data-bake="version">1.3.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -68,7 +68,7 @@
     <div class="page-head">
       <p class="label">Rules</p>
       <h1>The rules your agent reads every session.</h1>
-      <p class="lead">The kit adds one marked block to <code>AGENTS.md</code>, which almost every AI coding tool reads. It holds the core rules as short pass/fail lines, about 600 tokens, so it costs little in every session. Everything longer lives in a rulebook that skills and agents open one section at a time.</p>
+      <p class="lead">The kit adds one marked block to <code>AGENTS.md</code>, which almost every AI coding tool reads. It holds the core rules as short pass/fail lines, about 700 tokens, so it costs little in every session. Everything longer lives in a rulebook that skills and agents open one section at a time.</p>
     </div>
 
     <section class="section" aria-labelledby="block-title">
@@ -82,7 +82,7 @@
       <article class="document" aria-label="The kit's block in AGENTS.md">
         <p class="document-head label"><span>AGENTS.md</span><span>Engineering rules (Agent Engineering Kit)</span></p>
         <div class="prose"><!-- bake:always-on -->
-<p>These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in <code>.agent-kit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git.</p>
+<p>These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in <code>.agent-kit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.</p>
 <p><strong>Before coding</strong></p>
 <ul>
 <li>If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.</li>
@@ -90,6 +90,12 @@
 <li>Read the code you'll change, and 2–3 existing files of the same kind; match their style and patterns.</li>
 <li>Use only APIs you have confirmed exist in the installed versions.</li>
 <li>Write down what &quot;done&quot; means as checks that pass or fail: a test, a command and its output, an observable result.</li>
+</ul>
+<p><strong>When to ask</strong> (§11)</p>
+<ul>
+<li>Follow the <code>## Harness Profile</code> section, if present. Start non-trivial work with the <strong>kickoff</strong> skill: one message, only what the Profile doesn't decide.</li>
+<li>Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.</li>
+<li>Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.</li>
 </ul>
 <p><strong>While coding</strong></p>
 <ul>
@@ -109,7 +115,7 @@
 </ul>
 <p><strong>Workflows</strong></p>
 <ul>
-<li>Features or multi-file changes: the <strong>feature</strong> skill. Small, contained fixes: the <strong>quick-fix</strong> skill. Before saying done: the <strong>verify-change</strong> skill. To commit: the <strong>ship</strong> skill. For anything non-trivial, align with me before coding.</li>
+<li>Features or multi-file changes: the <strong>feature</strong> skill. Small, contained fixes: the <strong>quick-fix</strong> skill. Before saying done: the <strong>verify-change</strong> skill. To commit: the <strong>ship-change</strong> skill. For anything non-trivial, align with me before coding.</li>
 <li>When a skill says &quot;use the X agent&quot;: delegate to your tool's X sub-agent if it has one; otherwise read <code>.agent-kit/agents/X.md</code> and do that work yourself, in a separate pass.</li>
 <li>When I correct a mistake, propose a lasting fix with the <strong>learn</strong> skill.</li>
 </ul>
@@ -137,6 +143,7 @@
         <li><span class="num">§8</span> Review Checklist (run before presenting any change)</li>
         <li><span class="num">§9</span> Debugging</li>
         <li><span class="num">§10</span> Git, Commits &amp; Pull Requests</li>
+        <li><span class="num">§11</span> Decision Gates (when to ask the human)</li>
       </ol>
       <!-- /bake:rulebook -->
     </section>

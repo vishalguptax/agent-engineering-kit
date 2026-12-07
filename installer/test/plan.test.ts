@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { applyPlan } from "../src/core/apply.js";
+import { hashText, readRecord } from "../src/core/record.js";
 import path from "node:path";
 import { INSTALLER_ROOT, loadManifest } from "../src/core/manifest.js";
 import { planInstall, type Action } from "../src/core/plan.js";
-import { presetSelection } from "../src/core/resolve.js";
+import { presetSelection, resolveSelection } from "../src/core/resolve.js";
 import { globalTarget, projectTarget } from "../src/core/target.js";
 import { markersFor } from "../src/core/text-block.js";
 import type { ToolId } from "../src/tools/profiles.js";
@@ -136,7 +138,7 @@ test("every kit doc path that installed skills, agents and instructions mention 
   for (const [tools, preset] of [[["claude-code"], "everything"], [["codex", "cursor"], "everything"], [["windsurf", "zed"], "recommended"], [["claude-code"], "minimal"]] as [ToolId[], string][]) {
     const actions = plan(makeFixture("empty"), tools, presetSelection(manifest, preset)).actions;
     const installed = new Set(actions.map((a) => a.path));
-    const mentioned = actions.flatMap((a) => a.after?.match(/\.agent-kit\/[\w./-]+\.md/g) ?? []).filter((p) => !p.endsWith("/X.md"));
+    const mentioned = actions.flatMap((a) => a.after?.match(/\.agent-kit\/[\w./-]+\.md/g) ?? []).filter((p) => !p.endsWith("/X.md") && !p.endsWith("/NNN-handoff.md"));
     const missing = [...new Set(mentioned)].filter((p) => !installed.has(p));
     assert.deepEqual(missing, [], `${tools.join("+")} (${preset}): mentioned but not installed`);
   }
@@ -192,4 +194,26 @@ test("plans in docs/plans/ from an earlier version: the preview says how to keep
   writeFileSync(path.join(dir, "AGENTS.md"), "## Workflow Preferences\n- Plans: docs/plans/\n");
   assert.equal(hint(), undefined, "AGENTS.md already says where");
   assert.equal(plan(makeFixture("empty"), ["claude-code"]).notes.find((n) => n.includes("docs/plans/")), undefined, "no old plans, no note");
+});
+
+test("updating a 1.2 install replaces the ship skill with ship-change (Claude Code won't load a project /ship)", () => {
+  const dir = makeFixture("empty");
+  const target = projectTarget(dir);
+  const first = planInstall({ manifest, target, selected: ["rules", "ship-change"], tools: ["claude-code"], homeDir: tempDir("kit-home-") });
+  applyPlan({ manifest, plan: first });
+  const old = "---\nname: ship\ndescription: x\n---\nold\n";
+  mkdirSync(path.join(dir, ".claude/skills/ship"), { recursive: true });
+  writeFileSync(path.join(dir, ".claude/skills/ship/SKILL.md"), old);
+  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const record = JSON.parse(readFileSync(recordFile, "utf8"));
+  record.components = record.components.map((id: string) => (id === "ship-change" ? "ship" : id));
+  record.filesCreated.push({ path: ".claude/skills/ship/SKILL.md", componentIds: ["ship"], toolIds: ["claude-code"], installedHash: hashText(old) });
+  record.createdDirs.push(".claude/skills/ship");
+  writeFileSync(recordFile, JSON.stringify(record));
+  const update = planInstall({ manifest, target, selected: resolveSelection(manifest, readRecord(target, manifest)!.components).selected, tools: ["claude-code"], homeDir: tempDir("kit-home-") });
+  assert.deepEqual(update.blockers, []);
+  assert.equal(update.actions.find((a) => a.path === ".claude/skills/ship/SKILL.md")?.kind, "REMOVE");
+  applyPlan({ manifest, plan: update });
+  assert.ok(!existsSync(path.join(dir, ".claude/skills/ship")));
+  assert.ok(existsSync(path.join(dir, ".claude/skills/ship-change/SKILL.md")));
 });

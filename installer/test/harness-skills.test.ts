@@ -1,0 +1,105 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { applyPlan } from "../src/core/apply.js";
+import { KIT_ROOT, loadManifest } from "../src/core/manifest.js";
+import { planInstall } from "../src/core/plan.js";
+import { projectTarget } from "../src/core/target.js";
+import { makeFixture, read, tempDir } from "./fixtures.js";
+
+const manifest = loadManifest();
+const skill = (name: string) => readFileSync(path.join(KIT_ROOT, "skills", name, "SKILL.md"), "utf8");
+
+/** The decision-gate rules both harness skills must carry (Done When: content test). */
+function assertGateRules(name: string) {
+  const text = skill(name);
+  for (const gate of ["G1", "G2", "G3", "G4"]) assert.ok(text.includes(gate), `${name}: gate ${gate}`);
+  assert.match(text, /\*\*Never ask\*\*/, `${name}: the never-ask list`);
+  for (const never of ["trivial", "the code, config or docs can answer", "already answered", "style"]) assert.ok(text.includes(never), `${name}: never ask about ${never}`);
+  assert.match(text, /at most 3 questions/i, `${name}: the max-3-questions rule`);
+  assert.match(text, /\*\*Recommended\*\*/, `${name}: the recommended-option rule`);
+}
+
+test("harness-setup carries the decision-gate rules", () => assertGateRules("harness-setup"));
+test("kickoff carries the decision-gate rules", () => assertGateRules("kickoff"));
+
+test("kickoff sends one message: what it understood, up to 3 costed questions, and a use-the-defaults option", () => {
+  const text = skill("kickoff");
+  assert.match(text, /\*\*one\*\* message/i);
+  assert.match(text, /What I understood/);
+  assert.match(text, /Use my Profile defaults and go/);
+  for (const option of ["Single session", "Sub-agents", "Fresh session", "Quick", "Standard", "Strict", "Final gate", "Continuous"]) assert.ok(text.includes(option), option);
+  assert.match(text, /speed and token cost/i);
+  assert.match(text, /only when the slices touch different files/i, "sub-agents are offered only for independent slices");
+  assert.match(text, /\.agent-kit\/sessions\/NNN-handoff\.md/, "a fresh session gets a handoff file");
+  assert.match(text, /ready-to-paste prompt/i);
+  assert.match(text, /Set up a Profile for this project/, "the first-task offer (D2)");
+  assert.match(text, /mode: strict/, "Strict switches on continuous checks for the task (D4)");
+  assert.match(text, /remember this for this project/i);
+  assert.match(text, /Never fan out/i);
+});
+
+test("RULES.md has §11 Decision gates, and the AGENTS block points to it", () => {
+  const rules = readFileSync(path.join(KIT_ROOT, "rules", "RULES.md"), "utf8");
+  assert.match(rules, /^## 11\. Decision Gates/m);
+  const section = rules.slice(rules.indexOf("## 11. Decision Gates"), rules.indexOf("## Appendix A"));
+  for (const part of ["G1", "G2", "G3", "G4", "**Never ask**", "at most 3 questions", "**Recommended**", "Harness Profile", "Always ask before"]) assert.ok(section.includes(part), part);
+  const block = readFileSync(path.join(KIT_ROOT, "instructions", "agents-block.md"), "utf8");
+  assert.match(block, /§11 decision gates/);
+  assert.match(block, /\*\*kickoff\*\* skill/);
+  assert.match(block, /## Harness Profile/);
+});
+
+/** Tokens, roughly: characters ÷ 4 (no tokenizer dependency). The 1.2.3 block was 2,317 characters. */
+const tokens = (text: string) => Math.ceil(text.length / 4);
+const BLOCK_1_2_3_TOKENS = Math.ceil(2317 / 4);
+
+test("the AGENTS block costs at most 150 tokens more than in 1.2.3", () => {
+  const block = readFileSync(path.join(KIT_ROOT, "instructions", "agents-block.md"), "utf8");
+  const extra = tokens(block) - BLOCK_1_2_3_TOKENS;
+  assert.ok(extra <= 150, `${extra} tokens over 1.2.3`);
+});
+
+test("harness-setup asks at most 6 questions in at most 2 batches and writes both Profile files", () => {
+  const text = skill("harness-setup");
+  assert.match(text, /at most 6 questions/i);
+  assert.match(text, /## Harness Profile/);
+  assert.match(text, /outside the kit's marked block/);
+  assert.match(text, /\.agent-kit\/harness\.conf/);
+  for (const setting of ["Ask policy", "Default mode", "Execution", "Verification", "Cost", "Always ask before"]) assert.ok(text.includes(setting), setting);
+});
+
+test("harness-setup's harness.conf keys and values are the ones the hooks read", () => {
+  const text = skill("harness-setup");
+  const sense = readFileSync(path.join(KIT_ROOT, "hooks", "sense.mjs"), "utf8");
+  assert.match(text, /^\s*verification: final\s+# final \| continuous$/m);
+  assert.match(text, /^\s*mode: standard\s+# quick \| standard \| strict$/m);
+  assert.ok(sense.includes('settings.get("verification") === "continuous"') && sense.includes('settings.get("mode") === "strict"'));
+});
+
+test("harness skills use no tool-specific syntax", () => {
+  for (const name of ["harness-setup", "kickoff"]) {
+    const text = skill(name);
+    assert.doesNotMatch(text, /AskUserQuestion|\$ARGUMENTS|CLAUDE_PROJECT_DIR|(^|\s)\/[a-z-]+\b(?!\/)/m, name);
+  }
+});
+
+test("a user-edited Harness Profile in AGENTS.md survives a kit update byte for byte", () => {
+  const dir = makeFixture("empty");
+  const install = () => {
+    const plan = planInstall({ manifest, target: projectTarget(dir), selected: ["rules", "instructions", "harness-setup"], tools: ["codex"], homeDir: tempDir("kit-home-") });
+    assert.deepEqual(plan.blockers, []);
+    applyPlan({ manifest, plan });
+  };
+  install();
+  const profile = "## Harness Profile\n- Ask policy: never ask, use the Profile\n- Default mode: Strict\n- Always ask before: deleting files, migrations\n";
+  const agents = read(dir, "AGENTS.md");
+  const edited = agents.replace("## Workflow Preferences", `${profile}\n## Workflow Preferences`);
+  assert.notEqual(edited, agents, "the template has a Workflow Preferences section to sit next to");
+  writeFileSync(path.join(dir, "AGENTS.md"), edited.replace("These rules apply to every task", "OLD KIT TEXT"));
+  install();
+  const after = read(dir, "AGENTS.md");
+  assert.ok(after.includes(profile), "the Profile is unchanged");
+  assert.ok(!after.includes("OLD KIT TEXT") && after.includes("These rules apply to every task"), "the kit's block was updated");
+});

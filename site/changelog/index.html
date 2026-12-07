@@ -37,10 +37,10 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.2.3</span></li>
+        <li>Edition <span data-bake="version">1.3.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -68,11 +68,52 @@
     <div class="page-head">
       <p class="label">Changelog</p>
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.2.3</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.3.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-3-0">1.3.0 <span class="date">2026-12-08</span></h2>
+<h3>Setup in one question (the browser installer is gone)</h3>
+<ul>
+<li><strong><code>npx agent-engineering-kit</code> is now a quick terminal setup</strong> in the current folder: it shows the tools, stack and checks it found, then what it will install, and asks one question: Install (Enter), Customize…, Show the changes first, or Cancel. On an existing install it offers Update, Customize…, Uninstall or Cancel.</li>
+<li><strong>It looks and works like a modern setup tool:</strong> a step-by-step gutter, arrow-key menus, Space to toggle parts (grouped by kind, with the focused part explained underneath), colour, and a closing box with each follow-up command on its own line. Esc or Ctrl+C cancels and writes nothing. In CI, with piped input or <code>TERM=dumb</code> it falls back to plain numbered prompts; <code>NO_COLOR</code> turns colour off. No new dependencies.</li>
+<li><strong>Customize…</strong> (or <code>--terminal</code>) opens the guided steps: folder or global, tools, preset, parts, project description, checks, the Harness Profile, and a decision per conflicting file. You type a folder path (Enter keeps the current one) instead of browsing every folder on the disk.</li>
+<li><strong>The browser GUI is removed.</strong> It was long (8 screens) and unreliable: its local server stopped when a background browser tab missed its heartbeat, so scanning, filling in suggestions and previewing could fail mid-way. There's no local web server any more. Every flag still works; <code>--no-open</code> is accepted and does nothing.</li>
+</ul>
+<h3>Renamed: <code>/ship</code> is now <code>/ship-change</code></h3>
+<ul>
+<li><strong>Claude Code now has a built-in <code>/ship</code></strong> and refuses to load a project skill with that name (&quot;Not loaded: your /ship&quot;). The kit's skill is now <code>ship-change</code>; updating removes the old <code>ship</code> folder, and <code>--components ship</code> still works.</li>
+</ul>
+<h3>The agent asks you how, once</h3>
+<ul>
+<li><strong>New <code>kickoff</code> skill.</strong> Before non-trivial work the agent sends one message: what it understood and how big the change is, at most 3 questions whose answers change the work (mode, single session vs sub-agents vs a fresh session, when checks run), each option with its speed and token cost and one marked Recommended, and a last option to use your defaults and go. It never asks for trivial tasks. A fresh session gets a handoff file in <code>.agent-kit/sessions/</code> and a ready-to-paste prompt; sub-agents are offered only for slices that touch different files.</li>
+<li><strong>New <code>harness-setup</code> skill and the Harness Profile.</strong> Asked once per project (offered at the first non-trivial task, never forced): at most 6 questions, saved as a <code>## Harness Profile</code> section in <code>AGENTS.md</code> (outside the kit's block) and in <code>.agent-kit/harness.conf</code> for the hooks. Both are yours: the installer never overwrites or removes them.</li>
+<li><strong>Decision gates.</strong> The <code>AGENTS.md</code> block (now about 700 tokens, +134) and the new <code>RULES.md</code> §11 say exactly when the agent may ask (setup, kickoff, plan approval, and a short list of mid-task reasons) and what it must never ask.</li>
+</ul>
+<h3>Sensors in the loop</h3>
+<ul>
+<li><strong>Tiered checks.</strong> <code>checks.conf</code> takes <code>[fast]</code> (lint, type-check) and <code>[gate]</code> (tests, build) sections. A full run does fast, then gate; <code>check.sh --fast &lt;file&gt;</code> runs only the fast ones, and <code>{files}</code> in a command becomes the edited files. A file without headers runs exactly as before.</li>
+<li><strong>New <code>anti-cheat</code> component.</strong> <code>check.sh</code> fails when a change adds a suppression (such as <code>@ts-ignore</code>, <code>@ts-expect-error</code>, <code>eslint-disable</code>, <code># noqa</code>, <code># type: ignore</code>, <code>nolint</code>, <code>@SuppressWarnings</code>), skips a test (such as <code>it.skip</code>, <code>xit</code>, <code>pytest.skip</code>, <code>@Disabled</code>, <code>@Ignore</code>, <code>t.Skip</code>) or deletes a test file. Add <code>agent-kit: allow</code> and the reason to an intended line, or list an intended deletion in <code>.agent-kit/anti-cheat.allow</code>. It's a tripwire, not a guarantee: renamed or emptied tests and test-runner config changes aren't caught.</li>
+<li><strong>New <code>stop-gate</code> hook.</strong> When the agent tries to finish, it runs <code>check.sh</code> and keeps the agent working while it fails, at most 3 times in a row, then tells it to report the work as not verified. It only re-checks when files changed, so a question-and-answer turn costs nothing. Installed for Claude Code, Codex, Cursor (as a follow-up message), Copilot and Gemini CLI.</li>
+<li><strong>New <code>sense-hook</code> (continuous checks).</strong> After each edit it runs the <code>[fast]</code> checks and sends back only the failures, trimmed to 40 lines, when your Profile says &quot;continuous&quot; (or in Strict mode). Installed for Claude Code, Codex, Cursor, Copilot, Gemini CLI and Augment. With the format hook too, Claude Code gets one entry that formats, then checks.</li>
+<li>Each tool's hook support was checked against its official docs; <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/docs/supported-tools.md">supported-tools.md</a> has new columns for post-edit feedback, blocking stop and question UI, each linked to the doc page. Tools without a documented hook get a note and the verify-skill and pre-commit fallback. When a project already has its own <code>checks.conf</code>, the preview warns that these hooks will run it.</li>
+</ul>
+<h3>Installer</h3>
+<ul>
+<li><strong>New presets <code>harness-lite</code></strong> (kickoff, harness-setup, stop-gate, anti-cheat) <strong>and <code>harness-full</code></strong> (everything). The <code>recommended</code>, <code>minimal</code> and <code>everything</code> presets are unchanged.</li>
+<li><strong><code>--list-components</code></strong> lists every component and preset; the help and the guided steps read the presets from the manifest.</li>
+<li><strong>Optional Harness Profile step</strong> in the guided steps, which pre-fills <code>.agent-kit/harness.conf</code>. Skip it and the agent offers to ask at the first task.</li>
+</ul>
+<h3>Fixes</h3>
+<ul>
+<li><strong>Windsurf is now Devin Desktop,</strong> which reads hooks from <code>.devin/hooks.v1.json</code>. The kit now installs the stop-gate and continuous checks there. Its hook input doesn't document the edited file, so the format hook for Windsurf is no longer installed, and updating removes the entry kit 1.2 wrote in the old <code>.devin/hooks.json</code>. The secret-guard note explains that Devin Local's own file tools don't honour ignore files.</li>
+<li><strong>Cline's secret-guard note</strong> now matches its docs: <code>.clineignore</code> is being deprecated and doesn't block reads; use Cline's PreToolUse guard hook or its &quot;Block Ignored File Access&quot; plugin.</li>
+</ul>
+<h3>Internal</h3>
+<ul>
+<li>The CLI tests no longer depend on what's installed in your home folder.</li>
+</ul>
 <h2 id="v1-2-3">1.2.3 <span class="date">2026-10-09</span></h2>
 <h3>Fixes</h3>
 <ul>

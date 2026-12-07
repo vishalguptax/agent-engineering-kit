@@ -8,8 +8,12 @@ import { makeFixture, read, snapshotTree, tempDir } from "./fixtures.js";
 
 const INSTALLER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/** An empty home folder, so the output doesn't depend on what is installed on this machine. */
+const HOME = tempDir("kit-cli-home-");
+
 function cli(...args: string[]) {
-  const result = spawnSync(process.execPath, ["--import", "tsx", "src/index.ts", ...args], { cwd: INSTALLER, encoding: "utf8" });
+  const env = { ...process.env, HOME, USERPROFILE: HOME };
+  const result = spawnSync(process.execPath, ["--import", "tsx", "src/index.ts", ...args], { cwd: INSTALLER, encoding: "utf8", env });
   return { code: result.status, out: result.stdout, err: result.stderr };
 }
 
@@ -97,4 +101,24 @@ test("bad input gives a clear error", () => {
   assert.match(cli("--target", ".", "--global").err, /either --target <path> or --global/);
   assert.match(cli("--target", makeFixture("empty"), "--components", "feture", "--dry-run").err, /Unknown component "feture"/);
   assert.match(cli("--target", "/no/such/folder", "--dry-run").err, /does not exist/);
+});
+
+test("the help describes the terminal setup, with no browser GUI", () => {
+  const { code, out } = cli("--help");
+  assert.equal(code, 0);
+  assert.doesNotMatch(out, /\bGUI\b|browser/i);
+  assert.match(out, /Quick setup in this folder/);
+  assert.match(out, /--terminal +Every choice, step by step/);
+});
+
+test("--no-open still parses (old scripts keep working) and does nothing", () => {
+  const dir = makeFixture("empty");
+  const { code } = cli("--target", dir, "--preset", "minimal", "--tools", "generic", "--no-open", "--dry-run");
+  assert.equal(code, 0);
+});
+
+test("with no flags and no interactive terminal, it says how to run without prompts", () => {
+  const { code, err } = cli();
+  assert.equal(code, 2);
+  assert.match(err, /No interactive terminal here, so use the flags instead/);
 });

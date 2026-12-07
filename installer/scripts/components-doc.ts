@@ -57,6 +57,12 @@ function describeArtifact(artifact: Artifact): string {
       return "deny rules or ignore-file entries for each tool that supports them";
     case "checks":
       return "`.agent-kit/check.sh`, `.agent-kit/checks.conf`, `.agent-kit/protected`, and a git pre-commit hook when it's safe to add";
+    case "stop-gate":
+      return "`.agent-kit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)";
+    case "sense-hook":
+      return "`.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)";
+    case "anti-cheat":
+      return "`.agent-kit/anti-cheat.sh`, which `.agent-kit/check.sh` runs (project installs only)";
   }
 }
 

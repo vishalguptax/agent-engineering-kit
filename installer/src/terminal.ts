@@ -1,6 +1,7 @@
 import { createInterface } from "node:readline";
 import type { ApplyResult } from "./core/apply.js";
 import { nextSteps } from "./core/next-steps.js";
+import { CATEGORIES, type Manifest } from "./core/manifest.js";
 import type { ActionKind, Plan } from "./core/plan.js";
 import type { ScanResult } from "./core/scan.js";
 import { CAPABILITY_LABELS, capabilitiesOf, type CapabilityState, type ToolCapabilities } from "./tools/capabilities.js";
@@ -47,6 +48,19 @@ export function createPrompter(input: NodeJS.ReadableStream, output: NodeJS.Writ
     },
     close: () => rl.close(),
   };
+}
+
+/** Every component by category, with its summary, then the presets (--list-components). */
+export function describeComponents(manifest: Manifest): string[] {
+  const width = Math.max(...manifest.components.map((c) => c.id.length)) + 2;
+  const lines: string[] = [];
+  for (const category of CATEGORIES) {
+    const members = manifest.components.filter((c) => c.category === category);
+    if (members.length === 0) continue;
+    lines.push(category, ...members.map((c) => `  ${c.id.padEnd(width)}${c.summary}${c.required ? " (always installed)" : ""}`), "");
+  }
+  lines.push(`Presets: ${Object.keys(manifest.presets).join(", ")}`, "Install some with --components a,b,c or --preset <name>; dependencies are added.");
+  return lines;
 }
 
 export function describeScan(scan: ScanResult): string[] {

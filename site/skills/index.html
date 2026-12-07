@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agent Skills (SKILL.md) for Every AI Coding Agent</title>
-  <meta name="description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship, learn and project-conventions. Plan, build test-first, verify, then ship.">
+  <meta name="description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship-change, learn and project-conventions. Plan, test first, verify, ship.">
   <link rel="canonical" href="https://agentengineeringkit.vishalg.in/skills/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agent Engineering Kit">
   <meta property="og:url" content="https://agentengineeringkit.vishalg.in/skills/">
   <meta property="og:title" content="Agent Skills (SKILL.md) for Every AI Coding Agent">
-  <meta property="og:description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship, learn and project-conventions. Plan, build test-first, verify, then ship.">
+  <meta property="og:description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship-change, learn and project-conventions. Plan, test first, verify, ship.">
   <meta property="og:image" content="https://agentengineeringkit.vishalg.in/og/skills.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Skills that run the whole workflow.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Agent Skills (SKILL.md) for Every AI Coding Agent">
-  <meta name="twitter:description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship, learn and project-conventions. Plan, build test-first, verify, then ship.">
+  <meta name="twitter:description" content="SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship-change, learn and project-conventions. Plan, test first, verify, ship.">
   <meta name="twitter:image" content="https://agentengineeringkit.vishalg.in/og/skills.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
@@ -37,10 +37,10 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.2.3</span></li>
+        <li>Edition <span data-bake="version">1.3.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -67,7 +67,7 @@
   <main id="main" class="sheet">
     <div class="page-head">
       <p class="label">Skills</p>
-      <h1><span data-bake="skill-count">6</span> skills for the whole workflow.</h1>
+      <h1><span data-bake="skill-count">8</span> skills for the whole workflow.</h1>
       <p class="lead">Skills are step-by-step workflows the agent follows. They’re written in neutral wording, so they read correctly in any tool, and go into the shared <code>.agents/skills/</code> folder or the tool’s own folder where it needs one.</p>
     </div>
 
@@ -138,13 +138,13 @@
             <div><dt>Needs</dt><dd>Optional: Matt Pocock's diagnosing-bugs skill for hard failures.</dd></div>
           </dl>
         </article>
-        <article class="card" id="ship">
-          <h3><code>ship</code></h3>
+        <article class="card" id="ship-change">
+          <h3><code>ship-change</code></h3>
           <p class="summary">Focused commits and a pull request description.</p>
           <dl>
             <div><dt>What it does</dt><dd>Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.</dd></div>
             <div><dt>When it’s used</dt><dd>When you're ready to commit.</dd></div>
-            <div><dt>Example</dt><dd><code>/ship pr</code></dd></div>
+            <div><dt>Example</dt><dd><code>/ship-change pr</code></dd></div>
             <div><dt>Preset</dt><dd>Recommended and Everything</dd></div>
             <div><dt>Also installs</dt><dd>/verify-change, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent</dd></div>
             <div><dt>Needs</dt><dd>Optional: Matt Pocock's code-review skill for the review gate.</dd></div>
@@ -169,6 +169,28 @@
             <div><dt>Example</dt><dd><code>Use the project-conventions skill and fill in the project section of CLAUDE.md.</code></dd></div>
             <div><dt>Preset</dt><dd>Recommended and Everything</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules</dd></div>
+          </dl>
+        </article>
+        <article class="card" id="harness-setup">
+          <h3><code>harness-setup</code></h3>
+          <p class="summary">Asks you once how the agent should work in this project, and remembers it as your Harness Profile.</p>
+          <dl>
+            <div><dt>What it does</dt><dd>A skill that asks at most 6 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and the token budget. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .agent-kit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.</dd></div>
+            <div><dt>When it’s used</dt><dd>Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.</dd></div>
+            <div><dt>Example</dt><dd><code>Set up my harness settings&quot; → 6 questions → AGENTS.md gets your Harness Profile.</code></dd></div>
+            <div><dt>Preset</dt><dd>Everything (opt-in)</dd></div>
+            <div><dt>Also installs</dt><dd>Engineering rules</dd></div>
+          </dl>
+        </article>
+        <article class="card" id="kickoff">
+          <h3><code>kickoff</code></h3>
+          <p class="summary">Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.</p>
+          <dl>
+            <div><dt>What it does</dt><dd>A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. It also adds the decision-gate rules (when the agent may ask you, and when it must not) to the AGENTS.md block and the rulebook.</dd></div>
+            <div><dt>When it’s used</dt><dd>Automatically, before the first edit of a feature or multi-file change.</dd></div>
+            <div><dt>Example</dt><dd><code>Add CSV export&quot; → &quot;I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go.</code></dd></div>
+            <div><dt>Preset</dt><dd>Everything (opt-in)</dd></div>
+            <div><dt>Also installs</dt><dd>Agent instructions (AGENTS.md), harness-setup skill</dd></div>
           </dl>
         </article>
       </div>

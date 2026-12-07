@@ -5,15 +5,19 @@ import { projectScripts } from "./scan.js";
 import { readTargetFile, type Target } from "./target.js";
 
 export const CHECK_SCRIPT = ".agent-kit/check.sh";
+export const ANTI_CHEAT_SCRIPT = ".agent-kit/anti-cheat.sh";
 export const CHECKS_CONF = ".agent-kit/checks.conf";
 export const PROTECTED_LIST = ".agent-kit/protected";
 export const PRE_COMMIT_HOOK = ".git/hooks/pre-commit";
 /** The one line a pre-commit hook needs to run the checks. */
 export const HOOK_LINE = 'sh "$(git rev-parse --show-toplevel)/.agent-kit/check.sh" --staged';
 
-const CHECKS_HEADER = `# Commands to run before each commit, one per line as "name: command".
+const CHECKS_HEADER = `# Commands to run before each commit, one per line as "name: command", in two tiers:
+#   [fast]  quick checks such as lint and type-check. With continuous checking on, they also run after each edit.
+#   [gate]  slower checks such as tests and build. Lines before any section header count as [gate].
 # Every command must pass for the commit to go through. Lines starting with # are ignored.
-# Run them yourself any time with: sh .agent-kit/check.sh
+# In a [fast] command, {files} becomes the edited files (or "." for the whole project), e.g. "lint: npx eslint {files}".
+# Run them yourself any time with: sh .agent-kit/check.sh (or sh .agent-kit/check.sh --fast)
 `;
 
 export const PROTECTED_TEMPLATE = `# Files agents must not change while building: one shell glob per line (* also matches /).
@@ -28,23 +32,32 @@ exec ${HOOK_LINE}
 /** checks.conf: the header, then the user's confirmed commands (or commented examples if there are none). */
 export function renderChecksConf(commands: string): string {
   const body = commands.trim();
-  return body ? `${CHECKS_HEADER}\n${body}\n` : `${CHECKS_HEADER}# Examples:\n# lint: npm run lint\n# test: npm test\n`;
+  return body ? `${CHECKS_HEADER}\n${body}\n` : `${CHECKS_HEADER}# Examples:\n# [fast]\n# lint: npm run lint\n#\n# [gate]\n# test: npm test\n`;
 }
 
-/** Check commands from the project's own scripts: package.json scripts, then Makefile targets. */
+/** Check commands from the project's own scripts (package.json scripts, then Makefile targets), sorted into tiers. */
 export function suggestChecks(target: Target): string {
   const { scripts, makeTargets } = projectScripts(target);
-  const lines: string[] = [];
-  const pick = (name: string, candidates: string[]) => {
+  const fast: string[] = [];
+  const gate: string[] = [];
+  const pick = (tier: string[], name: string, candidates: string[]) => {
     const script = candidates.find((c) => scripts.has(c));
-    if (script) lines.push(`${name}: ${scripts.get(script)}`);
+    if (script) tier.push(`${name}: ${scripts.get(script)}`);
   };
-  pick("format", ["format:check", "fmt:check", "check:format"]);
-  pick("lint", ["lint"]);
-  pick("typecheck", ["typecheck", "type-check", "check-types", "tsc"]);
-  pick("test", ["test"]);
-  if (lines.length === 0) for (const name of ["lint", "typecheck", "check", "test"]) if (makeTargets.includes(name)) lines.push(`${name}: make ${name}`);
-  return lines.length > 0 ? `${lines.join("\n")}\n` : "";
+  pick(fast, "format", ["format:check", "fmt:check", "check:format"]);
+  pick(fast, "lint", ["lint"]);
+  pick(fast, "typecheck", ["typecheck", "type-check", "check-types", "tsc"]);
+  pick(gate, "test", ["test"]);
+  pick(gate, "build", ["build"]);
+  if (fast.length + gate.length === 0) {
+    for (const name of ["lint", "typecheck"]) if (makeTargets.includes(name)) fast.push(`${name}: make ${name}`);
+    for (const name of ["check", "test"]) if (makeTargets.includes(name)) gate.push(`${name}: make ${name}`);
+  }
+  const sections = [["[fast]", fast], ["[gate]", gate]] as const;
+  return sections
+    .filter(([, lines]) => lines.length > 0)
+    .map(([header, lines]) => `${header}\n${lines.join("\n")}\n`)
+    .join("\n");
 }
 
 /** Whether the installer may write .git/hooks/pre-commit, or why the user should add the hook line themselves. */
@@ -56,7 +69,7 @@ export type HookPlacement = { kind: "write" } | { kind: "manual"; reason: string
  * repo) gets the line to add by hand, after reading them. "Our hook" is recognised by its exact content, never by
  * the install record, which the project could have forged.
  */
-export function hookPlacement(target: Target, kitCheckScript: string): HookPlacement {
+export function hookPlacement(target: Target, kitCheckScript: string, kitAntiCheatScript: string | null = null): HookPlacement {
   const git = (...args: string[]) => spawnSync("git", args, { cwd: target.root, encoding: "utf8" });
   const inside = git("rev-parse", "--is-inside-work-tree");
   if (inside.error || inside.status !== 0) return { kind: "no-git" };
@@ -72,9 +85,11 @@ export function hookPlacement(target: Target, kitCheckScript: string): HookPlace
   if (readTargetFile(target, CHECKS_CONF) !== null) {
     return { kind: "manual", reason: `this project already has its own ${CHECKS_CONF}, which the hook would run on every commit. Read it first` };
   }
-  const script = readTargetFile(target, CHECK_SCRIPT);
-  if (script !== null && script !== kitCheckScript) {
-    return { kind: "manual", reason: `this project already has its own ${CHECK_SCRIPT}, which the hook would run on every commit. Read it first` };
+  for (const [file, kitVersion] of [[CHECK_SCRIPT, kitCheckScript], [ANTI_CHEAT_SCRIPT, kitAntiCheatScript]] as const) {
+    const script = readTargetFile(target, file);
+    if (script !== null && script !== kitVersion) {
+      return { kind: "manual", reason: `this project already has its own ${file}, which the hook would run on every commit. Read it first` };
+    }
   }
   return { kind: "write" };
 }

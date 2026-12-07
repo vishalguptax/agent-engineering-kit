@@ -51,4 +51,4 @@ The task is what the user asked for when starting this skill. Follow the kit's r
 ## Phase 7 — Report
 17. Check every Done When item and record the evidence in the plan; set its status to Done.
 18. Report: what changed and why, files touched, verification commands and results, assumptions, anything NOT verified, and out-of-scope issues noticed (not fixed).
-19. Don't commit or push unless I ask (the **ship** skill).
+19. Don't commit or push unless I ask (the **ship-change** skill).

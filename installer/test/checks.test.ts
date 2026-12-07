@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyPlan } from "../src/core/apply.js";
-import { HOOK_LINE, suggestChecks } from "../src/core/checks.js";
+import { HOOK_LINE, renderChecksConf, suggestChecks } from "../src/core/checks.js";
 import { loadManifest, KIT_ROOT } from "../src/core/manifest.js";
 import { planInstall } from "../src/core/plan.js";
 import { planUninstall } from "../src/core/uninstall.js";
@@ -72,11 +72,75 @@ test("check.sh with no config passes, and a malformed line is reported", { skip:
   assert.match(result.stdout, /line 1 isn't "name: command"/);
 });
 
-test("suggested checks come from the project's own scripts", () => {
+test("check.sh runs [fast] checks before [gate] checks, and --fast runs only [fast]", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"));
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "[gate]\ntest: true\n\n[fast]\nlint: true\ntypecheck: true\n");
+  assert.equal(runCheck(dir).stdout, "checks passed: lint, typecheck, test\n");
+  assert.equal(runCheck(dir, "--staged").stdout, "checks passed: lint, typecheck, test\n", "the pre-commit hook runs both tiers");
+  assert.equal(runCheck(dir, "--fast").stdout, "checks passed: lint, typecheck\n");
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "[fast]\nlint: true\n[gate]\ntest: exit 1\n");
+  assert.equal(runCheck(dir, "--fast").status, 0, "a failing [gate] check doesn't fail a --fast run");
+  assert.equal(runCheck(dir).status, 1);
+});
+
+const dash = spawnSync("sh", ["-c", "command -v dash"], { encoding: "utf8" }).stdout.trim();
+
+test("check.sh reads tiers the same way in dash (a strict POSIX shell)", { skip: !dash }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"));
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "old: true\n[fast]\nlint: printf '<%s>' {files}; exit 1\n[gate]\ntest: true\n");
+  const result = spawnSync(dash, [CHECK_SCRIPT, "--fast", "a b.ts"], { cwd: dir, encoding: "utf8" });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /^<a b\.ts>$/m);
+});
+
+test("check.sh puts the files given to --fast in place of {files}, and '.' otherwise", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"));
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "[fast]\nlint: printf '<%s>' {files}; exit 1\n");
+  assert.match(runCheck(dir, "--fast", "src/a.ts", "b c.ts").stdout, /^<src\/a\.ts><b c\.ts>$/m);
+  assert.match(runCheck(dir, "--fast").stdout, /^<\.>$/m);
+  assert.match(runCheck(dir).stdout, /^<\.>$/m, "a full run checks the whole project");
+});
+
+test("security: a file name given to --fast can't inject shell commands", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"));
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "[fast]\nlint: printf '<%s>' {files}; exit 1\n");
+  const result = runCheck(dir, "--fast", "x'; touch pwned; '", "$(touch pwned2)", "`touch pwned3`");
+  assert.ok(!existsSync(path.join(dir, "pwned")) && !existsSync(path.join(dir, "pwned2")) && !existsSync(path.join(dir, "pwned3")), result.stdout);
+  assert.match(result.stdout, /<x'; touch pwned; '><\$\(touch pwned2\)><`touch pwned3`>/);
+});
+
+test("check.sh reports an unknown section header or option", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"));
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "[slow]\ntest: true\n");
+  const result = runCheck(dir);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /line 1: unknown section \[slow\] \(use \[fast\] or \[gate\]\)/);
+  const option = runCheck(dir, "--fats");
+  assert.equal(option.status, 2);
+  assert.match(option.stdout, /unknown option --fats/);
+  assert.equal(runCheck(dir, "a.ts").status, 2, "file arguments need --fast");
+});
+
+test("suggested checks come from the project's own scripts, sorted into [fast] and [gate]", () => {
   const dir = makeFixture("existing-settings");
-  writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { lint: "eslint .", typecheck: "tsc", test: "vitest", dev: "vite" } }));
-  assert.equal(suggestChecks(projectTarget(dir)), "lint: pnpm lint\ntypecheck: pnpm typecheck\ntest: pnpm test\n");
+  writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { lint: "eslint .", typecheck: "tsc", test: "vitest", build: "vite build", dev: "vite" } }));
+  assert.equal(suggestChecks(projectTarget(dir)), "[fast]\nlint: pnpm lint\ntypecheck: pnpm typecheck\n\n[gate]\ntest: pnpm test\nbuild: pnpm build\n");
+  writeFileSync(path.join(dir, "package.json"), JSON.stringify({ scripts: { test: "vitest" } }));
+  assert.equal(suggestChecks(projectTarget(dir)), "[gate]\ntest: pnpm test\n");
   assert.equal(suggestChecks(projectTarget(makeFixture("empty"))), "");
+});
+
+test("a new checks.conf explains the tiers; one without commands shows tiered examples", () => {
+  const conf = renderChecksConf("");
+  assert.match(conf, /\[fast\]/);
+  assert.match(conf, /\[gate\]/);
+  assert.match(conf, /\{files\}/);
+  assert.match(conf, /# \[fast\]\n# lint: npm run lint\n#\n# \[gate\]\n# test: npm test\n$/);
 });
 
 function installChecks(dir: string, checks?: string) {
@@ -186,4 +250,32 @@ test("a forged record can't make uninstall delete the user's own pre-commit hook
   assert.ok(plan.blockers.length > 0 || plan.actions.every((a) => a.path !== ".git/hooks/pre-commit" || a.kind === "SKIP"), JSON.stringify(plan.actions.map((a) => [a.path, a.kind])));
   if (plan.blockers.length === 0) applyPlan({ manifest, plan });
   assert.equal(readFileSync(path.join(dir, ".git/hooks/pre-commit"), "utf8"), userHook);
+});
+
+test("security: a file name can't run commands even when checks.conf quotes {files}", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"), { recursive: true });
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), '[fast]\nlint: printf "<%s>" "{files}"; exit 1\n');
+  const result = runCheck(dir, "--fast", "a$(touch pwned).ts", "b c.ts");
+  assert.ok(!existsSync(path.join(dir, "pwned")), result.stdout);
+  assert.match(result.stdout, /<a\$\(touch pwned\)\.ts><b c\.ts>/);
+});
+
+test("check.sh: lines before any header are [gate]: a full run includes them, --fast skips them", { skip: !isPosix }, () => {
+  const dir = repo();
+  mkdirSync(path.join(dir, ".agent-kit"), { recursive: true });
+  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "old: true\n[fast]\nlint: true\n");
+  assert.equal(runCheck(dir).stdout, "checks passed: lint, old\n");
+  assert.equal(runCheck(dir, "--fast").stdout, "checks passed: lint\n");
+});
+
+test("check.sh refuses a staged protected file in a repository with no commits yet", { skip: !isPosix }, () => {
+  const dir = makeFixture("empty");
+  git(dir, "init", "-q");
+  mkdirSync(path.join(dir, ".agent-kit"), { recursive: true });
+  writeFileSync(path.join(dir, ".agent-kit/protected"), "spec/*\n");
+  mkdirSync(path.join(dir, "spec"));
+  writeFileSync(path.join(dir, "spec/a.test.ts"), "x\n");
+  git(dir, "add", "spec");
+  assert.match(runCheck(dir, "--staged").stdout, /protected file changed: spec\/a\.test\.ts/);
 });

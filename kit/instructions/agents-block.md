@@ -1,5 +1,5 @@
 ## Engineering rules (Agent Engineering Kit)
-These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git.
+These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**
 - If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.
@@ -7,6 +7,11 @@ These rules apply to every task; this file's other instructions and the project'
 - Read the code you'll change, and 2–3 existing files of the same kind; match their style and patterns.
 - Use only APIs you have confirmed exist in the installed versions.
 - Write down what "done" means as checks that pass or fail: a test, a command and its output, an observable result.
+
+**When to ask** (§11)
+- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill: one message, only what the Profile doesn't decide.
+- Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.
+- Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.
 
 **While coding**
 - Every changed line traces to the request. Unrelated problems go in the report, not the diff.
@@ -23,6 +28,6 @@ These rules apply to every task; this file's other instructions and the project'
 - The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.
 
 **Workflows**
-- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship** skill. For anything non-trivial, align with me before coding.
+- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship-change** skill. For anything non-trivial, align with me before coding.
 - When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.agent-kit/agents/X.md` and do that work yourself, in a separate pass.
 - When I correct a mistake, propose a lasting fix with the **learn** skill.

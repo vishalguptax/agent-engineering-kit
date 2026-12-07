@@ -5,6 +5,7 @@ import { toolById } from "../tools/profiles.js";
 import { unifiedDiff } from "./diff.js";
 import { combineAdded, isEmptyAdded, mergeJson, staleAdded, subtractAdded, unmergeJson } from "./json-merge.js";
 import { CHECKS_CONF, hookPlacement, renderChecksConf, suggestChecks } from "./checks.js";
+import { HARNESS_CONF } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { desiredLayout } from "./layout.js";
 import { resolveInside } from "./paths.js";
@@ -18,7 +19,7 @@ export const CONFLICT_CHOICES = ["keep", "kit", "kit-new"];
  * Works out every change needed so the target holds exactly what the selected components need for the selected
  * tools: new and changed files, and removal of kit files that are no longer needed. Reads files, never writes.
  */
-export function planInstall({ manifest, target, selected, tools: toolIds, projectInfo, homeDir = os.homedir(), checks }) {
+export function planInstall({ manifest, target, selected, tools: toolIds, projectInfo, homeDir = os.homedir(), checks, harness }) {
     const plan = { target, selected, tools: toolIds, actions: [], blockers: [], notes: [], updatesRecord: false };
     if (target.mode === "global" && toolIds.some((id) => id !== "claude-code")) {
         return { ...plan, blockers: ["Global installs (~/.claude) are for Claude Code only. Install other tools per project."] };
@@ -52,8 +53,14 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
             components,
             tools,
             checks: checks ?? (checksArtifact ? suggestChecks(target) : ""),
-            hookPlacement: checksArtifact ? hookPlacement(target, readKitFile(manifest, checksArtifact.source, target)) : undefined,
+            hookPlacement: checksArtifact ? hookPlacement(target, readKitFile(manifest, checksArtifact.source, target), antiCheatScript(manifest, components, target)) : undefined,
+            harness,
         });
+        const profile = layout.files.find((f) => f.path === HARNESS_CONF);
+        const existingProfile = profile ? readTargetFile(target, HARNESS_CONF) : null;
+        if (profile?.kind === "copy" && existingProfile !== null && existingProfile !== profile.content) {
+            plan.notes.push(`Harness Profile: ${HARNESS_CONF} already exists, so it was kept and your answers weren't written. Edit it (and the "## Harness Profile" section in AGENTS.md) to change them.`);
+        }
         plan.notes.push(...layout.notes);
         for (const file of layout.files)
             attempt(() => plan.actions.push(planFile(file, { manifest, target, record, projectInfo, notes: plan.notes })));
@@ -61,6 +68,7 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
             attempt(() => plan.actions.push(...planRemovals(target, record, new Set(layout.files.map((f) => f.path)))));
     });
     if (target.mode === "project") {
+        plan.notes.push(...projectChecksNotes(target, record, selected));
         plan.notes.push(...toolWarnings(target, tools));
         attempt(() => plan.notes.push(...collisionNotes(target, tools, components, homeDir)));
         plan.notes.push(...plansFolderNotes(target, components, projectInfo));
@@ -72,6 +80,11 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
 /** Whether running the plan changes anything: a file (a conflict counts only if not kept) or the install record. */
 export function hasChanges(plan, isConflictKept) {
     return plan.updatesRecord || plan.actions.some((a) => a.kind !== "SKIP" && !(a.kind === "CONFLICT" && isConflictKept(a.path)));
+}
+/** The kit's anti-cheat script when it's selected: the only version the pre-commit hook may run. */
+function antiCheatScript(manifest, components, target) {
+    const artifact = components.flatMap((c) => c.artifacts).find((a) => a.kind === "anti-cheat");
+    return artifact?.kind === "anti-cheat" ? readKitFile(manifest, artifact.source, target) : null;
 }
 function recordChanges(target, record, plan) {
     if (hasLegacyRecord(target) || plan.actions.some((a) => a.dropEntry))
@@ -115,7 +128,9 @@ function planFile(file, context) {
 }
 function planCopy(file, { target, record }) {
     const current = readTargetFile(target, file.path);
-    const base = { path: file.path, componentIds: file.componentIds, toolIds: file.toolIds, before: current, after: file.content, executable: file.executable };
+    const base = { path: file.path, componentIds: file.componentIds, toolIds: file.toolIds, before: current, after: file.content, executable: file.executable, userOwned: file.userOwned };
+    if (current === null && file.userOwned)
+        return fileAction({ ...base, kind: "CREATE", summary: `Create ${file.path}. It's yours: the installer never updates or removes it.` });
     if (current === null)
         return fileAction({ ...base, kind: "CREATE", summary: `Create ${file.path}.` });
     if (file.createOnly)
@@ -222,6 +237,25 @@ function plansFolderNotes(target, components, projectInfo) {
     if ([projectInfo?.workflow, projectInfo?.markdown, ...instructions].some((text) => PLANS_PREFERENCE.test(text ?? "")))
         return [];
     return [`Plans: you have plans in ${RETIRED_PLANS_DIR}/, but the feature skill now writes new ones to .agent-kit/plans/. To keep using ${RETIRED_PLANS_DIR}/, add "- Plans: ${RETIRED_PLANS_DIR}/" under Workflow Preferences in AGENTS.md.`];
+}
+/**
+ * The harness hooks run .agent-kit/checks.conf automatically, like the pre-commit hook. When the project already
+ * has one (a cloned repo may ship it), say so before the hook is first added, so the user reads it before applying.
+ */
+function projectChecksNotes(target, record, selected) {
+    let existing;
+    try {
+        existing = readTargetFile(target, CHECKS_CONF);
+    }
+    catch {
+        existing = null;
+    }
+    if (existing === null)
+        return [];
+    const when = { "stop-gate": "stops", "sense-hook": "edits a file" };
+    return Object.entries(when)
+        .filter(([id]) => selected.includes(id) && !record?.components.includes(id))
+        .map(([id, event]) => `${id === "stop-gate" ? "Stop-gate" : "Continuous checks"}: this project already has ${CHECKS_CONF}, and the hook will run its commands every time the agent ${event}. Read it before you apply.`);
 }
 /** Profile warnings whose trigger file exists in the project (e.g. Zed would read another rules file first). */
 function toolWarnings(target, tools) {

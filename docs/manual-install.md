@@ -37,7 +37,9 @@ If a file already exists with different content, compare the two before deciding
 
 - **Secret guard.** For Claude Code, add `"Read(./.env)"`, `"Read(./.env.*)"` and `"Read(./secrets/**)"` to `permissions.deny` in `.claude/settings.json`. For tools with an ignore file (`.cursorignore`, `.geminiignore`, `.codeiumignore`, `.aiignore`, `.augmentignore`, `.aiderignore`, `.kiroignore`), add `.env`, `.env.*` and `secrets/`, one per line. Kiro also needs `.kiroignore` added to its `kiroAgent.agentIgnoreFiles` setting. Check JSON files are still valid.
 - **Format on edit.** Copy `hooks/format.mjs` to `.agent-kit/format.mjs`. It needs Node, so if you can't run the installer you probably can't use it.
-- **Pre-commit checks.** Copy `checks/check.sh` to `.agent-kit/check.sh`, list your commands in `.agent-kit/checks.conf` as `name: command` lines, and add `sh "$(git rev-parse --show-toplevel)/.agent-kit/check.sh" --staged` to `.git/hooks/pre-commit`.
+- **Pre-commit checks.** Copy `checks/check.sh` to `.agent-kit/check.sh`, list your commands in `.agent-kit/checks.conf` as `name: command` lines (under `[fast]` for lint and type-check, `[gate]` for tests and build), and add `sh "$(git rev-parse --show-toplevel)/.agent-kit/check.sh" --staged` to `.git/hooks/pre-commit`.
+- **Anti-cheat checks.** Copy `checks/anti-cheat.sh` to `.agent-kit/anti-cheat.sh`; `check.sh` runs it when it's there.
+- **Stop-gate and continuous checks hooks.** Copy `hooks/stop-gate.mjs` and `hooks/sense.mjs` to `.agent-kit/`, then add each tool's hook entry as [how-it-works.md](how-it-works.md) and [supported-tools.md](supported-tools.md) describe (they call `node .agent-kit/stop-gate.mjs --from <tool>` and `node .agent-kit/sense.mjs --from <tool>`). Easier: let the installer write them.
 
 ## 4. Finish
 
