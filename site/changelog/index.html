@@ -108,6 +108,7 @@
 <h3>Fixes</h3>
 <ul>
 <li><strong>Windsurf is now Devin Desktop,</strong> which reads hooks from <code>.devin/hooks.v1.json</code>. The kit now installs the stop-gate and continuous checks there. Its hook input doesn't document the edited file, so the format hook for Windsurf is no longer installed, and updating removes the entry kit 1.2 wrote in the old <code>.devin/hooks.json</code>. The secret-guard note explains that Devin Local's own file tools don't honour ignore files.</li>
+<li><strong>Projects reached through a symlink</strong> (such as anything under <code>/tmp</code> on macOS, or a project folder linked from another disk) can be updated and uninstalled again. Kit 1.2 recorded the folders it created relative to the symlinked path, so the next run refused its own record as untrusted; 1.3.0 records real paths and repairs such records when they point inside the project.</li>
 <li><strong>Cline's secret-guard note</strong> now matches its docs: <code>.clineignore</code> is being deprecated and doesn't block reads; use Cline's PreToolUse guard hook or its &quot;Block Ignored File Access&quot; plugin.</li>
 </ul>
 <h3>Internal</h3>
