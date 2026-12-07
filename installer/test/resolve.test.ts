@@ -5,9 +5,14 @@ import { blockersFor, presetSelection, resolveSelection, suggestedComponents } f
 
 const manifest = loadManifest();
 
+/** The 1.3 harness components: only the harness presets add them, so the 1.2 presets install what they always did. */
+const HARNESS = ["anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"];
+
 test("presets resolve to their listed components (plus required ones)", () => {
   assert.deepEqual(presetSelection(manifest, "minimal").sort(), ["format-hook", "instructions", "rules"]);
-  assert.equal(presetSelection(manifest, "everything").length, manifest.components.length);
+  const recommended = ["rules", "instructions", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"];
+  assert.deepEqual(presetSelection(manifest, "recommended").sort(), [...recommended].sort(), "recommended is what it was in 1.2");
+  assert.deepEqual(presetSelection(manifest, "everything").sort(), manifest.components.map((c) => c.id).filter((id) => !HARNESS.includes(id)).sort());
   assert.throws(() => presetSelection(manifest, "nope"), /Unknown preset "nope"/);
 });
 
@@ -21,8 +26,8 @@ test("selecting /feature pulls in its dependencies transitively and explains why
   assert.ok(reasons["rules"]?.includes("feature"));
 });
 
-test("/ship pulls in /verify-change, which pulls in the verifier agent", () => {
-  const { selected, reasons } = resolveSelection(manifest, ["ship"]);
+test("/ship-change pulls in /verify-change, which pulls in the verifier agent", () => {
+  const { selected, reasons } = resolveSelection(manifest, ["ship-change"]);
   assert.ok(selected.includes("verify-change") && selected.includes("verifier"));
   assert.deepEqual(reasons["verifier"], ["verify-change"]);
 });
@@ -54,4 +59,9 @@ test("suggested components join the recommended preset only", () => {
 
 test("a renamed component id from the pre-release installer still resolves to its new name", () => {
   assert.deepEqual(resolveSelection(manifest, ["claude-snippet", "instructions"]).selected.filter((id) => id === "instructions"), ["instructions"]);
+});
+
+test("the 1.2 component id \"ship\" still resolves, to ship-change (Claude Code has its own built-in /ship)", () => {
+  assert.ok(resolveSelection(manifest, ["ship"]).selected.includes("ship-change"));
+  assert.ok(manifest.retiredSkills.includes("ship"));
 });

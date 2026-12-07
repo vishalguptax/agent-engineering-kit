@@ -1,5 +1,5 @@
 ## Project Overview
-The Agent Engineering Kit: rules, agents, skills and hooks that make AI coding agents ship clean code, plus a safe GUI/terminal/CLI installer that puts them into any project in each tool's format.
+The Agent Engineering Kit: rules, agents, skills and hooks that make AI coding agents ship clean code, plus a safe terminal installer (quick setup, guided steps, CLI) that puts them into any project in each tool's format.
 - Tech stack: TypeScript (strict, ES2022, NodeNext) on Node.js 18+, npm, tests with node:test via tsx, no runtime dependencies. Kit content is Markdown, a Node script and a POSIX sh script. No linter/formatter configured.
 
 ## Commands
@@ -10,13 +10,13 @@ Run these inside `installer/`:
 - Type-check: `npm run typecheck`
 - Build: `npm run build` (commit `installer/dist/`)
 - Regenerate docs: `npm run docs` (commit `docs/components.md`, `docs/supported-tools.md`)
-- Run GUI from source: `npm run dev`; dry-run against a scratch dir: `npx tsx src/index.ts --target /tmp/x --dry-run`
+- Run the quick setup from source: `npm run dev` (in a scratch project folder); dry-run against a scratch dir: `npx tsx src/index.ts --target /tmp/x --dry-run`
 - Website (from the repo root): `node scripts/build-site.mjs` (`--offline` skips live numbers and images); its tests run with `npm test`
 
 ## Key Directories
 - `kit/`: what gets installed (agents, checks, hooks, instructions, rules, skills, templates)
 - `installer/src/core/`: scan, plan, apply, merge, uninstall, record, path safety (no UI code)
-- `installer/src/cli.ts`, `installer/src/wizard.ts`, `installer/src/server/` + `installer/ui/`: the three front ends
+- `installer/src/cli.ts` (flags) and `installer/src/wizard.ts` (quick setup + guided steps): the front ends
 - `installer/src/tools/profiles.ts`: per-tool profiles; `installer/src/render/`: per-tool format renderers
 - `installer/kit.manifest.json`: every component and preset
 - `installer/test/`: node:test tests and fixtures
@@ -27,7 +27,6 @@ Run these inside `installer/`:
 - Kit content is written for every tool: no Claude-only syntax; canonical frontmatter only.
 - Tests use `node:test` + `node:assert/strict`, one file per core module in `installer/test/`.
 - Read and write target files only through `resolveInside` / `readTargetFile`; treat the target project as untrusted.
-- UI tokens in `DESIGN.md` and `installer/ui/style.css` stay in sync.
 
 ## Do / Don't (learned from past mistakes)
 - Do update `installer/kit.manifest.json` when adding or removing a kit file; add `globalRewrites` for project-relative paths.
@@ -38,11 +37,11 @@ Run these inside `installer/`:
 ## Workflow Preferences
 - Bump `kitVersion` and add a CHANGELOG entry for user-visible changes.
 - One concern per PR; describe what, why, how tested, risks.
-- Check UI changes in a browser: light, dark, phone width.
+- Check website changes in a browser: light, dark, phone width.
 
 <!-- agent-engineering-kit:start -->
 ## Engineering rules (Agent Engineering Kit)
-These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git.
+These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**
 - If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.
@@ -50,6 +49,11 @@ These rules apply to every task; this file's other instructions and the project'
 - Read the code you'll change, and 2–3 existing files of the same kind; match their style and patterns.
 - Use only APIs you have confirmed exist in the installed versions.
 - Write down what "done" means as checks that pass or fail: a test, a command and its output, an observable result.
+
+**When to ask** (§11)
+- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill: one message, only what the Profile doesn't decide.
+- Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.
+- Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.
 
 **While coding**
 - Every changed line traces to the request. Unrelated problems go in the report, not the diff.
@@ -66,7 +70,7 @@ These rules apply to every task; this file's other instructions and the project'
 - The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.
 
 **Workflows**
-- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship** skill. For anything non-trivial, align with me before coding.
+- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship-change** skill. For anything non-trivial, align with me before coding.
 - When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.agent-kit/agents/X.md` and do that work yourself, in a separate pass.
 - When I correct a mistake, propose a lasting fix with the **learn** skill.
 <!-- agent-engineering-kit:end -->

@@ -1,18 +1,20 @@
 import { parseArgs } from "node:util";
 import { CONFLICT_CHOICES } from "./core/plan.js";
 import { isToolId, TOOL_PROFILES } from "./tools/profiles.js";
-export const USAGE = `Agent Engineering Kit installer
+/** The help text; presets come from the manifest, so new ones show up here without an edit. */
+export function usage(presets) {
+    return `Agent Engineering Kit installer
 
 Usage:
-  node installer/dist/index.js                 Open the GUI in your browser
-  node installer/dist/index.js --terminal      Guided install in the terminal (no browser needed)
-  node installer/dist/index.js [options]       Scriptable, no prompts with --yes
+  npx agent-engineering-kit                    Quick setup in this folder: see what it found, then install
+  npx agent-engineering-kit --terminal         Every choice, step by step
+  npx agent-engineering-kit [options]          Scriptable, no prompts with --yes
 
 Options:
   --target <path>          Install into this project folder
   --global                 Install into ~/.claude (applies to all your projects)
-  --preset <name>          recommended | minimal | everything (default: recommended,
-                           or what is already installed when updating)
+  --preset <name>          ${presets.join(" | ")}
+                           (default: recommended, or what is already installed when updating)
   --components a,b,c       Exact components to install (dependencies are added)
   --tools a,b,c            AI tools to install for (default: the ones this project uses)
   --dry-run                Show what would change; write nothing
@@ -25,11 +27,12 @@ Options:
   --project-info <file>    Markdown describing your project, added to AGENTS.md once,
                            outside the kit's block (it stays yours)
   --uninstall              Undo the kit's changes using the install record
-  --terminal               Guided prompts in the terminal. Used automatically over SSH
-                           or on Linux without a display.
-  --no-open                GUI: print the URL instead of opening a browser
+  --terminal               Every choice, step by step: folder or global, tools, preset,
+                           components, project info, checks and the Harness Profile
   --list-tools             Show the supported AI tools and what each one gets
+  --list-components        Show every component and preset
   --help                   Show this help`;
+}
 export function parseCliArgs(argv) {
     const { values } = parseArgs({
         args: argv,
@@ -46,10 +49,12 @@ export function parseCliArgs(argv) {
             "on-conflict": { type: "string", default: "keep" },
             resolve: { type: "string", multiple: true },
             checks: { type: "string" },
+            // Accepted so scripts written for the 1.2 browser installer keep working; it has nothing to open now.
             "no-open": { type: "boolean", default: false },
             terminal: { type: "boolean", default: false },
             help: { type: "boolean", default: false },
             "list-tools": { type: "boolean", default: false },
+            "list-components": { type: "boolean", default: false },
         },
         strict: true,
     });
@@ -74,10 +79,10 @@ export function parseCliArgs(argv) {
         onConflict,
         resolutions: parseResolutions(values.resolve ?? []),
         checksFile: values.checks,
-        shouldOpenBrowser: !values["no-open"],
         isTerminal: values.terminal,
         isHelp: values.help,
         isListTools: values["list-tools"],
+        isListComponents: values["list-components"],
     };
 }
 function parseResolutions(values) {

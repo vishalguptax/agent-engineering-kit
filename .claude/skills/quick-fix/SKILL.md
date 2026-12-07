@@ -14,6 +14,6 @@ The change is what the user asked for when starting this skill. Follow the kit's
    - No test for this kind of code is possible or the project has no test setup: state the exact observable check instead (a command and its expected output, a request and its response, a screen and what it shows), and run it once to see the problem. Mention that a test would be worth adding; don't set up a test framework unasked.
 3. **Make the smallest correct change.** Match the surrounding style; touch nothing unrelated.
 4. **Verify** with the **verify-change** skill. The check from step 2 must now pass, and nothing else may break.
-5. **Report** in a few lines: the cause, the change, the evidence, and anything not verified. Don't commit unless I ask (the **ship** skill).
+5. **Report** in a few lines: the cause, the change, the evidence, and anything not verified. Don't commit unless I ask (the **ship-change** skill).
 
 If the fix turns out bigger than step 1 suggested, stop and switch to the **feature** skill instead of growing the change.

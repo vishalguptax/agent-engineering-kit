@@ -6,7 +6,8 @@ Left alone, coding agents guess APIs, sprawl across files and call untested work
 - **Plan first.** Align before coding, and make small, surgical changes.
 - **Verify with evidence.** Real checks, not "should work".
 - **Clean up and review.** A simplify pass and focused reviewers for tests, silent failures, security and UI, plus a rule file that learns from your corrections.
-- **Enforce it (optional).** A git pre-commit check runs your project's own lint and tests, whichever agent made the change.
+- **Enforce it (optional).** A git pre-commit check runs your project's own lint and tests, whichever agent made the change. Hooks can also run quick checks after each edit and keep the agent working while the checks fail.
+- **Asks you how, once.** Before non-trivial work the agent asks at most 3 questions (mode, sub-agents or a fresh session, when checks run), each with a recommended answer, and remembers your answers per project in a Harness Profile.
 
 Website: **[agentengineeringkit.vishalg.in](https://agentengineeringkit.vishalg.in)**
 
@@ -28,19 +29,33 @@ The agent reads your project to work out its stack, commands, folders and conven
 npx agent-engineering-kit
 ```
 
-There's nothing to clone or install first. That opens the installer in your browser. It walks you through these steps:
-1. **Choose where it goes:** a project folder, or `~/.claude` for all your projects (Claude Code only).
-2. **See what's already there:** the AI tools the project uses, existing rules, git status and stack.
-3. **Pick your AI tools.** Tools found in the project are pre-selected, and each card shows what that tool gets.
-4. **Pick the parts:** each one has a plain-English "What is this?".
-5. **Describe your project** for the agent (optional), and confirm the pre-commit checks if you chose them.
-6. **Review every change as a diff,** with the tools that read each file. Nothing is written until you confirm.
-7. **Install.** Files that change are backed up first; `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten.
-8. **Copy the follow-up commands** for your tools.
+There's nothing to clone or install first. Run it inside your project folder. It shows what it found and what it will install, then asks one question:
 
-| No browser? (SSH, server) | Scripting or CI? |
+```text
+┌   Agent Engineering Kit  1.3.0
+│
+◇  Found in ~/code/my-app
+│  Tools found:  Claude Code, Cursor
+│  Stack:        TypeScript (pnpm)
+│  Checks:       lint, typecheck, test (from your project's scripts)
+│
+◇  Will install the Recommended set
+│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 6 skills, Auto-format hook, Secret guard
+│  → 26 file(s) created, 1 merged or updated, nothing of yours overwritten
+│
+◆  What next?
+│  ● Install  (Enter)
+│  ○ Customize…
+│  ○ Show the changes first
+│  ○ Cancel
+│  ↑↓ move · enter select
+```
+
+Press Enter and you're done (↑↓ and Enter pick another option; Esc cancels without writing anything). Files that change are backed up first; `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten. Run it again later to **update** or **uninstall**.
+
+| Want every choice? | Scripting or CI? |
 |---|---|
-| `npx agent-engineering-kit --terminal` gives the same steps as prompts. | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes` |
+| **Customize…**, or `npx agent-engineering-kit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, the Harness Profile, and a decision per conflicting file. | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes` |
 
 `--list-tools` prints the tool ids. Without `--tools`, the installer uses the tools it finds in the project (or the ones from the last install).
 
@@ -71,14 +86,18 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 | Part | What it does |
 |---|---|
 | **Engineering rules** | The rulebook (`.agent-kit/RULES.md`): stack, workflow, principles, code quality, testing, security, UI, a review checklist, debugging and git. Reference only: skills and agents open the section they need |
-| **Agent instructions** | A short block in `AGENTS.md` (about 600 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
+| **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
-| **Skills** | `feature` (plan file + full pipeline), `quick-fix` (small changes), `verify-change` (proof it works), `ship` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
+| **Skills** | `feature` (plan file + full pipeline), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
+| **Harness skills** (optional) | `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
 | **Secret guard** | Stops agents from reading `.env` files and `secrets/` |
-| **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` before each commit and refuses changes to protected files such as acceptance tests |
+| **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
+| **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `agent-kit: allow` |
+| **Stop-gate hook** (optional) | Keeps the agent working while the checks fail (at most 3 times in a row), in the tools whose docs confirm a blocking stop hook |
+| **Continuous checks hook** (optional) | After each edit, runs the `[fast]` checks and sends only the failures back to the agent, when your Harness Profile asks for it |
 
-Full details for each part are in [docs/components.md](docs/components.md).
+Full details for each part are in [docs/components.md](docs/components.md). The presets are `recommended` (the default), `minimal`, `everything`, `harness-lite` (kickoff, harness-setup, stop-gate and anti-cheat) and `harness-full` (all of it); `--list-components` lists every part.
 
 ## Who does what
 
@@ -98,7 +117,7 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 | Clean up | kit: `code-simplifier`, or built-in `/simplify` |
 | Detect stack/commands | kit: `project-conventions` |
 | Formatting & secrets safety | kit: hook + secret guard |
-| Commit/PR | kit: `/ship` |
+| Commit/PR | kit: `/ship-change` |
 | Learn from mistakes | kit: `/learn` |
 | Long tasks across sessions | Matt: `/handoff` |
 
@@ -111,7 +130,7 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 | Before saying it's done | `/verify-change` |
 | Just want to think it through | `/grill-with-docs` |
 | Bug | Describe it; the agent uses `diagnosing-bugs` (or say "diagnose this") |
-| Before committing | "review the diff" (code-review) → `/ship` |
+| Before committing | "review the diff" (code-review) → `/ship-change` |
 | Agent made a mistake you corrected | `/learn <lesson>` |
 | Every few days | `/improve-codebase-architecture` |
 | Session getting long | `/handoff`, then continue in a new session |

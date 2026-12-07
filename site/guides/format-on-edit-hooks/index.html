@@ -37,10 +37,10 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.2.3</span></li>
+        <li>Edition <span data-bake="version">1.3.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -180,7 +180,7 @@
         <tr><th scope="row"><a href="/setup/gemini/">Gemini CLI</a></th><td class="cap-note">note</td><td>Gemini CLI's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.</td></tr>
         <tr><th scope="row"><a href="/setup/antigravity/">Google Antigravity</a></th><td class="cap-note">note</td><td>Antigravity's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.</td></tr>
         <tr><th scope="row"><a href="/setup/grok/">Grok Build</a></th><td class="cap-none">not supported</td><td>Grok Build has no documented after-edit hook; use the pre-commit checks.</td></tr>
-        <tr><th scope="row"><a href="/setup/windsurf/">Windsurf / Devin Desktop</a></th><td class="cap-yes">yes</td><td>After-edit hook in .devin/hooks.json.</td></tr>
+        <tr><th scope="row"><a href="/setup/windsurf/">Windsurf / Devin Desktop</a></th><td class="cap-note">note</td><td>Devin Desktop (formerly Windsurf) now reads hooks from .devin/hooks.v1.json, and its hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it (and removes the one kit 1.2 wrote in .devin/hooks.json). The optional pre-commit check covers formatting.</td></tr>
         <tr><th scope="row"><a href="/setup/kiro/">Kiro</a></th><td class="cap-note">note</td><td>Kiro's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.</td></tr>
         <tr><th scope="row"><a href="/setup/opencode/">opencode</a></th><td class="cap-note">note</td><td>opencode formats edited files with its own built-in formatters; configure them under &quot;formatter&quot; in opencode.json if needed.</td></tr>
         <tr><th scope="row"><a href="/setup/kilo/">Kilo Code</a></th><td class="cap-none">not supported</td><td>Kilo Code has no documented after-edit hook; use the pre-commit checks.</td></tr>

@@ -10,7 +10,7 @@
     },
     {
       "q": "How much context does it use?",
-      "a": "The always-on rules in `AGENTS.md` are about 600 tokens per session. The full rulebook is reference: skills and agents open only the section they need."
+      "a": "The always-on rules in `AGENTS.md` are about 700 tokens per session. The full rulebook is reference: skills and agents open only the section they need."
     },
     {
       "q": "Does it need dependencies or make network calls?",
@@ -142,9 +142,9 @@
       "og": "skills",
       "nav": "Skills",
       "title": "Agent Skills (SKILL.md) for Every AI Coding Agent",
-      "description": "SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship, learn and project-conventions. Plan, build test-first, verify, then ship.",
+      "description": "SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship-change, learn and project-conventions. Plan, test first, verify, ship.",
       "ogTitle": "Skills that run the whole workflow.",
-      "llms": "Each skill (feature, quick-fix, verify-change, ship, learn, project-conventions): what it does, when to use it, and what it needs."
+      "llms": "Each skill (feature, quick-fix, verify-change, ship-change, learn, project-conventions): what it does, when to use it, and what it needs."
     },
     {
       "path": "/safety/",

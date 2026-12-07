@@ -52,6 +52,21 @@ export type HookSpec =
   | { kind: "devin-hooks"; file: string }
   | { kind: "note"; note: string };
 
+/** Hook file formats the harness renderers know (src/render/harness-hooks.ts). */
+export type HarnessHookFormat = "claude-settings" | "codex-hooks" | "cursor-hooks" | "copilot-hooks" | "gemini-settings" | "augment-settings" | "devin-hooks-v1";
+
+/**
+ * A harness hook for one tool (after-edit feedback or a blocking stop), from the hook capability spike in
+ * .agent-kit/plans/002-full-harness.md. Every case cites the doc page that shows it, including "none".
+ */
+export type HarnessHookSpec =
+  | { kind: HarnessHookFormat; file: string; docs: string; note?: string }
+  | { kind: "note"; note: string; docs: string }
+  | { kind: "none"; docs: string };
+
+/** Whether the tool's agent has a documented way to ask the user a multiple-choice question. */
+export type QuestionUiSpec = { kind: "yes"; name: string; docs: string } | { kind: "note"; note: string; docs: string } | { kind: "none"; docs: string };
+
 export type SecretGuardSpec =
   | { kind: "claude-settings"; file: string }
   | { kind: "ignore-file"; file: string; note?: string }
@@ -80,6 +95,11 @@ export interface ToolProfile {
   agents: { reads: { dir: string; format: AgentFormat }[] } | { reference: string } | null;
   formatHook: HookSpec | null;
   secretGuard: SecretGuardSpec | null;
+  /** A hook that runs after an edit and can send the [fast] checks' failures back to the agent (sense-hook). */
+  senseHook: HarnessHookSpec;
+  /** A hook that can keep the agent from finishing while the checks fail (stop-gate). */
+  stopHook: HarnessHookSpec;
+  questionUi: QuestionUiSpec;
   /** Shown in the preview when one of `ifExists` is present. */
   warnings?: { ifExists: string[]; message: string }[];
   nextSteps?: string[];
@@ -104,6 +124,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [CLAUDE_AGENTS] },
     formatHook: { kind: "claude-settings", file: ".claude/settings.json" },
     secretGuard: { kind: "claude-settings", file: ".claude/settings.json" },
+    senseHook: { kind: "claude-settings", file: ".claude/settings.json", docs: "https://code.claude.com/docs/en/hooks#posttooluse-decision-control" },
+    stopHook: { kind: "claude-settings", file: ".claude/settings.json", docs: "https://code.claude.com/docs/en/hooks#stop-decision-control" },
+    questionUi: { kind: "yes", name: "AskUserQuestion", docs: "https://code.claude.com/docs/en/hooks#askuserquestion" },
     nextSteps: ["Claude Code: run /agents and type / to check the agents and skills loaded."],
     mattSkillsCommand: "/plugin install mattpocock-skills@claude-plugins-official",
   },
@@ -119,6 +142,14 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".codex/agents", format: "codex-toml" }] },
     formatHook: { kind: "note", note: "Codex hooks don't report which file was edited (only the patch text), so the kit doesn't install a format hook for Codex. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "note", note: "Codex blocks file access through permission profiles in .codex/config.toml, which also change its whole sandbox policy. If you want it, add a profile that denies \"**/.env*\" yourself." },
+    senseHook: {
+      kind: "codex-hooks",
+      file: ".codex/hooks.json",
+      docs: "https://learn.chatgpt.com/docs/hooks",
+      note: "Codex runs project hooks only in a trusted project, after you review them with /hooks (again whenever a kit update changes them). Its hooks don't name the edited file, so the [fast] checks run on the whole project.",
+    },
+    stopHook: { kind: "codex-hooks", file: ".codex/hooks.json", docs: "https://learn.chatgpt.com/docs/hooks", note: "Codex runs project hooks only in a trusted project, after you review them with /hooks (again whenever a kit update changes them)." },
+    questionUi: { kind: "note", note: "Codex's plan mode asks clarifying questions, but no question tool is documented; the agent asks with numbered options.", docs: "https://learn.chatgpt.com/guides/best-practices" },
   },
   {
     id: "cursor",
@@ -132,6 +163,14 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".cursor/agents", format: "cursor-md" }, CLAUDE_AGENTS, { dir: ".codex/agents", format: "codex-toml" }] },
     formatHook: { kind: "cursor-hooks", file: ".cursor/hooks.json" },
     secretGuard: { kind: "ignore-file", file: ".cursorignore" },
+    senseHook: {
+      kind: "cursor-hooks",
+      file: ".cursor/hooks.json",
+      docs: "https://cursor.com/docs/agent/hooks",
+      note: "Cursor's postToolUse input doesn't document the edited file, so the [fast] checks run on the whole project. Project hooks need a trusted workspace.",
+    },
+    stopHook: { kind: "cursor-hooks", file: ".cursor/hooks.json", docs: "https://cursor.com/docs/agent/hooks", note: "Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row)." },
+    questionUi: { kind: "yes", name: "the ask question tool", docs: "https://cursor.com/changelog/2-4" },
   },
   {
     id: "copilot",
@@ -145,6 +184,19 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".github/agents", format: "copilot-agent-md" }, CLAUDE_AGENTS] },
     formatHook: { kind: "note", note: "Copilot's hook input doesn't document which file was edited, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "note", note: "Copilot can't be told to skip .env from inside the repo. Use content exclusion in your GitHub repository or organization settings (not supported in VS Code agent mode)." },
+    senseHook: {
+      kind: "copilot-hooks",
+      file: ".github/hooks/agent-kit.json",
+      docs: "https://docs.github.com/en/copilot/reference/hooks-reference",
+      note: "Copilot's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks in VS Code are a preview and need a trusted folder.",
+    },
+    stopHook: {
+      kind: "copilot-hooks",
+      file: ".github/hooks/agent-kit.json",
+      docs: "https://docs.github.com/en/copilot/reference/hooks-reference",
+      note: "Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback.",
+    },
+    questionUi: { kind: "yes", name: "askQuestions (VS Code)", docs: "https://code.visualstudio.com/docs/agents/reference/tools-reference" },
   },
   {
     id: "gemini",
@@ -158,6 +210,19 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".gemini/agents", format: "gemini-md" }] },
     formatHook: { kind: "note", note: "Gemini CLI's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "ignore-file", file: ".geminiignore" },
+    senseHook: {
+      kind: "gemini-settings",
+      file: ".gemini/settings.json",
+      docs: "https://geminicli.com/docs/hooks/reference",
+      note: "Gemini CLI only loads .gemini/settings.json in a trusted folder, and warns before running a project hook for the first time.",
+    },
+    stopHook: {
+      kind: "gemini-settings",
+      file: ".gemini/settings.json",
+      docs: "https://geminicli.com/docs/hooks/reference",
+      note: "Gemini CLI only loads .gemini/settings.json in a trusted folder, and warns before running a project hook for the first time.",
+    },
+    questionUi: { kind: "yes", name: "ask_user", docs: "https://geminicli.com/docs/tools/ask-user" },
   },
   {
     id: "antigravity",
@@ -171,6 +236,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".agents/agents", format: "antigravity-md" }] },
     formatHook: { kind: "note", note: "Antigravity's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "note", note: "Set a deny rule for read_file(.env) in Antigravity's permission settings (Settings UI, or ~/.gemini/antigravity-cli/settings.json for the CLI)." },
+    senseHook: { kind: "note", note: "Antigravity's PostToolUse hook can't send text back to the agent, so there's no feedback after edits; the verify skill and the pre-commit checks still run the [fast] checks.", docs: "https://antigravity.google/docs/hooks" },
+    stopHook: { kind: "note", note: "Antigravity's Stop hook can keep the agent going, but its working folder and loop guard aren't documented, so the kit doesn't install it. The verify skill and the pre-commit checks are the fallback.", docs: "https://antigravity.google/docs/hooks" },
+    questionUi: { kind: "yes", name: "ask_question", docs: "https://antigravity.google/docs/hooks" },
   },
   {
     id: "grok",
@@ -184,19 +252,37 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reference: "Grok Build's custom agent file format isn't documented yet." },
     formatHook: null,
     secretGuard: { kind: "note", note: "Add a deny rule for reading .env to [permission] rules in .grok/config.toml." },
+    senseHook: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
+    stopHook: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
+    questionUi: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
   },
   {
     id: "windsurf",
     name: "Windsurf / Devin Desktop",
-    docs: ["https://docs.devin.ai/desktop/cascade/memories", "https://docs.devin.ai/desktop/cascade/skills", "https://docs.devin.ai/desktop/cascade/hooks", "https://docs.devin.ai/desktop/context-awareness/windsurf-ignore"],
+    docs: ["https://docs.devin.ai/desktop/cascade/memories", "https://docs.devin.ai/desktop/cascade/skills", "https://docs.devin.ai/cli/extensibility/hooks/overview", "https://docs.devin.ai/desktop/context-awareness/devin-ignore"],
     checked: CHECKED,
     detect: { project: [".windsurf", ".devin", ".windsurfrules", ".codeiumignore"], home: [".codeium/windsurf"], macApps: ["Windsurf.app", "Devin Desktop.app"] },
     instructions: { kind: "agents-md" },
     skills: { reads: [".agents/skills", ".devin/skills", ".windsurf/skills"] },
     homeSkills: [".agents/skills", ".codeium/windsurf/skills"],
     agents: { reference: "Cascade has no file-based sub-agents." },
-    formatHook: { kind: "devin-hooks", file: ".devin/hooks.json" },
-    secretGuard: { kind: "ignore-file", file: ".codeiumignore" },
+    formatHook: {
+      kind: "note",
+      note: "Devin Desktop (formerly Windsurf) now reads hooks from .devin/hooks.v1.json, and its hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it (and removes the one kit 1.2 wrote in .devin/hooks.json). The optional pre-commit check covers formatting.",
+    },
+    secretGuard: {
+      kind: "ignore-file",
+      file: ".codeiumignore",
+      note: "Devin Local's own file tools don't honour ignore files; to keep it out of .env, list it in .gitignore and turn off Gitignore access in its settings.",
+    },
+    senseHook: {
+      kind: "devin-hooks-v1",
+      file: ".devin/hooks.v1.json",
+      docs: "https://docs.devin.ai/cli/extensibility/hooks/overview",
+      note: "Devin's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks don't run in Restricted Mode.",
+    },
+    stopHook: { kind: "devin-hooks-v1", file: ".devin/hooks.v1.json", docs: "https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks", note: "Hooks don't run in Restricted Mode." },
+    questionUi: { kind: "note", note: "Devin lists an ask_user_question tool but doesn't document multiple-choice options.", docs: "https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks" },
   },
   {
     id: "kiro",
@@ -210,6 +296,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".kiro/agents", format: "kiro-md" }] },
     formatHook: { kind: "note", note: "Kiro's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "ignore-file", file: ".kiroignore", note: "Kiro only uses .kiroignore after you add it to the kiroAgent.agentIgnoreFiles setting (IDE only)." },
+    senseHook: { kind: "note", note: "Kiro's IDE adds hook output to the agent's context but its CLI ignores it, so the kit doesn't install a hook; the verify skill and the pre-commit checks run the [fast] checks.", docs: "https://kiro.dev/docs/hooks/actions" },
+    stopHook: { kind: "note", note: "Kiro's docs disagree on whether a Stop hook can block, so the kit doesn't install one; the verify skill and the pre-commit checks are the fallback.", docs: "https://kiro.dev/docs/hooks/types" },
+    questionUi: { kind: "none", docs: "https://kiro.dev/docs/tools" },
   },
   {
     id: "opencode",
@@ -223,6 +312,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".opencode/agents", format: "opencode-md" }] },
     formatHook: { kind: "note", note: "opencode formats edited files with its own built-in formatters; configure them under \"formatter\" in opencode.json if needed." },
     secretGuard: { kind: "note", note: "opencode already denies reading .env and .env.* by default. If you keep secrets elsewhere, add them under \"permission\" > \"read\" in opencode.json." },
+    senseHook: { kind: "note", note: "opencode runs JavaScript plugins, not shell hooks, and the kit doesn't ship a plugin yet; the verify skill and the pre-commit checks run the [fast] checks.", docs: "https://opencode.ai/docs/build/plugins/server.md" },
+    stopHook: { kind: "none", docs: "https://opencode.ai/docs/build/plugins/server.md" },
+    questionUi: { kind: "yes", name: "question", docs: "https://opencode.ai/docs/tools.md#question" },
   },
   {
     id: "kilo",
@@ -236,6 +328,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".kilo/agents", format: "opencode-md" }] },
     formatHook: null,
     secretGuard: { kind: "note", note: "Add \"permission\": { \"read\": { \"*.env\": \"deny\" } } to kilo.jsonc (the installer doesn't edit files with comments)." },
+    senseHook: { kind: "note", note: "Kilo runs JavaScript plugins, not shell hooks, and the kit doesn't ship a plugin yet; the verify skill and the pre-commit checks run the [fast] checks.", docs: "https://kilo.ai/docs/automate/extending/plugins" },
+    stopHook: { kind: "none", docs: "https://kilo.ai/docs/automate/extending/plugins" },
+    questionUi: { kind: "yes", name: "question", docs: "https://kilo.ai/docs/automate/tools" },
   },
   {
     id: "junie",
@@ -249,6 +344,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".junie/agents", format: "junie-md" }] },
     formatHook: null,
     secretGuard: { kind: "ignore-file", file: ".aiignore", note: "Junie ignores .aiignore in Brave Mode." },
+    senseHook: { kind: "note", note: "Junie runs hooks only from ~/.junie/config.json or a file passed with --config-location, not from the project, so add a PostToolUse hook there yourself (see its docs).", docs: "https://junie.jetbrains.com/docs/junie-cli-hooks.html" },
+    stopHook: { kind: "note", note: "Junie runs hooks only from ~/.junie/config.json or a file passed with --config-location, not from the project. Its Stop hook can block; add one there yourself (see its docs).", docs: "https://junie.jetbrains.com/docs/junie-cli-hooks.html" },
+    questionUi: { kind: "yes", name: "AskUserQuestion", docs: "https://junie.jetbrains.com/docs/junie-cli-subagents.html" },
     warnings: [{ ifExists: [".junie/AGENTS.md"], message: "Junie's IDE uses .junie/AGENTS.md instead of the root AGENTS.md when it exists, so it won't see the kit's rules. Add a line to .junie/AGENTS.md that says to follow the root AGENTS.md." }],
     nextSteps: ["Junie: trust this project, because Junie reads .agents/skills only in trusted projects."],
   },
@@ -264,6 +362,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reads: [{ dir: ".augment/agents", format: "augment-md" }] },
     formatHook: { kind: "note", note: "Augment's hook \"command\" is a script path and its working directory isn't defined, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
     secretGuard: { kind: "ignore-file", file: ".augmentignore" },
+    senseHook: { kind: "augment-settings", file: ".augment/settings.json", docs: "https://docs.augmentcode.com/cli/hooks" },
+    stopHook: { kind: "none", docs: "https://docs.augmentcode.com/cli/hooks" },
+    questionUi: { kind: "none", docs: "https://docs.augmentcode.com/cli/permissions" },
   },
   {
     id: "cline",
@@ -276,7 +377,13 @@ export const TOOL_PROFILES: ToolProfile[] = [
     homeSkills: [".cline/skills", ".agents/skills"],
     agents: { reference: "Cline's custom agent file format isn't documented yet." },
     formatHook: null,
-    secretGuard: { kind: "note", note: "Cline is replacing .clineignore with a guard hook; until then, use its \"Block Ignored File Access\" plugin to keep it out of .env." },
+    secretGuard: {
+      kind: "note",
+      note: "Cline's .clineignore is being deprecated and doesn't block reads. To keep Cline out of .env, add its documented PreToolUse guard hook (.clinerules/hooks/PreToolUse, with Enable Hooks on), or install its \"Block Ignored File Access\" plugin, which uses .gitignore but doesn't block shell commands.",
+    },
+    senseHook: { kind: "note", note: "Cline's hooks are TypeScript SDK plugins (CLI and Kanban only), not shell hooks, and the kit doesn't ship one; the verify skill and the pre-commit checks run the [fast] checks.", docs: "https://docs.cline.bot/sdk/plugins.md" },
+    stopHook: { kind: "none", docs: "https://docs.cline.bot/sdk/plugins.md" },
+    questionUi: { kind: "yes", name: "ask_question", docs: "https://docs.cline.bot/tools-reference/all-cline-tools.md" },
   },
   {
     id: "zed",
@@ -290,6 +397,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reference: "Zed has no file-based sub-agents." },
     formatHook: null,
     secretGuard: { kind: "note", note: "Deny agent access to .env with agent.tool_permissions in your Zed settings." },
+    senseHook: { kind: "none", docs: "https://zed.dev/docs/tasks.md" },
+    stopHook: { kind: "none", docs: "https://zed.dev/docs/tasks.md" },
+    questionUi: { kind: "none", docs: "https://zed.dev/docs/ai/tools.md" },
     warnings: [
       {
         ifExists: [".rules", ".cursorrules", ".windsurfrules", ".clinerules", ".github/copilot-instructions.md", "AGENT.md"],
@@ -309,6 +419,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reference: "Amp creates sub-agents through its plugin API, not files." },
     formatHook: null,
     secretGuard: { kind: "note", note: "Amp has no ignore file; disable file reads of .env through a tool.call plugin or amp.tools.disable." },
+    senseHook: { kind: "note", note: "Amp runs TypeScript plugins, not shell hooks, and the kit doesn't ship a plugin yet; the verify skill and the pre-commit checks run the [fast] checks.", docs: "https://ampcode.com/docs/plugin-api" },
+    stopHook: { kind: "note", note: "Amp's agent.end plugin event can start another turn but can't block one, and the kit doesn't ship a plugin; the verify skill and the pre-commit checks are the fallback.", docs: "https://ampcode.com/docs/plugin-api" },
+    questionUi: { kind: "note", note: "Amp plugins can show a selection dialog, but the agent has no documented question tool; it asks with numbered options.", docs: "https://ampcode.com/docs/plugin-api" },
   },
   {
     id: "warp",
@@ -322,6 +435,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reference: "Warp's agent profiles are set in the app, not files." },
     formatHook: null,
     secretGuard: { kind: "note", note: "Restrict file reads in your Warp agent profile's permissions." },
+    senseHook: { kind: "none", docs: "https://docs.warp.dev/agents/" },
+    stopHook: { kind: "none", docs: "https://docs.warp.dev/agents/" },
+    questionUi: { kind: "yes", name: "Agent questions", docs: "https://docs.warp.dev/agents/local-agents/interacting-with-agents/agent-questions/" },
   },
   {
     id: "aider",
@@ -334,6 +450,13 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: null,
     formatHook: null,
     secretGuard: { kind: "ignore-file", file: ".aiderignore" },
+    senseHook: {
+      kind: "note",
+      note: "Aider has no hooks, but it lints after each edit: set lint-cmd to \"sh .agent-kit/check.sh --fast\" in .aider.conf.yml (it passes the edited files) to get the [fast] checks.",
+      docs: "https://aider.chat/docs/usage/lint-test.html",
+    },
+    stopHook: { kind: "none", docs: "https://aider.chat/docs/config/aider_conf.html" },
+    questionUi: { kind: "none", docs: "https://aider.chat/docs/config/options.html" },
   },
   {
     id: "generic",
@@ -346,6 +469,9 @@ export const TOOL_PROFILES: ToolProfile[] = [
     agents: { reference: "Generic agents get the agent instructions as reference files." },
     formatHook: null,
     secretGuard: null,
+    senseHook: { kind: "none", docs: "https://agents.md/" },
+    stopHook: { kind: "none", docs: "https://agents.md/" },
+    questionUi: { kind: "none", docs: "https://agents.md/" },
   },
 ];
 
@@ -380,9 +506,13 @@ export function profileProblems(profiles: ToolProfile[]): string[] {
       if (tool.agents.reads.length === 0) problems.push(`${tool.id}: agents.reads is empty`);
       tool.agents.reads.forEach((l) => checkPath(tool.id, l.dir));
     }
-    for (const spec of [tool.formatHook, tool.secretGuard]) {
+    for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook]) {
       if (spec && "file" in spec) checkPath(tool.id, spec.file);
     }
+    for (const [name, spec] of [["senseHook", tool.senseHook], ["stopHook", tool.stopHook], ["questionUi", tool.questionUi]] as const) {
+      if (!/^https:\/\//.test(spec.docs)) problems.push(`${tool.id}: ${name} needs an https docs link`);
+    }
+    if (tool.stopHook.kind === "augment-settings") problems.push(`${tool.id}: Augment's stop hook can't block`);
   }
   return problems;
 }

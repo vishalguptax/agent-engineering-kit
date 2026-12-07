@@ -37,10 +37,10 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.2.3</span></li>
+        <li>Edition <span data-bake="version">1.3.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
-        <li>About 600 tokens always on</li>
+        <li>About 700 tokens always on</li>
         <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
         <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       </ul>
@@ -92,7 +92,7 @@
         <tr><th scope="row"><a href="/setup/gemini/">Gemini CLI</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-note">note</td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td></tr>
         <tr><th scope="row"><a href="/setup/antigravity/">Google Antigravity</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-note">note</td><td class="cap-note">note</td></tr>
         <tr><th scope="row"><a href="/setup/grok/">Grok Build</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-reference"><span aria-hidden="true">ref</span><span class="sr-only">as reference</span></td><td class="cap-none"><span aria-hidden="true">—</span><span class="sr-only">not supported</span></td><td class="cap-note">note</td></tr>
-        <tr><th scope="row"><a href="/setup/windsurf/">Windsurf / Devin Desktop</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-reference"><span aria-hidden="true">ref</span><span class="sr-only">as reference</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td></tr>
+        <tr><th scope="row"><a href="/setup/windsurf/">Windsurf / Devin Desktop</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-reference"><span aria-hidden="true">ref</span><span class="sr-only">as reference</span></td><td class="cap-note">note</td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td></tr>
         <tr><th scope="row"><a href="/setup/kiro/">Kiro</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-note">note</td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td></tr>
         <tr><th scope="row"><a href="/setup/opencode/">opencode</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-note">note</td><td class="cap-note">note</td></tr>
         <tr><th scope="row"><a href="/setup/kilo/">Kilo Code</a></th><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-yes"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="cap-none"><span aria-hidden="true">—</span><span class="sr-only">not supported</span></td><td class="cap-note">note</td></tr>
@@ -210,11 +210,11 @@
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
           <div><dt>Agents</dt><dd>Cascade has no file-based sub-agents. The skills point to .agent-kit/agents/ instead.</dd></div>
-          <div><dt>Format on edit</dt><dd>After-edit hook in .devin/hooks.json.</dd></div>
-          <div><dt>Secret guard</dt><dd>Entries in .codeiumignore.</dd></div>
+          <div><dt>Format on edit</dt><dd>Devin Desktop (formerly Windsurf) now reads hooks from .devin/hooks.v1.json, and its hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it (and removes the one kit 1.2 wrote in .devin/hooks.json). The optional pre-commit check covers formatting.</dd></div>
+          <div><dt>Secret guard</dt><dd>Entries in .codeiumignore. Devin Local's own file tools don't honour ignore files; to keep it out of .env, list it in .gitignore and turn off Gitignore access in its settings.</dd></div>
           <div><dt>Detected by</dt><dd><code>.windsurf</code>, <code>.devin</code>, <code>.windsurfrules</code>, <code>.codeiumignore</code></dd></div>
         </dl>
-        <p class="docs">Docs, checked 2026-10-09: <a href="https://docs.devin.ai/desktop/cascade/memories">docs.devin.ai/desktop/cascade/memories</a> <a href="https://docs.devin.ai/desktop/cascade/skills">docs.devin.ai/desktop/cascade/skills</a> <a href="https://docs.devin.ai/desktop/cascade/hooks">docs.devin.ai/desktop/cascade/hooks</a> <a href="https://docs.devin.ai/desktop/context-awareness/windsurf-ignore">docs.devin.ai/desktop/context-awareness/windsurf-ignore</a></p>
+        <p class="docs">Docs, checked 2026-10-09: <a href="https://docs.devin.ai/desktop/cascade/memories">docs.devin.ai/desktop/cascade/memories</a> <a href="https://docs.devin.ai/desktop/cascade/skills">docs.devin.ai/desktop/cascade/skills</a> <a href="https://docs.devin.ai/cli/extensibility/hooks/overview">docs.devin.ai/cli/extensibility/hooks/overview</a> <a href="https://docs.devin.ai/desktop/context-awareness/devin-ignore">docs.devin.ai/desktop/context-awareness/devin-ignore</a></p>
       </article>
       <article class="tool" id="kiro">
         <h3>Kiro <code>kiro</code></h3>
@@ -283,7 +283,7 @@
           <div><dt>Skills</dt><dd>Skills in .cline/skills (or a shared folder it also reads).</dd></div>
           <div><dt>Agents</dt><dd>Cline's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Cline has no documented after-edit hook; use the pre-commit checks.</dd></div>
-          <div><dt>Secret guard</dt><dd>Cline is replacing .clineignore with a guard hook; until then, use its &quot;Block Ignored File Access&quot; plugin to keep it out of .env.</dd></div>
+          <div><dt>Secret guard</dt><dd>Cline's .clineignore is being deprecated and doesn't block reads. To keep Cline out of .env, add its documented PreToolUse guard hook (.clinerules/hooks/PreToolUse, with Enable Hooks on), or install its &quot;Block Ignored File Access&quot; plugin, which uses .gitignore but doesn't block shell commands.</dd></div>
           <div><dt>Detected by</dt><dd><code>.clinerules</code>, <code>.cline</code>, <code>.clineignore</code></dd></div>
         </dl>
         <p class="docs">Docs, checked 2026-10-09: <a href="https://docs.cline.bot/customization/cline-rules">docs.cline.bot/customization/cline-rules</a> <a href="https://docs.cline.bot/customization/skills">docs.cline.bot/customization/skills</a> <a href="https://docs.cline.bot/features/subagents">docs.cline.bot/features/subagents</a></p>

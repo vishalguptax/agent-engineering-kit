@@ -129,6 +129,8 @@ function ensureDir(target, dir) {
 }
 function updateEntries(record, plan, writes, backup) {
     for (const action of plan.actions) {
+        if (action.userOwned)
+            continue;
         const write = writes.find((w) => w.action === action);
         if (action.dropEntry || write?.content === null) {
             removeEntry(record, action.path);

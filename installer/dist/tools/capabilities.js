@@ -5,9 +5,21 @@ export const CAPABILITY_LABELS = {
     agents: "Agents",
     format: "Format on edit",
     secretGuard: "Secret guard",
+    editFeedback: "Post-edit feedback",
+    blockingStop: "Blocking stop",
+    questionUi: "Question UI",
 };
 export function capabilitiesOf(tool) {
-    return { rules: rules(tool), skills: skills(tool), agents: agents(tool), format: format(tool), secretGuard: secretGuard(tool) };
+    return {
+        rules: rules(tool),
+        skills: skills(tool),
+        agents: agents(tool),
+        format: format(tool),
+        secretGuard: secretGuard(tool),
+        editFeedback: harnessHook(tool.senseHook, "An after-edit hook that sends the [fast] checks' failures to the agent", `${tool.name} has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it.`),
+        blockingStop: harnessHook(tool.stopHook, "A stop hook that keeps the agent working while the checks fail", `${tool.name} has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback.`),
+        questionUi: questionUi(tool),
+    };
 }
 function rules(tool) {
     const spec = tool.instructions;
@@ -50,4 +62,19 @@ function secretGuard(tool) {
     if (spec.kind === "claude-settings")
         return { state: "yes", detail: `Deny rules in ${spec.file}.` };
     return { state: "yes", detail: `Entries in ${spec.file}.${spec.note ? ` ${spec.note}` : ""}` };
+}
+function harnessHook(spec, what, none) {
+    if (spec.kind === "none")
+        return { state: "none", detail: none, docs: spec.docs };
+    if (spec.kind === "note")
+        return { state: "note", detail: spec.note, docs: spec.docs };
+    return { state: "yes", detail: `${what}, in ${spec.file}.${spec.note ? ` ${spec.note}` : ""}`, docs: spec.docs };
+}
+function questionUi(tool) {
+    const spec = tool.questionUi;
+    if (spec.kind === "none")
+        return { state: "none", detail: `${tool.name} has no documented question tool; the agent asks with numbered options.`, docs: spec.docs };
+    if (spec.kind === "note")
+        return { state: "note", detail: spec.note, docs: spec.docs };
+    return { state: "yes", detail: `The agent can ask multiple-choice questions with ${spec.name}.`, docs: spec.docs };
 }

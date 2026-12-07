@@ -13,10 +13,12 @@ test("every tool has a plain-English answer for every capability", () => {
 
 test("capabilities reflect the profiles", () => {
   const claude = capabilitiesOf(toolById("claude-code"));
-  assert.deepEqual(Object.values(claude).map((c) => c.state), ["yes", "yes", "yes", "yes", "yes"]);
+  assert.deepEqual(Object.values(claude).map((c) => c.state), ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"]);
   const windsurf = capabilitiesOf(toolById("windsurf"));
   assert.equal(windsurf.agents.state, "reference");
-  assert.equal(windsurf.format.state, "yes");
+  assert.equal(windsurf.format.state, "note", "Devin's hook input doesn't document the edited file");
+  assert.equal(windsurf.blockingStop.state, "yes");
+  assert.equal(windsurf.editFeedback.state, "yes");
   const aider = capabilitiesOf(toolById("aider"));
   assert.equal(aider.rules.state, "note");
   assert.equal(aider.skills.state, "none");

@@ -2,6 +2,41 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.3.0 — 2026-12-08
+
+### Setup in one question (the browser installer is gone)
+- **`npx agent-engineering-kit` is now a quick terminal setup** in the current folder: it shows the tools, stack and checks it found, then what it will install, and asks one question: Install (Enter), Customize…, Show the changes first, or Cancel. On an existing install it offers Update, Customize…, Uninstall or Cancel.
+- **It looks and works like a modern setup tool:** a step-by-step gutter, arrow-key menus, Space to toggle parts (grouped by kind, with the focused part explained underneath), colour, and a closing box with each follow-up command on its own line. Esc or Ctrl+C cancels and writes nothing. In CI, with piped input or `TERM=dumb` it falls back to plain numbered prompts; `NO_COLOR` turns colour off. No new dependencies.
+- **Customize…** (or `--terminal`) opens the guided steps: folder or global, tools, preset, parts, project description, checks, the Harness Profile, and a decision per conflicting file. You type a folder path (Enter keeps the current one) instead of browsing every folder on the disk.
+- **The browser GUI is removed.** It was long (8 screens) and unreliable: its local server stopped when a background browser tab missed its heartbeat, so scanning, filling in suggestions and previewing could fail mid-way. There's no local web server any more. Every flag still works; `--no-open` is accepted and does nothing.
+
+### Renamed: `/ship` is now `/ship-change`
+- **Claude Code now has a built-in `/ship`** and refuses to load a project skill with that name ("Not loaded: your /ship"). The kit's skill is now `ship-change`; updating removes the old `ship` folder, and `--components ship` still works.
+
+### The agent asks you how, once
+- **New `kickoff` skill.** Before non-trivial work the agent sends one message: what it understood and how big the change is, at most 3 questions whose answers change the work (mode, single session vs sub-agents vs a fresh session, when checks run), each option with its speed and token cost and one marked Recommended, and a last option to use your defaults and go. It never asks for trivial tasks. A fresh session gets a handoff file in `.agent-kit/sessions/` and a ready-to-paste prompt; sub-agents are offered only for slices that touch different files.
+- **New `harness-setup` skill and the Harness Profile.** Asked once per project (offered at the first non-trivial task, never forced): at most 6 questions, saved as a `## Harness Profile` section in `AGENTS.md` (outside the kit's block) and in `.agent-kit/harness.conf` for the hooks. Both are yours: the installer never overwrites or removes them.
+- **Decision gates.** The `AGENTS.md` block (now about 700 tokens, +134) and the new `RULES.md` §11 say exactly when the agent may ask (setup, kickoff, plan approval, and a short list of mid-task reasons) and what it must never ask.
+
+### Sensors in the loop
+- **Tiered checks.** `checks.conf` takes `[fast]` (lint, type-check) and `[gate]` (tests, build) sections. A full run does fast, then gate; `check.sh --fast <file>` runs only the fast ones, and `{files}` in a command becomes the edited files. A file without headers runs exactly as before.
+- **New `anti-cheat` component.** `check.sh` fails when a change adds a suppression (such as `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# noqa`, `# type: ignore`, `nolint`, `@SuppressWarnings`), skips a test (such as `it.skip`, `xit`, `pytest.skip`, `@Disabled`, `@Ignore`, `t.Skip`) or deletes a test file. Add `agent-kit: allow` and the reason to an intended line, or list an intended deletion in `.agent-kit/anti-cheat.allow`. It's a tripwire, not a guarantee: renamed or emptied tests and test-runner config changes aren't caught.
+- **New `stop-gate` hook.** When the agent tries to finish, it runs `check.sh` and keeps the agent working while it fails, at most 3 times in a row, then tells it to report the work as not verified. It only re-checks when files changed, so a question-and-answer turn costs nothing. Installed for Claude Code, Codex, Cursor (as a follow-up message), Copilot and Gemini CLI.
+- **New `sense-hook` (continuous checks).** After each edit it runs the `[fast]` checks and sends back only the failures, trimmed to 40 lines, when your Profile says "continuous" (or in Strict mode). Installed for Claude Code, Codex, Cursor, Copilot, Gemini CLI and Augment. With the format hook too, Claude Code gets one entry that formats, then checks.
+- Each tool's hook support was checked against its official docs; [supported-tools.md](docs/supported-tools.md) has new columns for post-edit feedback, blocking stop and question UI, each linked to the doc page. Tools without a documented hook get a note and the verify-skill and pre-commit fallback. When a project already has its own `checks.conf`, the preview warns that these hooks will run it.
+
+### Installer
+- **New presets `harness-lite`** (kickoff, harness-setup, stop-gate, anti-cheat) **and `harness-full`** (everything). The `recommended`, `minimal` and `everything` presets are unchanged.
+- **`--list-components`** lists every component and preset; the help and the guided steps read the presets from the manifest.
+- **Optional Harness Profile step** in the guided steps, which pre-fills `.agent-kit/harness.conf`. Skip it and the agent offers to ask at the first task.
+
+### Fixes
+- **Windsurf is now Devin Desktop,** which reads hooks from `.devin/hooks.v1.json`. The kit now installs the stop-gate and continuous checks there. Its hook input doesn't document the edited file, so the format hook for Windsurf is no longer installed, and updating removes the entry kit 1.2 wrote in the old `.devin/hooks.json`. The secret-guard note explains that Devin Local's own file tools don't honour ignore files.
+- **Cline's secret-guard note** now matches its docs: `.clineignore` is being deprecated and doesn't block reads; use Cline's PreToolUse guard hook or its "Block Ignored File Access" plugin.
+
+### Internal
+- The CLI tests no longer depend on what's installed in your home folder.
+
 ## 1.2.3 — 2026-10-09
 
 ### Fixes

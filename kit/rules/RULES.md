@@ -179,6 +179,44 @@ Every item is true or false; a false item gets fixed before the change is presen
 
 ---
 
+## 11. Decision Gates (when to ask the human)
+
+Asking costs the human's attention; guessing costs rework. Ask at a few fixed points, then work.
+
+**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.agent-kit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, cost, and what to always ask before. The **harness-setup** skill writes it once; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
+
+**Ask only at these gates**
+- **G1** Project setup: the **harness-setup** skill, once per project (offered at the first non-trivial task; never forced).
+- **G2** Kickoff of non-trivial work: the **kickoff** skill, one message, only for what the Profile doesn't decide.
+- **G3** Plan approval.
+- **G4** Mid-task, only when one of these is true:
+  - the plan is proven wrong;
+  - the scope outgrows the appetite;
+  - the next action is irreversible, or on the Profile's **Always ask before** list (always: destructive commands, dependency changes, pushing);
+  - the context is nearly full (offer a fresh session with a handoff file and a ready-to-paste prompt);
+  - 3 attempts at the same failure have failed.
+
+**Never ask** about:
+- trivial tasks;
+- anything the code, config or docs can answer;
+- anything the Profile or this session already answered;
+- style choices the codebase already shows.
+
+**How to ask**
+- One batched message per gate, with at most 3 questions (harness-setup may ask up to 6, once).
+- Each question has 2–4 options; one is marked **Recommended**, with a one-line reason from the repo.
+- At kickoff, each option shows its speed and token cost, and the last option is "Use my Profile defaults and go".
+- Use the tool's question tool if it has one; otherwise plain text with numbered options.
+- After "use the defaults" or "just do it", don't ask again until the next gate.
+
+**Execution choices and their cost**
+- **Single session:** cheapest; slowest on big tasks.
+- **Sub-agents in parallel:** faster wall-clock, more tokens. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
+- **Fresh session:** for a heavy context or a long task: write `.agent-kit/sessions/NNN-handoff.md` and print a ready-to-paste prompt.
+- **Verification:** a final gate saves tokens; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
+
+---
+
 ## Appendix A — Project-Specific Section Template
 
 The project section of `AGENTS.md` sits above the kit's block and is the project's own; it wins over the rules above. Leave out lines that don't apply.

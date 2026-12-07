@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline";
 import { nextSteps } from "./core/next-steps.js";
+import { CATEGORIES } from "./core/manifest.js";
 import { CAPABILITY_LABELS, capabilitiesOf } from "./tools/capabilities.js";
 import { TOOL_PROFILES, toolById } from "./tools/profiles.js";
 /** Terminal input/output shared by the flag-driven CLI and the interactive wizard. */
@@ -34,6 +35,19 @@ export function createPrompter(input, output) {
         },
         close: () => rl.close(),
     };
+}
+/** Every component by category, with its summary, then the presets (--list-components). */
+export function describeComponents(manifest) {
+    const width = Math.max(...manifest.components.map((c) => c.id.length)) + 2;
+    const lines = [];
+    for (const category of CATEGORIES) {
+        const members = manifest.components.filter((c) => c.category === category);
+        if (members.length === 0)
+            continue;
+        lines.push(category, ...members.map((c) => `  ${c.id.padEnd(width)}${c.summary}${c.required ? " (always installed)" : ""}`), "");
+    }
+    lines.push(`Presets: ${Object.keys(manifest.presets).join(", ")}`, "Install some with --components a,b,c or --preset <name>; dependencies are added.");
+    return lines;
 }
 export function describeScan(scan) {
     const { found } = scan;

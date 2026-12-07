@@ -1,11 +1,13 @@
 import { renderAgent } from "../render/agent.js";
 import { FORMAT_SCRIPT, formatHookAddition, formatHookSeed } from "../render/hooks.js";
 import { claudeImportBlock, geminiContextAddition } from "../render/instructions.js";
+import { harnessHookSeed, SENSE_SCRIPT, senseHookAddition, STOP_GATE_SCRIPT, stopHookAddition } from "../render/harness-hooks.js";
 import { secretGuardAddition, secretGuardIgnoreLines } from "../render/secret-guard.js";
 import { renderSkill } from "../render/skill.js";
 import { agentFileName, chooseLocations } from "../tools/locations.js";
 import { TOOL_PROFILES, toolById } from "../tools/profiles.js";
-import { CHECK_SCRIPT, CHECKS_CONF, HOOK_LINE, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf } from "./checks.js";
+import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, HOOK_LINE, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf } from "./checks.js";
+import { HARNESS_CONF, PROFILE_READERS, renderHarnessConf } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { KIT_STATE_DIR } from "./target.js";
 /** The kit's reference files live in its own folder, so a project's docs/ stays the project's. */
@@ -22,7 +24,7 @@ function inTarget(target, rel) {
     return target.mode === "global" ? rel.replace(/^\.claude\//, "") : rel;
 }
 /** Every file the selected components need for the selected tools, rendered in each tool's format. */
-export function desiredLayout({ manifest, target, components, tools, checks = "", hookPlacement }) {
+export function desiredLayout({ manifest, target, components, tools, checks = "", hookPlacement, harness }) {
     const files = new Map();
     const notes = [];
     const allToolIds = tools.map((t) => t.id);
@@ -39,6 +41,9 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
     const readers = (dir, kind) => tools
         .filter((t) => (kind === "skills" ? t.skills?.reads.includes(dir) : t.agents && "reads" in t.agents && t.agents.reads.some((l) => l.dir === dir)))
         .map((t) => t.id);
+    // Claude Code runs an event's hooks in parallel, so with both selected one entry formats, then checks (sense.mjs --format).
+    const selectedKinds = new Set(components.flatMap((c) => c.artifacts.map((a) => a.kind)));
+    const formatsInSense = (tool) => !isGlobal && selectedKinds.has("sense-hook") && selectedKinds.has("format-hook") && tool.formatHook?.kind === "claude-settings" && tool.senseHook.kind === "claude-settings";
     for (const component of components) {
         for (const artifact of component.artifacts) {
             switch (artifact.kind) {
@@ -96,6 +101,8 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                         break;
                     copy(FORMAT_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
                     for (const { tool, spec } of hooked) {
+                        if (formatsInSense(tool))
+                            continue;
                         const addition = formatHookAddition(spec.kind, target.mode);
                         add({ kind: "json", path: spec.file, additions: [addition], seed: formatHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
                     }
@@ -120,6 +127,42 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                     }
                     break;
                 }
+                case "stop-gate": {
+                    if (isGlobal) {
+                        notes.push("Stop-gate is per project (it runs the project's checks), so it was left out of the global install.");
+                        break;
+                    }
+                    const hooked = harnessTools(tools, "stopHook", note);
+                    if (hooked.length === 0)
+                        break;
+                    copy(STOP_GATE_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
+                    for (const { tool, spec } of hooked) {
+                        add({ kind: "json", path: spec.file, additions: [stopHookAddition(spec.kind)], seed: harnessHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
+                    }
+                    break;
+                }
+                case "sense-hook": {
+                    if (isGlobal) {
+                        notes.push("Sense-hook is per project (it runs the project's checks), so it was left out of the global install.");
+                        break;
+                    }
+                    const hooked = harnessTools(tools, "senseHook", note);
+                    if (hooked.length === 0)
+                        break;
+                    copy(SENSE_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
+                    for (const { tool, spec } of hooked) {
+                        const addition = senseHookAddition(spec.kind, formatsInSense(tool));
+                        add({ kind: "json", path: spec.file, additions: [addition], seed: harnessHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
+                    }
+                    break;
+                }
+                case "anti-cheat":
+                    if (isGlobal) {
+                        notes.push("Anti-cheat checks are per project, so they were left out of the global install.");
+                        break;
+                    }
+                    copy(ANTI_CHEAT_SCRIPT, kitText(artifact.source), component.id);
+                    break;
                 case "secret-guard":
                     for (const tool of tools) {
                         const spec = tool.secretGuard;
@@ -141,6 +184,13 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
             }
         }
     }
+    const profileReader = components.find((c) => PROFILE_READERS.includes(c.id));
+    if (harness && profileReader && isGlobal) {
+        notes.push("The Harness Profile is per project, so it was left out of the global install.");
+    }
+    else if (harness && profileReader) {
+        add({ kind: "copy", path: HARNESS_CONF, content: renderHarnessConf(harness), createOnly: true, userOwned: true, componentIds: [profileReader.id], toolIds: allToolIds });
+    }
     if (!isGlobal && files.size > 0) {
         add({ kind: "copy", path: KIT_GITIGNORE, content: "backup/\n", createOnly: true, componentIds: components.map((c) => c.id), toolIds: allToolIds });
     }
@@ -156,6 +206,23 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
     }
     return { files: [...files.values()], notes };
 }
+const NO_HARNESS_HOOK = {
+    stopHook: "no hook can keep the agent from finishing here, so the verify skill and the pre-commit checks are the fallback.",
+    senseHook: "no hook can send feedback after an edit here, so the verify skill and the pre-commit checks run the [fast] checks.",
+};
+/** The selected tools that take this harness hook from the repo; notes for the others. */
+function harnessTools(tools, key, note) {
+    return tools.flatMap((tool) => {
+        const spec = tool[key];
+        if (spec.kind === "note" || spec.kind === "none") {
+            note(tool, spec.kind === "note" ? spec.note : NO_HARNESS_HOOK[key]);
+            return [];
+        }
+        if (spec.note)
+            note(tool, spec.note);
+        return [{ tool, spec }];
+    });
+}
 /** Two artifacts that want the same file must agree; JSON additions combine. */
 function mergeDesired(existing, next) {
     if (!existing)
@@ -170,12 +237,25 @@ function mergeDesired(existing, next) {
     }
     throw new Error(`The kit wants two different versions of ${next.path}. This is a bug in the kit; please report it.`);
 }
+/** Format hooks earlier kit versions wrote and the current profiles no longer do: still the kit's in install records. */
+const RETIRED_FORMAT_HOOKS = [{ kind: "devin-hooks", file: ".devin/hooks.json" }];
 /** Hook commands the pre-release installer added to Claude's settings, so their entries are still recognised as the kit's. */
 const VERSION_1_HOOK_COMMANDS = { project: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/format.sh', global: '"$HOME"/.claude/hooks/format.sh' };
 /** Every JSON entry any kit version writes in this mode: what an install record may claim the kit added. */
 export function knownJsonAdditions(target) {
-    const hookKinds = new Set(TOOL_PROFILES.flatMap((tool) => (tool.formatHook && tool.formatHook.kind !== "note" ? [tool.formatHook.kind] : [])));
+    const hookKinds = new Set([
+        ...TOOL_PROFILES.flatMap((tool) => (tool.formatHook && tool.formatHook.kind !== "note" ? [tool.formatHook.kind] : [])),
+        ...RETIRED_FORMAT_HOOKS.map((hook) => hook.kind),
+    ]);
+    const formatsOf = (key) => new Set(TOOL_PROFILES.flatMap((tool) => (tool[key].kind !== "note" && tool[key].kind !== "none" ? [tool[key].kind] : [])));
+    const harness = target.mode === "project"
+        ? [
+            ...[...formatsOf("stopHook")].map((format) => stopHookAddition(format)),
+            ...[...formatsOf("senseHook")].flatMap((format) => [senseHookAddition(format), senseHookAddition(format, true)]),
+        ]
+        : [];
     return [
+        ...harness,
         secretGuardAddition(),
         geminiContextAddition(),
         ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode)),
@@ -194,7 +274,7 @@ export function installablePaths(manifest, target) {
     const tools = target.mode === "global" ? [toolById("claude-code")] : TOOL_PROFILES;
     const skillNames = [...manifest.components.flatMap((c) => c.artifacts.flatMap((a) => (a.kind === "skill" ? [a.name] : []))), ...manifest.retiredSkills];
     const agents = agentNames(manifest);
-    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST]);
+    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT]);
     for (const name of agents)
         paths.add(`${AGENT_REFERENCE_DIR}/${name}.md`);
     for (const tool of tools) {
@@ -206,10 +286,13 @@ export function installablePaths(manifest, target) {
                 for (const name of agents)
                     paths.add(inTarget(target, `${location.dir}/${agentFileName(name, location.format)}`));
         }
-        for (const spec of [tool.formatHook, tool.secretGuard])
+        for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook])
             if (spec && "file" in spec)
                 paths.add(inTarget(target, spec.file));
     }
+    if (target.mode === "project")
+        for (const hook of RETIRED_FORMAT_HOOKS)
+            paths.add(hook.file);
     for (const p of [...paths])
         paths.add(`${p}.kit-new`);
     // The git hook and the backup ignore file are only ever created (never modified), so they have no .kit-new twin;

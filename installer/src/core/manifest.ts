@@ -23,7 +23,10 @@ export type Artifact =
   | { kind: "agent"; name: string }
   | { kind: "format-hook"; source: string }
   | { kind: "secret-guard" }
-  | { kind: "checks"; source: string };
+  | { kind: "checks"; source: string }
+  | { kind: "anti-cheat"; source: string }
+  | { kind: "stop-gate"; source: string }
+  | { kind: "sense-hook"; source: string };
 
 export interface Component {
   id: string;

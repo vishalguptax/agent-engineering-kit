@@ -88,9 +88,11 @@ Then **show the user your draft** with the source of each item, and ask only wha
 
 ## 5. Choose the parts
 
-The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](components.md), and adjust with the user: `--preset minimal`, `--preset everything`, or `--components a,b,c` (dependencies are added automatically).
+The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](components.md), and adjust with the user: `--preset minimal`, `--preset everything`, `--preset harness-lite` (kickoff, harness-setup, stop-gate, anti-cheat), `--preset harness-full`, or `--components a,b,c` (dependencies are added automatically). `KIT --list-components` lists them all.
 
-**Pre-commit checks** (the `checks` component, in Everything) run commands before each commit. If the user wants them, take the commands from step 4 (format check, lint, type-check, tests: the fast, reliable ones). With the user's OK, run each once to confirm it passes today; a check that already fails would block every commit. Write the confirmed ones to another temporary file, one per line as `name: command`.
+**Pre-commit checks** (the `checks` component, in Everything) run commands before each commit. If the user wants them, take the commands from step 4 (format check, lint, type-check, tests: the fast, reliable ones). With the user's OK, run each once to confirm it passes today; a check that already fails would block every commit. Write the confirmed ones to another temporary file, one per line as `name: command`: quick ones (lint, type-check) under a `[fast]` line and slow ones (tests, build) under `[gate]`.
+
+**Harness Profile.** If the user chose kickoff, harness-setup or the continuous checks hook, don't fill in the Profile yourself: after the install, offer to run the **harness-setup** skill, which asks the user once.
 
 ## 6. Preview
 
@@ -123,7 +125,7 @@ Run the same command without `--dry-run` and with `--yes`, only after the user s
 Tell the user:
 - what was installed, for which tools, and anything not verified;
 - the steps the installer printed under "Next steps": installing Matt Pocock's skills (they run those commands themselves) and restarting their tools so the new rules, skills and agents load;
-- how to use it day to day: `/feature` for features and multi-file changes, `/quick-fix` for small fixes, `/verify-change` before calling work done, `/ship` to commit, `/learn` to turn a correction into a rule (in tools without slash commands: "use the feature skill");
+- how to use it day to day: `/feature` for features and multi-file changes, `/quick-fix` for small fixes, `/verify-change` before calling work done, `/ship-change` to commit, `/learn` to turn a correction into a rule (in tools without slash commands: "use the feature skill");
 - that running `KIT --target .` again updates the kit, and `--uninstall` removes it cleanly.
 
 Don't commit anything unless they ask.
