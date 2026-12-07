@@ -32,6 +32,7 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 
 ### Fixes
 - **Windsurf is now Devin Desktop,** which reads hooks from `.devin/hooks.v1.json`. The kit now installs the stop-gate and continuous checks there. Its hook input doesn't document the edited file, so the format hook for Windsurf is no longer installed, and updating removes the entry kit 1.2 wrote in the old `.devin/hooks.json`. The secret-guard note explains that Devin Local's own file tools don't honour ignore files.
+- **Projects reached through a symlink** (such as anything under `/tmp` on macOS, or a project folder linked from another disk) can be updated and uninstalled again. Kit 1.2 recorded the folders it created relative to the symlinked path, so the next run refused its own record as untrusted; 1.3.0 records real paths and repairs such records when they point inside the project.
 - **Cline's secret-guard note** now matches its docs: `.clineignore` is being deprecated and doesn't block reads; use Cline's PreToolUse guard hook or its "Block Ignored File Access" plugin.
 
 ### Internal

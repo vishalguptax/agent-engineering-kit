@@ -32,7 +32,7 @@ export function resolveInside(root: string, rel: string): string {
 }
 
 /** realpath of `p`, where trailing parts that don't exist yet (e.g. a new ~/.claude) are kept as-is. */
-function realpathAllowingMissing(p: string): string {
+export function realpathAllowingMissing(p: string): string {
   const absolute = path.resolve(p);
   let existing = absolute;
   while (!existsSync(existing)) existing = path.dirname(existing);

@@ -1,12 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveInside } from "./paths.js";
+import { realpathAllowingMissing, resolveInside } from "./paths.js";
+/**
+ * The root is the folder's real path: file writes resolve symlinks, so the record's relative paths must be relative
+ * to the same real folder (a project under a symlink, such as /tmp on macOS, otherwise records "../private/tmp/…").
+ */
 export function projectTarget(dir) {
-    return { mode: "project", root: path.resolve(dir) };
+    return { mode: "project", root: realpathAllowingMissing(dir) };
 }
 export function globalTarget(homeDir = os.homedir()) {
-    return { mode: "global", root: path.join(homeDir, ".claude") };
+    return { mode: "global", root: realpathAllowingMissing(path.join(homeDir, ".claude")) };
 }
 /** Claude Code's own folder: `.claude` in a project, the target root itself for a global install. */
 export function claudeDirRel(target) {

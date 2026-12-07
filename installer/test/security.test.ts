@@ -140,3 +140,55 @@ test("a docs/plans symlink pointing outside the project isn't followed for the p
   const result = planInstall({ manifest, target: projectTarget(dir), selected: presetSelection(manifest, "recommended"), tools: ["claude-code"], homeDir: tempDir("kit-home-") });
   assert.ok(!result.notes.some((n) => n.includes("docs/plans/")));
 });
+
+/** A real project folder reached through a symlink, like /tmp or /var on macOS, or a project linked from another disk. */
+function linkedProject(): { real: string; link: string } {
+  const real = makeFixture("empty");
+  const link = path.join(tempDir("kit-link-"), "project");
+  symlinkSync(real, link);
+  return { real, link };
+}
+
+test("a project reached through a symlink can be installed, updated and uninstalled", () => {
+  const { real, link } = linkedProject();
+  const selected = presetSelection(manifest, "recommended");
+  const install = () => {
+    const plan = planInstall({ manifest, target: projectTarget(link), selected, tools: ["claude-code"], homeDir: tempDir("kit-home-") });
+    assert.deepEqual(plan.blockers, []);
+    return plan;
+  };
+  applyPlan({ manifest, plan: install() });
+  assert.ok(install().actions.every((a) => a.kind === "SKIP"), "a second run changes nothing");
+  const removal = planUninstall(manifest, projectTarget(link));
+  assert.deepEqual(removal.blockers, []);
+  applyPlan({ manifest, plan: removal });
+  assert.ok(!existsSync(path.join(real, ".claude")), "the folders the kit created are removed");
+});
+
+test("an install record that 1.2 wrote through a symlinked path is repaired, not refused", () => {
+  const { real, link } = linkedProject();
+  applyPlan({ manifest, plan: planInstall({ manifest, target: projectTarget(real), selected: ["rules", "learn"], tools: ["claude-code"], homeDir: tempDir("kit-home-") }) });
+  const recordFile = path.join(real, ".agent-kit/install.json");
+  const record = JSON.parse(readFileSync(recordFile, "utf8"));
+  // What 1.2 recorded: the real folder, relative to the unresolved (symlinked) root.
+  const up = "../".repeat(link.split(path.sep).length - 1);
+  record.createdDirs = record.createdDirs.map((dir: string) => `${up}${real.slice(1)}/${dir}`);
+  writeFileSync(recordFile, JSON.stringify(record));
+  const removal = planUninstall(manifest, projectTarget(link));
+  assert.deepEqual(removal.blockers, []);
+  applyPlan({ manifest, plan: removal });
+  assert.ok(!existsSync(path.join(real, ".claude/skills")), "the repaired folders are removed on uninstall");
+});
+
+test("security: a record folder that resolves outside the project is still refused", () => {
+  const { real } = linkedProject();
+  applyPlan({ manifest, plan: planInstall({ manifest, target: projectTarget(real), selected: ["rules"], tools: ["claude-code"], homeDir: tempDir("kit-home-") }) });
+  const recordFile = path.join(real, ".agent-kit/install.json");
+  const record = JSON.parse(readFileSync(recordFile, "utf8"));
+  const outside = tempDir("kit-outside-");
+  record.createdDirs.push(`${"../".repeat(real.split(path.sep).length - 1)}${outside.slice(1)}`);
+  writeFileSync(recordFile, JSON.stringify(record));
+  const plan = planUninstall(manifest, projectTarget(real));
+  assert.match(plan.blockers.join(), /can't be trusted/);
+  assert.ok(existsSync(outside));
+});

@@ -31,12 +31,26 @@ export function readRecord(target, manifest) {
         throw new Error(`The install record ${rel} is damaged (${error.message}). Move it aside to install fresh; the installer will then treat existing files as yours.`);
     }
     const record = current !== null ? parsed : fromVersion1(parsed, manifest);
+    if (Array.isArray(record.createdDirs))
+        record.createdDirs = record.createdDirs.map((dir) => repairedDir(dir, target));
     const problems = recordProblems(record, manifest, target);
     if (problems.length > 0) {
         throw new Error(`The install record ${rel} can't be trusted: ${problems.join("; ")}. That is nothing the installer writes, so it won't act on this record. ` +
             "If you didn't edit it by hand, someone else may have; move it aside and run the installer again.");
     }
     return record;
+}
+/**
+ * Kit 1.2 recorded the folders it created relative to the target as typed, but created them at its real path, so a
+ * project under a symlink got entries like "../../private/tmp/app/.claude". Such an entry is turned back into a plain
+ * relative path only when it lands inside the target's real folder; anything else is left for validation to refuse.
+ */
+function repairedDir(dir, target) {
+    if (typeof dir !== "string" || !dir.startsWith("../"))
+        return dir;
+    const withoutUps = `/${dir.replace(/^(\.\.\/)+/, "")}`;
+    const root = target.root.split(path.sep).join("/").replace(/^[A-Za-z]:/, "");
+    return withoutUps.startsWith(`${root}/`) ? withoutUps.slice(root.length + 1) : dir;
 }
 /** True when the record on disk is still in the pre-release location (apply removes it after writing the new one). */
 export function hasLegacyRecord(target) {
