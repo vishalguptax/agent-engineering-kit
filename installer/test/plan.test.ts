@@ -225,3 +225,10 @@ test("updating a 1.2 install replaces the ship skill with ship-change (Claude Co
   assert.ok(!existsSync(path.join(dir, ".claude/skills/ship")));
   assert.ok(existsSync(path.join(dir, ".claude/skills/ship-change/SKILL.md")));
 });
+
+test("Cline + Codex: Cline gets the skills in a folder its docs list (.agents/skills isn't one)", () => {
+  const paths = plan(makeFixture("empty"), ["cline", "codex"]).actions.map((a) => a.path);
+  const clineReads = [".cline/skills", ".clinerules/skills", ".claude/skills"];
+  assert.ok(paths.some((p) => clineReads.some((dir) => p === `${dir}/feature/SKILL.md`)), paths.filter((p) => p.endsWith("SKILL.md")).join("\n"));
+  assert.ok(paths.includes(".agents/skills/feature/SKILL.md"), "Codex still gets its own");
+});

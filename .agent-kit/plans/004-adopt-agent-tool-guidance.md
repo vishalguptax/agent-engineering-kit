@@ -140,6 +140,33 @@ About 4–5 days, as 7 small PRs (one concern each). Slices 1–3 fix things tha
 2. Put the review policy in the `recommended` preset? (Recommended: yes. It's inert until a reviewer reads it.)
 3. Feature skill Phase 0 always sends the code-explorer agent. Anthropic says a fresh subagent "can end up slower" and doesn't give a better answer; OpenAI's Astra blog warns against blanket "before every edit, read X" rules. Make it conditional ("when the area is unfamiliar or wide")? (Recommended: yes, in slice 5.)
 
+## Scope decision for 1.4.0 (approved 2026-12-22: "keep everything modular, nothing complex")
+- **Only wording inside existing files:** R5, R6, R11–R15 and the conditional explorer step. No new modes, options, settings or agents.
+- **One new optional component:** R4 review policy, written to root `REVIEW.md` (Claude Code, Copilot, Kilo) and `.cursor/BUGBOT.md` (Cursor/Grok Build). **Cut:** the Codex `## Code Review Rules` spike (Codex keeps using AGENTS.md).
+- **R7:** profile corrections only.
+- **R8:** `CLAUDE_CONFIG_DIR` only (the global install is Claude-only). **Cut:** the other tools' home variables.
+- **R9:** a short docs table only.
+- **R10 is back, maintainer-only:** a measurement set of about 10 realistic tasks with pass/fail graders, run with and without the kit (`claude plugin eval`). It lives in the repo, isn't shipped in the npm package, and costs tokens only when a maintainer runs it. Purpose: keep only the parts that measurably help, and try removing one step at each model generation.
+
+## Additions from the "How to code in 2027" reel (approved 2026-12-22)
+Assessed 2026-12-22. Sources: the vendor docs above, and `reports/Multi agent coding workflows 2026.md`, which is consistent with them on every point checked here.
+
+| Reel step | Verdict | Why | Kit today |
+|---|---|---|---|
+| 1. Orchestrator splits the ask | Already true | The lead agent already plans and delegates. Claude decides on its own; Codex delegates when asked or when AGENTS.md says so | `feature` plan + slices |
+| 2. Parallel worker agents write code | Skip for routine work | Codex docs caution against parallel edits. Cognition (Apr 2026): "writes stay single-threaded". Parallel writers paid off only with disjoint files and a mechanical oracle | `kickoff` offers sub-agents only for slices touching different files |
+| 3. Separate verifier, "built first" | Do (mostly have it) | Anthropic: "A fresh reviewer does help, because it hasn't seen your reasoning". "Built first" = acceptance tests before code | verifier agent, test-first, protected tests |
+| 4. Orchestrator writes evals, Judge agent scores 94% | Skip | The agent writes the tests it is then graded on, which is the ImpossibleBench gaming setup. An LLM judge isn't deterministic (Anthropic: prompt/agent hooks "aren't deterministic"), and evaluators "talk themselves into approving". The 94% is labelled "illustrative" in the reel itself | Done When approved by a human, protected tests, stop-gate |
+| 5. You review only verified output | Do, but read the diff | Practitioners who reviewed only plans reversed in 2026 | Report requires evidence |
+| 6. Memory agent writes CLAUDE.md rules | Partly | Learning from mistakes: yes. Writing automatically into CLAUDE.md: no. The file grows (adherence drops past ~200 lines), it's Claude-only, and the reel's own examples ("always run verifier before merge", "never skip…") are exactly what Anthropic says belongs in a hook, not an instruction line | `learn` skill proposes a fix, you approve it |
+
+Approved requirements (R13 worded as "explain and ask", not a hard stop):
+- R11: **Skeptical verifier.** Start from "assume it's broken until shown otherwise". Exercise the real behaviour. Report artifacts (command output, response, screenshot).
+- R12: **Clean-context review briefs.** `feature` Phase 6 gives reviewer agents only the diff, the plan's Done When and the rules, never the writer's reasoning. Spec compliance first, quality second.
+- R13: **"Tests contradict the spec → stop and report"** in RULES §5 and the verifier, with explicit permission to stop the task.
+- R15: **Verification scales with the mode.** Quick: the main agent runs the checks inline. Standard/Strict: the separate verifier agent. No new option; it uses the existing modes.
+- R14: **`learn` routes always/never rules to enforcement.** When a correction is an "always/never" rule, propose a check (checks.conf, anti-cheat, a hook) rather than another instruction line. Keep instruction files short.
+
 ## Build log
 - 2026-12-22: Research across all 19 tool profiles and the open standards. The plan was redrafted tool-neutral after the user asked not to focus only on Claude Code.
 - 2026-12-22: Slices 1–3 built test-first, as 1.3.1.

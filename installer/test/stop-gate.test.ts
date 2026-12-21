@@ -239,3 +239,11 @@ test("stop-gate: background_tasks only counts for Claude Code, whose hook docume
   const dir = project("test: exit 1\n");
   assert.equal(stop(dir, "codex", { background_tasks: [{ id: "t1", type: "subagent" }] }).json?.decision, "block");
 });
+
+test("stop-gate: Antigravity blocks with decision continue, pauses while not fullyIdle, and honours continuationActive", { skip: !isPosix }, () => {
+  const dir = project("test: exit 1\n");
+  assert.equal(stop(dir, "antigravity", { fullyIdle: false }).stdout, "", "background work still running: a pause");
+  const first = stop(dir, "antigravity", { fullyIdle: true, continuationActive: false });
+  assert.equal(first.json.decision, "continue");
+  assert.match(first.json.reason, /1 of 3/);
+});

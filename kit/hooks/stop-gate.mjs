@@ -56,6 +56,13 @@ const TOOLS = {
     block: (reason) => ({ decision: "block", reason }),
     gaveUp: null,
   },
+  antigravity: {
+    root: (payload) => payload.cwd || (Array.isArray(payload.workspacePaths) ? payload.workspacePaths[0] : undefined) || process.cwd(),
+    isContinuation: (payload) => payload.continuationActive === true,
+    isPaused: (payload) => payload.fullyIdle === false,
+    block: (reason) => ({ decision: "continue", reason }),
+    gaveUp: null,
+  },
   gemini: {
     root: (payload) => process.env.GEMINI_PROJECT_DIR || payload.cwd || process.cwd(),
     isContinuation: (payload) => payload.stop_hook_active === true,

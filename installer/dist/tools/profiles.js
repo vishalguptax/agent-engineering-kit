@@ -3,7 +3,7 @@
  * Sources are the tools' official docs, checked on the date in `checked`. Only documented behaviour goes here:
  * anything a tool's docs don't confirm is a `note` for the user, never a guess.
  */
-const CHECKED = "2026-10-09";
+const CHECKED = "2026-12-22";
 const CLAUDE_AGENTS = { dir: ".claude/agents", format: "claude-md" };
 export const TOOL_PROFILES = [
     {
@@ -48,7 +48,7 @@ export const TOOL_PROFILES = [
     {
         id: "cursor",
         name: "Cursor",
-        docs: ["https://cursor.com/docs/context/rules", "https://cursor.com/docs/context/skills", "https://cursor.com/docs/context/subagents", "https://cursor.com/docs/agent/hooks", "https://cursor.com/docs/context/ignore-files"],
+        docs: ["https://docs.grok.com/build/agents-window/rules", "https://docs.grok.com/build/agents-window/skills", "https://docs.grok.com/build/agents-window/subagents", "https://docs.grok.com/build/agents-window/hooks", "https://docs.grok.com/build/agents-window/reference/ignore-file"],
         checked: CHECKED,
         detect: { project: [".cursor", ".cursorrules", ".cursorignore"], home: [".cursor"], commands: ["cursor", "cursor-agent"], macApps: ["Cursor.app"] },
         instructions: { kind: "agents-md" },
@@ -60,16 +60,16 @@ export const TOOL_PROFILES = [
         senseHook: {
             kind: "cursor-hooks",
             file: ".cursor/hooks.json",
-            docs: "https://cursor.com/docs/agent/hooks",
+            docs: "https://docs.grok.com/build/agents-window/hooks",
             note: "Cursor's postToolUse input doesn't document the edited file, so the [fast] checks run on the whole project. Project hooks need a trusted workspace.",
         },
-        stopHook: { kind: "cursor-hooks", file: ".cursor/hooks.json", docs: "https://cursor.com/docs/agent/hooks", note: "Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row)." },
+        stopHook: { kind: "cursor-hooks", file: ".cursor/hooks.json", docs: "https://docs.grok.com/build/agents-window/hooks", note: "Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row)." },
         questionUi: { kind: "yes", name: "the ask question tool", docs: "https://cursor.com/changelog/2-4" },
     },
     {
         id: "copilot",
         name: "GitHub Copilot",
-        docs: ["https://code.visualstudio.com/docs/copilot/customization/custom-instructions", "https://code.visualstudio.com/docs/copilot/customization/agent-skills", "https://code.visualstudio.com/docs/copilot/customization/custom-agents", "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"],
+        docs: ["https://code.visualstudio.com/docs/agent-customization/custom-instructions", "https://code.visualstudio.com/docs/agent-customization/agent-skills", "https://code.visualstudio.com/docs/agent-customization/custom-agents", "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"],
         checked: CHECKED,
         detect: { project: [".github/copilot-instructions.md", ".github/instructions", ".github/agents", ".github/prompts", ".github/skills"], home: [".copilot"] },
         instructions: { kind: "agents-md" },
@@ -117,6 +117,7 @@ export const TOOL_PROFILES = [
             note: "Gemini CLI only loads .gemini/settings.json in a trusted folder, and warns before running a project hook for the first time.",
         },
         questionUi: { kind: "yes", name: "ask_user", docs: "https://geminicli.com/docs/tools/ask-user" },
+        nextSteps: ["Gemini CLI: on the free tier it was replaced by Antigravity CLI on 2026-06-18 (paid and API-key use continue). If you've moved, run the installer again and pick Google Antigravity."],
     },
     {
         id: "antigravity",
@@ -131,13 +132,18 @@ export const TOOL_PROFILES = [
         formatHook: { kind: "note", note: "Antigravity's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting." },
         secretGuard: { kind: "note", note: "Set a deny rule for read_file(.env) in Antigravity's permission settings (Settings UI, or ~/.gemini/antigravity-cli/settings.json for the CLI)." },
         senseHook: { kind: "note", note: "Antigravity's PostToolUse hook can't send text back to the agent, so there's no feedback after edits; the verify skill and the pre-commit checks still run the [fast] checks.", docs: "https://antigravity.google/docs/hooks" },
-        stopHook: { kind: "note", note: "Antigravity's Stop hook can keep the agent going, but its working folder and loop guard aren't documented, so the kit doesn't install it. The verify skill and the pre-commit checks are the fallback.", docs: "https://antigravity.google/docs/hooks" },
+        stopHook: {
+            kind: "antigravity-hooks",
+            file: ".agents/hooks.json",
+            docs: "https://antigravity.google/docs/hooks/",
+            note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed.",
+        },
         questionUi: { kind: "yes", name: "ask_question", docs: "https://antigravity.google/docs/hooks" },
     },
     {
         id: "grok",
         name: "Grok Build",
-        docs: ["https://docs.x.ai/build/features/project-rules", "https://docs.x.ai/build/features/skills-plugins-marketplaces", "https://docs.x.ai/build/features/permissions"],
+        docs: ["https://docs.grok.com/build/features/project-rules", "https://docs.grok.com/build/features/skills-plugins-marketplaces", "https://docs.grok.com/build/features/permissions"],
         checked: CHECKED,
         detect: { project: [".grok"], home: [".grok"], commands: ["grok"] },
         instructions: { kind: "agents-md" },
@@ -146,14 +152,14 @@ export const TOOL_PROFILES = [
         agents: { reference: "Grok Build's custom agent file format isn't documented yet." },
         formatHook: null,
         secretGuard: { kind: "note", note: "Add a deny rule for reading .env to [permission] rules in .grok/config.toml." },
-        senseHook: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
-        stopHook: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
-        questionUi: { kind: "none", docs: "https://docs.x.ai/build/features/hooks" },
+        senseHook: { kind: "none", docs: "https://docs.grok.com/build/features/hooks" },
+        stopHook: { kind: "none", docs: "https://docs.grok.com/build/features/hooks" },
+        questionUi: { kind: "none", docs: "https://docs.grok.com/build/features/hooks" },
     },
     {
         id: "windsurf",
         name: "Windsurf / Devin Desktop",
-        docs: ["https://docs.devin.ai/desktop/cascade/memories", "https://docs.devin.ai/desktop/cascade/skills", "https://docs.devin.ai/cli/extensibility/hooks/overview", "https://docs.devin.ai/desktop/context-awareness/devin-ignore"],
+        docs: ["https://docs.devin.ai/desktop/devin-local/customizations", "https://docs.devin.ai/cli/extensibility/hooks/overview", "https://docs.devin.ai/desktop/context-awareness/devin-ignore"],
         checked: CHECKED,
         detect: { project: [".windsurf", ".devin", ".windsurfrules", ".codeiumignore"], home: [".codeium/windsurf"], macApps: ["Windsurf.app", "Devin Desktop.app"] },
         instructions: { kind: "agents-md" },
@@ -197,7 +203,7 @@ export const TOOL_PROFILES = [
     {
         id: "opencode",
         name: "opencode",
-        docs: ["https://opencode.ai/docs/rules/", "https://opencode.ai/docs/skills/", "https://opencode.ai/docs/agents/", "https://opencode.ai/docs/permissions/"],
+        docs: ["https://opencode.ai/docs/instructions/", "https://opencode.ai/docs/skills/", "https://opencode.ai/docs/agents/", "https://opencode.ai/docs/permissions/"],
         checked: CHECKED,
         detect: { project: ["opencode.json", "opencode.jsonc", ".opencode"], home: [".config/opencode"], commands: ["opencode"] },
         instructions: { kind: "agents-md" },
@@ -267,8 +273,8 @@ export const TOOL_PROFILES = [
         checked: CHECKED,
         detect: { project: [".clinerules", ".cline", ".clineignore"], home: [".cline"], commands: ["cline"] },
         instructions: { kind: "agents-md" },
-        skills: { reads: [".cline/skills", ".clinerules/skills", ".claude/skills", ".agents/skills"] },
-        homeSkills: [".cline/skills", ".agents/skills"],
+        skills: { reads: [".cline/skills", ".clinerules/skills", ".claude/skills"] },
+        homeSkills: [".cline/skills"],
         agents: { reference: "Cline's custom agent file format isn't documented yet." },
         formatHook: null,
         secretGuard: {
@@ -320,7 +326,7 @@ export const TOOL_PROFILES = [
     {
         id: "warp",
         name: "Warp",
-        docs: ["https://docs.warp.dev/agents/cli/configuration/", "https://docs.warp.dev/agent-platform/capabilities/skills/"],
+        docs: ["https://docs.warp.dev/agents/cli/configuration/", "https://docs.warp.dev/agents/capabilities/skills/"],
         checked: CHECKED,
         detect: { project: ["WARP.md", ".warp"], home: [".warp"], commands: ["warp"], macApps: ["Warp.app"] },
         instructions: { kind: "agents-md" },

@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.4.0 — unreleased
+
+### Tools
+- **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.
+- **Cline gets its skills where it looks.** Cline's docs list `.cline/skills`, `.clinerules/skills` and `.claude/skills`, not `.agents/skills`. With Cline and Codex selected together, the kit could put the shared skills in `.agents/skills`, which Cline never reads.
+- **Gemini CLI:** the installer now notes that the free tier moved to Antigravity CLI on 2026-06-18.
+- **Doc links updated for moved pages:** Cursor's docs now redirect to docs.grok.com (Grok Build), and so do xAI's. VS Code's Copilot customization, Devin Local, Warp skills and OpenCode instructions pages moved too. Every profile was re-checked on 2026-12-22.
+
 ## 1.3.1 — 2026-12-22
 
 ### Fixes
