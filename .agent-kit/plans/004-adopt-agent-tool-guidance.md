@@ -1,6 +1,6 @@
 # Plan 004: Adopt current agent-tool guidance across every supported tool
 
-> Status: Approved (2026-12-22: all recommendations accepted — 1.3.1 for slices 1–3, review policy in `recommended`, explorer step conditional)
+> Status: Done (1.4.0 on branch feat/1.4.0-adopt-guidance; approved 2026-12-22: all recommendations accepted — 1.3.1 for slices 1–3, review policy in `recommended`, explorer step conditional)
 > Researched 2026-12-22. Every claim below comes from a vendor's own docs or changelog, fetched that day (raw pages where possible). Claims checked again by hand are marked ✔. Copies are in the session scratchpad (`docs/`, `research-a|b|c/`, `verify/`).
 
 ## Problem
@@ -190,3 +190,18 @@ Approved requirements (R13 worded as "explain and ask", not a hard stop):
   - **R12:** kept to one sentence (diff + Done When + rules, not the writer's reasoning). The two-stage review was dropped to keep it simple.
   - **Reviewer noise control:** silent-failure-hunter and security-reviewer already had it. frontend-reviewer got `path:line` only (style is part of its job). test-analyzer got the line.
   - **Not run:** `/doctor prompt-audit`. It's an interactive Claude Code command; run `/doctor prompt-audit kit/` to cross-check.
+- 2026-12-22: **Slice 6 (R4, review policy).**
+  - Writes `REVIEW.md` (Claude Code, Copilot, Kilo) and `.cursor/BUGBOT.md`. The block is 1,611 characters.
+  - In the recommended preset: the tests that pinned the 1.2 set were updated on purpose (resolve, apply, wizard indices).
+- 2026-12-22: **Slice 7 (R8, `CLAUDE_CONFIG_DIR`).** An absolute value becomes the global target; `~` or a relative value is refused. Checked with the built installer.
+- 2026-12-22: **The research session's verdict** (`reports/verdict-for-1.4.0.md`):
+  - #5 adopted as one edited kickoff sentence (3–5 sub-agents; each owns its files). Checked against agent-teams.md.
+  - #4, #6, #8, #9 skipped (#9's smoke check: single source, unmeasured).
+  - Its catch, the stale Codex line in `docs/how-it-works.md`, is fixed.
+- 2026-12-22: **Independent reviews** (sub-agents, given only the diff, Done When and the rules):
+  - Security: nothing critical/high/medium. Two Low items on Antigravity: the root now prefers `workspacePaths`, with a new security test; the relative hook path is noted in the profile.
+  - Tests: 5 gaps closed with new tests.
+  - Open by design: Kilo's 10,000-character cut can drop the kit block when the user's own `REVIEW.md` text is long (documented). `installablePaths` allows `openai.yaml` for every skill in Codex folders (hash-gated, low risk).
+- 2026-12-22: **R9 (docs table)** and **R10 (evals/, built by a sub-agent and reviewed here).** The measurement set passes `claude plugin validate` and has never been run (cost).
+- 2026-12-22: **1.4.0 release commit.** `npm test`: installer 361/361, site 38/38. Self-install: Nothing to change. `npm pack`: evals/ excluded.
+- **Found by the evals agent, not fixed (it predates this plan):** the AGENTS.md block tells the agent to use the feature and quick-fix skills, which are manual-only (`disable-model-invocation`), so in Claude Code the agent can't start them itself; only the user can, by typing /feature or /quick-fix.
