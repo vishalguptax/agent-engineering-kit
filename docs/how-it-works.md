@@ -19,7 +19,7 @@ All of them use the same core logic, so they behave identically.
 
 ```
 --target <path>          Install into this project folder
---global                 Install into ~/.claude (Claude Code only; applies to all your projects)
+--global                 Install into ~/.claude, or $CLAUDE_CONFIG_DIR when set (Claude Code only; applies to all your projects)
 --preset <name>          recommended | minimal | everything | harness-lite | harness-full
                          (default: recommended, or what is already installed when updating)
 --components a,b,c       Exact components (dependencies are added automatically)
