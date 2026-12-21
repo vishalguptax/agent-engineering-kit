@@ -87,6 +87,23 @@ CLAUDE.md                              Claude Code only: a marked block containi
 
 The full per-tool table is in [supported-tools.md](supported-tools.md).
 
+## Your tool's own built-ins
+
+Several tools now ship commands that overlap parts of the kit. They work alongside it; this is when to use which.
+
+| Tool | Built-in | Kit part it overlaps | Use |
+|---|---|---|---|
+| Claude Code | `/code-review` | reviewer agents | Either. `/code-review` follows the kit's `REVIEW.md` block (review-policy) |
+| Claude Code | `/simplify`, `/verify` | code-simplifier, verify-change | `/verify` runs your app; verify-change runs your project's checks too. Use both before a PR |
+| Claude Code, Codex | `/goal` | stop-gate | The stop-gate is a hook, so it applies even without a goal set |
+| Codex, Copilot CLI, Junie, Cursor | `/review` | reviewer agents | Either. Codex's GitHub review reads `AGENTS.md`; Copilot's code review reads `REVIEW.md` |
+| Cursor | Bugbot | reviewer agents | Bugbot reads the kit's `.cursor/BUGBOT.md` block |
+| Codex, Copilot CLI | `/plan` | feature skill's plan | Either. The feature skill also keeps the plan in `.agent-kit/plans/` |
+| Google Antigravity | `/learn` | learn skill | Both are named learn, and which one `/learn` starts hasn't been checked. The kit's proposes each change for your approval |
+| OpenSpec, Kiro specs | spec-driven planning | feature skill's plan | Pick one planning flow per change |
+
+Kilo Code reads only the first 10,000 characters of `REVIEW.md`. The kit's block is about 1,700 characters with its markers and goes after your own text, so keep your own review notes under about 8,000 characters.
+
 ## How your files are changed
 
 - **Copies** (agents, skills, rules, hook):
