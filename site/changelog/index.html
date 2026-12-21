@@ -89,7 +89,12 @@
 <li><strong>Reviewers judge the code fresh.</strong> The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a <code>path:line</code>.</li>
 <li><strong>The code-explorer step runs only when it pays:</strong> for unfamiliar or wide areas, not for code the agent has already read.</li>
 <li><strong><code>learn</code> steers &quot;always/never&quot; lessons to a check</strong> rather than another instruction line.</li>
+<li><strong>Parallel sub-agents are capped and scoped.</strong> When you choose sub-agents at kickoff, there are at most 3–5. Each is briefed with its slice, its Done When items and the files it owns, and changes no others. This follows Claude Code's agent-teams guidance: start with 3–5, and two agents editing the same file overwrite each other.</li>
 <li><strong>No more capitals for emphasis</strong> (&quot;Use PROACTIVELY&quot;, &quot;STOP&quot;). Current models over-apply emphasised rules. &quot;Use proactively&quot; stays in agent descriptions, as Claude Code's and Cursor's docs recommend.</li>
+</ul>
+<h3>Installer</h3>
+<ul>
+<li><strong>A global install follows <code>CLAUDE_CONFIG_DIR</code>.</strong> Since Claude Code 2.1.347, setting it stops <code>~/.claude</code> instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with <code>~</code>, which Claude Code doesn't expand) is refused with an explanation.</li>
 </ul>
 <h3>Tools</h3>
 <ul>

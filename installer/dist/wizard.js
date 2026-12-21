@@ -153,7 +153,7 @@ async function guide(manifest, ui, env, resumed = false) {
         ui.log(["Every change is shown before anything is written, and nothing of yours is overwritten without asking.", ""]);
     }
     const choose = (question, labels) => ui.select(question, labels.map((label) => ({ label })));
-    const isGlobal = (await choose("Where should the kit go?", ["A project folder", "Global: ~/.claude (applies to all your projects)"])) === 1;
+    const isGlobal = (await choose("Where should the kit go?", ["A project folder", "Global: ~/.claude, or $CLAUDE_CONFIG_DIR when set (applies to all your projects)"])) === 1;
     const { target, scanned } = isGlobal ? withScan(manifest, globalTarget(env.homeDir), env.homeDir) : await askProject(manifest, ui, env);
     if (scanned.folderProblem) {
         ui.warn(scanned.folderProblem);

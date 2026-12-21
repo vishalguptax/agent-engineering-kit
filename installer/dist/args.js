@@ -12,7 +12,7 @@ Usage:
 
 Options:
   --target <path>          Install into this project folder
-  --global                 Install into ~/.claude (applies to all your projects)
+  --global                 Install into ~/.claude, or $CLAUDE_CONFIG_DIR when set (applies to all your projects)
   --preset <name>          ${presets.join(" | ")}
                            (default: recommended, or what is already installed when updating)
   --components a,b,c       Exact components to install (dependencies are added)

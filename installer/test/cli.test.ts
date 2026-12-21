@@ -12,7 +12,12 @@ const INSTALLER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 const HOME = tempDir("kit-cli-home-");
 
 function cli(...args: string[]) {
-  const env = { ...process.env, HOME, USERPROFILE: HOME };
+  return cliWith({}, ...args);
+}
+
+function cliWith(extraEnv: Record<string, string>, ...args: string[]) {
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME, USERPROFILE: HOME, ...extraEnv };
+  if (!("CLAUDE_CONFIG_DIR" in extraEnv)) delete env.CLAUDE_CONFIG_DIR;
   const result = spawnSync(process.execPath, ["--import", "tsx", "src/index.ts", ...args], { cwd: INSTALLER, encoding: "utf8", env });
   return { code: result.status, out: result.stdout, err: result.stderr };
 }
@@ -121,4 +126,17 @@ test("with no flags and no interactive terminal, it says how to run without prom
   const { code, err } = cli();
   assert.equal(code, 2);
   assert.match(err, /No interactive terminal here, so use the flags instead/);
+});
+
+test("--global installs where Claude Code reads its config: CLAUDE_CONFIG_DIR when set, else ~/.claude", () => {
+  const configDir = tempDir("kit-claude-config-");
+  assert.match(cliWith({ CLAUDE_CONFIG_DIR: configDir }, "--global", "--dry-run").out, new RegExp(`Target: .*${path.basename(configDir)} \\(global\\)`));
+  assert.match(cli("--global", "--dry-run").out, /Target: .*\.claude \(global\)/);
+});
+
+test("--global refuses a CLAUDE_CONFIG_DIR that isn't an absolute path (Claude Code doesn't expand ~ either)", () => {
+  const result = cliWith({ CLAUDE_CONFIG_DIR: "~/claude-config" }, "--global", "--dry-run");
+  assert.notEqual(result.code, 0);
+  assert.match(result.err, /CLAUDE_CONFIG_DIR/);
+  assert.match(result.err, /absolute path/);
 });

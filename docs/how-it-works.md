@@ -83,7 +83,7 @@ CLAUDE.md                              Claude Code only: a marked block containi
 
 **Choosing shared folders.** Each tool profile lists the skill and agent folders the tool reads, preferred first. Tools are processed in a fixed order: a tool that already reads a chosen folder is covered; otherwise its preferred folder is added. The same choices always give the same layout. Some tools read several folders (Cursor reads `.claude/skills` and `.agents/skills`), so with certain combinations they list a kit skill twice; the copies are byte-identical, and the preview says which tool is affected.
 
-**Agent formats.** The kit's agents have one canonical frontmatter (`name`, `description`, `access: read-only|edit`). Each format keeps only the fields its tool documents: Claude Code gets a tool list, Cursor `readonly`, opencode and Kilo `permission.edit: deny`, and Codex a TOML file with `sandbox_mode = "read-only"`. Tools without sub-agents read `.agent-kit/agents/<name>.md` when a skill says "use the X agent".
+**Agent formats.** The kit's agents have one canonical frontmatter (`name`, `description`, `access: read-only|edit`). Each format keeps only the fields its tool documents: Claude Code gets a tool list, Cursor `readonly`, opencode and Kilo `permission.edit: deny`, and Codex a TOML file (Codex ignores `sandbox_mode` in an agent file, so for Codex the agent's own instructions are the read-only safeguard). Tools without sub-agents read `.agent-kit/agents/<name>.md` when a skill says "use the X agent".
 
 The full per-tool table is in [supported-tools.md](supported-tools.md).
 

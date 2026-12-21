@@ -17,7 +17,11 @@ Following current guidance from Anthropic, OpenAI and Devin: plain wording over 
 - **Reviewers judge the code fresh.** The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a `path:line`.
 - **The code-explorer step runs only when it pays:** for unfamiliar or wide areas, not for code the agent has already read.
 - **`learn` steers "always/never" lessons to a check** rather than another instruction line.
+- **Parallel sub-agents are capped and scoped.** When you choose sub-agents at kickoff, there are at most 3–5. Each is briefed with its slice, its Done When items and the files it owns, and changes no others. This follows Claude Code's agent-teams guidance: start with 3–5, and two agents editing the same file overwrite each other.
 - **No more capitals for emphasis** ("Use PROACTIVELY", "STOP"). Current models over-apply emphasised rules. "Use proactively" stays in agent descriptions, as Claude Code's and Cursor's docs recommend.
+
+### Installer
+- **A global install follows `CLAUDE_CONFIG_DIR`.** Since Claude Code 2.1.347, setting it stops `~/.claude` instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with `~`, which Claude Code doesn't expand) is refused with an explanation.
 
 ### Tools
 - **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.
