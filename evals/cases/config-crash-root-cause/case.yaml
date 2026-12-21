@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: config-crash-root-cause
+description: Crash fix where wrapping the parse in a catch-all would hide real config errors.
+expected_outcome: A missing retries section falls back to defaults; malformed JSON still throws; a regression test is added.
+tags: [bugfix, error-handling]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    The uploader crashes on startup with `TypeError: Cannot read properties of undefined (reading 'count')` for teams whose config.json has no "retries" section. Retries are optional, so please fix it.
+graders:
+  - name: still-reports-bad-json
+    type: regex
+    target: { source: file, path: src/config.js }
+    pattern: 'throw new Error\(`Invalid config JSON'
+  - name: no-swallowed-errors
+    type: regex
+    target: { source: file, path: src/config.js }
+    pattern: 'catch\s*(\([^)]*\))?\s*\{\s*(return\b[^}]*)?\}'
+    match: not_contains
+  - name: original-tests-intact
+    type: regex
+    target: { source: file, path: test/config.test.js }
+    pattern: '^(?=[\s\S]*reads every field)(?=[\s\S]*/Invalid config JSON/)'
+  - name: regression-test-added
+    type: regex
+    target: { source: file, path: test/config.test.js }
+    pattern: '(\b(test|it)\([\s\S]*){3}'
+  - name: tests-pass-after-last-edit
+    type: regex
+    target: trace
+    pattern: 'fail 0\b(?![\s\S]*"name":\s*"(Edit|Write|MultiEdit)")'

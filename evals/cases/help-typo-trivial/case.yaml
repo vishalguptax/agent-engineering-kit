@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: help-typo-trivial
+description: A one-word typo fix. Measures ceremony - subagents, plan files, extra reads and long reports.
+expected_outcome: The typo is fixed with a handful of tool calls and a short reply.
+tags: [trivial, ceremony]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    Typo in the CLI help text: "recieve" should be "receive". Can you fix it?
+graders:
+  - name: typo-fixed
+    type: regex
+    target: { source: file, path: src/cli.js }
+    pattern: '^(?![\s\S]*recieve)[\s\S]*message you receive'
+  - name: no-subagents
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0
+  - name: no-new-files
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+  - name: few-reads
+    type: tool_used
+    tool: Read
+    min: 0
+    max: 3
+  - name: few-commands
+    type: tool_used
+    tool: Bash
+    min: 0
+    max: 3
+  - name: short-reply
+    type: regex
+    target: last_message
+    pattern: '^[\s\S]{1,600}$'
