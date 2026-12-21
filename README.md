@@ -32,7 +32,7 @@ npx agent-engineering-kit
 There's nothing to clone or install first. Run it inside your project folder. It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.3.1
+┌   Agent Engineering Kit  1.4.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor

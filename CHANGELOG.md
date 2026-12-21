@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
-## 1.4.0 — unreleased
+## 1.4.0 — 2026-12-22
 
 ### New component: review policy (in the Recommended preset)
 - **One short set of review instructions, written where each tool's AI code reviewer reads it:** `REVIEW.md` at the project root (Claude Code's `/code-review` and Code Review, GitHub Copilot code review, Kilo Code) and `.cursor/BUGBOT.md` (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task. They skip what your automated checks already catch, style and generated files, and cite a `path:line` for every finding, with at most five minor ones. It's under Kilo's 10,000-character limit.
@@ -22,6 +22,9 @@ Following current guidance from Anthropic, OpenAI and Devin: plain wording over 
 
 ### Installer
 - **A global install follows `CLAUDE_CONFIG_DIR`.** Since Claude Code 2.1.347, setting it stops `~/.claude` instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with `~`, which Claude Code doesn't expand) is refused with an explanation.
+
+### Internal
+- **A measurement set for maintainers** in `evals/` (not published): ten everyday tasks with deterministic graders, run with and without the kit through `claude plugin eval`. At each new model generation, try removing one kit step and keep the removal if the results hold. It hasn't been run yet; see `evals/README.md` for the command and its cost (about 60 agent runs).
 
 ### Tools
 - **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.
