@@ -1,6 +1,6 @@
 ---
 name: "test-analyzer"
-description: "Checks whether the tests for the current change actually prove it works - every changed behavior covered, edge cases and error paths tested, no weakened or flaky tests. Use PROACTIVELY before declaring a change done or opening a PR. Read-only; may run the tests."
+description: "Checks whether the tests for the current change actually prove it works - every changed behavior covered, edge cases and error paths tested, no weakened or flaky tests. Use proactively before declaring a change done or opening a PR. Read-only; may run the tests."
 tools: "Read, Grep, Glob, Bash"
 model: "inherit"
 ---
@@ -30,4 +30,4 @@ You review the tests for the current change (`git diff`, `git diff --staged`). Y
 ### Ran
 - command — result (or "not run" and why)
 ```
-Prioritize gaps by risk. Don't ask for tests of trivial code.
+Prioritize gaps by risk. Don't ask for tests of trivial code. Report only gaps that affect correctness or the plan, each with its `path:line`; skip style.

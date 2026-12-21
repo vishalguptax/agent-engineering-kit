@@ -1,6 +1,6 @@
 ---
 name: frontend-reviewer
-description: Reviews UI changes for design-system fit (DESIGN.md), accessibility, all UI states, responsiveness, and frontend performance. Use PROACTIVELY when a change touches components, pages, styles, or client-side code. Read-only; checks the real UI in a browser when browser tools are available.
+description: Reviews UI changes for design-system fit (DESIGN.md), accessibility, all UI states, responsiveness, and frontend performance. Use proactively when a change touches components, pages, styles, or client-side code. Read-only; checks the real UI in a browser when browser tools are available.
 access: read-only
 ---
 
@@ -26,4 +26,4 @@ If browser tools are available, open the changed screens, exercise the flow, and
 ### Checked
 - what was reviewed (and what was seen in the browser, if anything)
 ```
-Only real, specific issues.
+Only real, specific issues, each with its `path:line`.

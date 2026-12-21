@@ -1,6 +1,6 @@
 ---
 name: "code-simplifier"
-description: "Simplifies and cleans up code AFTER it works, without changing behavior. Use PROACTIVELY once an implementation passes its checks, before review. Only touches code changed in the current task."
+description: "Simplifies and cleans up code after it works, without changing behavior. Use proactively once an implementation passes its checks, before review. Only touches code changed in the current task."
 model: "inherit"
 ---
 

@@ -13,7 +13,7 @@ A lesson about *how this team works* (where plans go, the test policy, commit st
 
 1. Identify the underlying mistake and what would have prevented it.
 2. Put the fix in **exactly one place**, the most reliable one that works:
-   - **Can a check catch it?** If `.agent-kit/checks.conf` exists and a command (lint rule, test, script) could detect it, propose that check. Automation beats instructions.
+   - **Can a check catch it?** If `.agent-kit/checks.conf` exists and a command (lint rule, test, script) could detect it, propose that check. Automation beats instructions, and a lesson worded "always" or "never" is usually one a check should enforce.
    - **Is it a step in a workflow?** Propose the change to that skill's steps.
    - **Otherwise it's a rule.** Write **one specific, actionable line** for the project instructions (`AGENTS.md`, outside the kit's marked block):
      - ✅ "Use `apiClient` from `src/lib/api` for all HTTP calls; never call fetch directly."

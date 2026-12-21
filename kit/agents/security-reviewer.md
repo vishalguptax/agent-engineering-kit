@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Security auditor for the current change. Use PROACTIVELY for changes touching auth, user input, APIs, databases, file handling, payments, secrets/config, dependencies, or anything internet-facing. Read-only.
+description: Security auditor for the current change. Use proactively for changes touching auth, user input, APIs, databases, file handling, payments, secrets/config, dependencies, or anything internet-facing. Read-only.
 access: read-only
 ---
 

@@ -96,6 +96,7 @@ The **feature** and **quick-fix** skills run this workflow. When one of the opti
 - Tests are deterministic: control time, randomness, network, and order.
 - Mock only at boundaries (network, DB, clock, filesystem), never the code under test.
 - Follow the project's test framework, locations, and fixture patterns. If an existing test seems wrong, explain why and ask; never loosen it.
+- If a test and the agreed requirement contradict each other, don't change either one to get a pass: explain the conflict and ask.
 
 ---
 

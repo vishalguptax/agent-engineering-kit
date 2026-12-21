@@ -7,7 +7,7 @@ description: "Prove a change works - run the project's real format, lint, type-c
 
 The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow Preferences** section if there is one, take priority over the steps below.
 
-1. Use the **verifier** agent to run all checks and exercise the real behavior of the current change. If `.agent-kit/check.sh` exists, it must pass too (`sh .agent-kit/check.sh`). Where the project lacks something, verify with what it has instead of skipping:
+1. Run all checks and exercise the real behavior of the current change: for a quick fix or a trivial change, do it yourself in this session; otherwise use the **verifier** agent, which hasn't seen how the code was written. If `.agent-kit/check.sh` exists, it must pass too (`sh .agent-kit/check.sh`). Where the project lacks something, verify with what it has instead of skipping:
    - **No tests** for the changed code: exercise the behavior directly (run the command, call the endpoint, open the screen) and show the result.
    - **No lint, type-check, or build step:** say so; don't invent one.
    - **Not a git repository:** list the files you changed yourself, since `git diff` can't.

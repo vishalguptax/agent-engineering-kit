@@ -181,3 +181,12 @@ Approved requirements (R13 worded as "explain and ask", not a hard stop):
     - `npm test` (root): installer 347/347, site tests pass. Type-check clean.
     - Real install into a scratch git repo with `--tools codex,windsurf`: 4 `openai.yaml` files, `triggers` present, no `sandbox_mode` in any `.codex/agents/*.toml`. Uninstall removed them all.
   - **Not verified:** a live Codex or Devin session honouring the switches (no session run).
+- 2026-12-22: Slice 4 (R7) committed.
+  - Antigravity stop-gate: the spike passed (`cwd` and `workspacePaths` documented; loop guard `continuationActive`; `fullyIdle`). Open assumption: the folder a hook command runs in isn't documented; the kit uses a project-relative command, as Antigravity's own examples do.
+  - Cline: `.agents/skills` removed (a real bug: Cline + Codex put the skills where Cline never looks).
+  - Gemini CLI free-tier note. Links: no cross-domain redirects left.
+- 2026-12-22: Slice 5 (R5, R6, R11–R15, Q3) committed. Wording only: 12 kit files, +20/−17 lines.
+  - **R6 decision:** no renames. Codex sees names only, but the model-invoked skills are named by what they do (verify-change, project-conventions, harness-setup), and `kickoff` is triggered by name from the AGENTS.md block itself.
+  - **R12:** kept to one sentence (diff + Done When + rules, not the writer's reasoning). The two-stage review was dropped to keep it simple.
+  - **Reviewer noise control:** silent-failure-hunter and security-reviewer already had it. frontend-reviewer got `path:line` only (style is part of its job). test-analyzer got the line.
+  - **Not run:** `/doctor prompt-audit`. It's an interactive Claude Code command; run `/doctor prompt-audit kit/` to cross-check.

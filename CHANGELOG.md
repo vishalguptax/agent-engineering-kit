@@ -4,6 +4,16 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 
 ## 1.4.0 — unreleased
 
+### Instructions: plainer, and only as much work as the task needs
+Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.
+- **Verification scales with the task.** For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.
+- **The verifier starts skeptical.** It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.
+- **Tests that contradict the requirement are reported, not "fixed".** The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).
+- **Reviewers judge the code fresh.** The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a `path:line`.
+- **The code-explorer step runs only when it pays:** for unfamiliar or wide areas, not for code the agent has already read.
+- **`learn` steers "always/never" lessons to a check** rather than another instruction line.
+- **No more capitals for emphasis** ("Use PROACTIVELY", "STOP"). Current models over-apply emphasised rules. "Use proactively" stays in agent descriptions, as Claude Code's and Cursor's docs recommend.
+
 ### Tools
 - **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.
 - **Cline gets its skills where it looks.** Cline's docs list `.cline/skills`, `.clinerules/skills` and `.claude/skills`, not `.agents/skills`. With Cline and Codex selected together, the kit could put the shared skills in `.agents/skills`, which Cline never reads.

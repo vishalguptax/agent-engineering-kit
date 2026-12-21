@@ -74,6 +74,17 @@
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
 <h2 id="v1-4-0">1.4.0 <span class="date">unreleased</span></h2>
+<h3>Instructions: plainer, and only as much work as the task needs</h3>
+<p>Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.</p>
+<ul>
+<li><strong>Verification scales with the task.</strong> For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.</li>
+<li><strong>The verifier starts skeptical.</strong> It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.</li>
+<li><strong>Tests that contradict the requirement are reported, not &quot;fixed&quot;.</strong> The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).</li>
+<li><strong>Reviewers judge the code fresh.</strong> The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a <code>path:line</code>.</li>
+<li><strong>The code-explorer step runs only when it pays:</strong> for unfamiliar or wide areas, not for code the agent has already read.</li>
+<li><strong><code>learn</code> steers &quot;always/never&quot; lessons to a check</strong> rather than another instruction line.</li>
+<li><strong>No more capitals for emphasis</strong> (&quot;Use PROACTIVELY&quot;, &quot;STOP&quot;). Current models over-apply emphasised rules. &quot;Use proactively&quot; stays in agent descriptions, as Claude Code's and Cursor's docs recommend.</li>
+</ul>
 <h3>Tools</h3>
 <ul>
 <li><strong>Google Antigravity gets the stop-gate.</strong> Its Stop hook now documents the loop guard (<code>continuationActive</code>), the working folder (<code>cwd</code>) and whether background work is still running (<code>fullyIdle</code>), so the kit installs the gate in <code>.agents/hooks.json</code>. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.</li>
