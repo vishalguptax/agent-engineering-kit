@@ -79,6 +79,9 @@ test("Codex: manual-only skills get agents/openai.yaml beside SKILL.md; skills C
   assert.ok(!paths.includes(".agents/skills/verify-change/agents/openai.yaml"));
   const claudeOnly = plan(makeFixture("empty"), ["claude-code"]).actions.map((a) => a.path);
   assert.ok(!claudeOnly.some((p) => p.endsWith("/agents/openai.yaml")), "only Codex reads it");
+  const together = plan(makeFixture("empty"), ["claude-code", "codex"]).actions.map((a) => a.path);
+  assert.ok(together.includes(".agents/skills/feature/agents/openai.yaml"));
+  assert.ok(!together.some((p) => p.startsWith(".claude/skills/") && p.endsWith("/agents/openai.yaml")), "not in Claude's folder");
 });
 
 test("Claude + Codex + Cursor: Cursor's double view of the skills is explained, not hidden", () => {

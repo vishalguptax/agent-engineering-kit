@@ -139,7 +139,7 @@ export const TOOL_PROFILES = [
             kind: "antigravity-hooks",
             file: ".agents/hooks.json",
             docs: "https://antigravity.google/docs/hooks/",
-            note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed.",
+            note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .agent-kit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in.",
         },
         questionUi: { kind: "yes", name: "ask_question", docs: "https://antigravity.google/docs/hooks" },
     },

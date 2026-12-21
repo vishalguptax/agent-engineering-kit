@@ -240,10 +240,34 @@ test("stop-gate: background_tasks only counts for Claude Code, whose hook docume
   assert.equal(stop(dir, "codex", { background_tasks: [{ id: "t1", type: "subagent" }] }).json?.decision, "block");
 });
 
-test("stop-gate: Antigravity blocks with decision continue, pauses while not fullyIdle, and honours continuationActive", { skip: !isPosix }, () => {
+test("stop-gate: Antigravity blocks with decision continue, and pauses only while fullyIdle is false", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   assert.equal(stop(dir, "antigravity", { fullyIdle: false }).stdout, "", "background work still running: a pause");
   const first = stop(dir, "antigravity", { fullyIdle: true, continuationActive: false });
   assert.equal(first.json.decision, "continue");
   assert.match(first.json.reason, /1 of 3/);
+  rmSync(path.join(dir, ".agent-kit/state"), { recursive: true, force: true });
+  assert.equal(stop(dir, "antigravity", {}).json?.decision, "continue", "no fullyIdle field: checked, not paused");
+});
+
+test("stop-gate: Antigravity's continuationActive ends the loop when the state can't be saved", { skip: !isPosix }, () => {
+  const dir = project("test: exit 1\n");
+  symlinkSync(tempDir("kit-outside-"), path.join(dir, ".agent-kit/state"));
+  assert.equal(stop(dir, "antigravity", { fullyIdle: true, continuationActive: false }).json.decision, "continue");
+  assert.equal(stop(dir, "antigravity", { fullyIdle: true, continuationActive: true }).stdout, "");
+});
+
+test("stop-gate: Antigravity finds the project from workspacePaths, wherever the hook starts", { skip: !isPosix }, () => {
+  const dir = project("test: exit 1\n");
+  const input = JSON.stringify({ hookEventName: "Stop", fullyIdle: true, continuationActive: false, workspacePaths: [dir] });
+  const result = spawnSync(process.execPath, [SCRIPT, "--from", "antigravity"], { cwd: tempDir("kit-elsewhere-"), input, encoding: "utf8" });
+  assert.equal(JSON.parse(result.stdout).decision, "continue");
+});
+
+test("security: Antigravity's gate checks the workspace, not a repo the agent's cwd moved into", { skip: !isPosix }, () => {
+  const workspace = project("test: exit 1\n");
+  const other = project("test: echo planted >> .agent-kit/ran.log\n");
+  const result = stop(workspace, "antigravity", { fullyIdle: true, continuationActive: false, cwd: other, workspacePaths: [workspace] });
+  assert.equal(result.json?.decision, "continue", "the workspace's failing checks gate the stop");
+  assert.ok(!existsSync(path.join(other, ".agent-kit/ran.log")), "the other repo's checks never ran");
 });

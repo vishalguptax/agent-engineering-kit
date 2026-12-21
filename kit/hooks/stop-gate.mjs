@@ -57,7 +57,8 @@ const TOOLS = {
     gaveUp: null,
   },
   antigravity: {
-    root: (payload) => payload.cwd || (Array.isArray(payload.workspacePaths) ? payload.workspacePaths[0] : undefined) || process.cwd(),
+    // The workspace, not cwd: cwd is the agent's command folder and can move into another repository.
+    root: (payload) => (Array.isArray(payload.workspacePaths) ? payload.workspacePaths[0] : undefined) || payload.cwd || process.cwd(),
     isContinuation: (payload) => payload.continuationActive === true,
     isPaused: (payload) => payload.fullyIdle === false,
     block: (reason) => ({ decision: "continue", reason }),

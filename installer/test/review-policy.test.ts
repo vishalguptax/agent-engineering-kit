@@ -29,9 +29,11 @@ test("review policy: REVIEW.md for Claude Code, Copilot and Kilo; .cursor/BUGBOT
   assert.equal(both.filter((p) => p === "REVIEW.md").length, 1, "one shared REVIEW.md");
 });
 
-test("review policy: tools whose reviewer reads no review file get nothing", () => {
-  const zed = paths(["zed", "codex"]);
-  assert.ok(!zed.includes("REVIEW.md") && !zed.includes(".cursor/BUGBOT.md"));
+test("review policy: tools whose reviewer reads no review file get nothing, and the preview says so", () => {
+  const result = plan(makeFixture("empty"), ["zed", "codex"]);
+  const written = result.actions.map((a) => a.path);
+  assert.ok(!written.includes("REVIEW.md") && !written.includes(".cursor/BUGBOT.md"));
+  assert.ok(result.notes.some((n) => n.startsWith("Review policy: none of the selected tools")), result.notes.join("\n"));
 });
 
 test("review policy is per project: a global install leaves it out, with a note", () => {

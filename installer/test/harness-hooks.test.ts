@@ -50,7 +50,8 @@ test("stop hooks: each tool's documented event, shape and command", () => {
   });
   assert.deepEqual(render("gemini-settings", ".gemini/settings.json"), {
     hooks: { AfterAgent: [{ matcher: "*", hooks: [{ name: "agent-kit-stop-gate", type: "command", command: 'node "$GEMINI_PROJECT_DIR/.agent-kit/stop-gate.mjs" --from gemini', timeout: 600000 }] }] },
-  });  // Antigravity's hooks.json is keyed by hook name; its examples run project-relative commands.
+  });
+  // Antigravity's hooks.json is keyed by hook name; its examples run project-relative commands.
   assert.deepEqual(render("antigravity-hooks", ".agents/hooks.json"), {
     "agent-kit-stop-gate": { Stop: [{ type: "command", command: "node .agent-kit/stop-gate.mjs --from antigravity", timeout: 600 }] },
   });
