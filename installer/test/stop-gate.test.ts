@@ -214,3 +214,28 @@ test("stop-gate: the Claude entry stays quiet inside Devin, which reads .claude/
   assert.equal(stop(dir, "claude", {}, { DEVIN_PROJECT_DIR: dir }).stdout, "");
   assert.equal(stop(dir, "devin", {}, { DEVIN_PROJECT_DIR: dir }).json.decision, "block");
 });
+
+test("stop-gate: a Claude stop while its sub-agents still work is a pause, so nothing is checked yet", { skip: !isPosix }, () => {
+  const dir = project("test: echo run >> .agent-kit/runs.log; exit 1\n");
+  writeFileSync(path.join(dir, ".gitignore"), ".agent-kit/runs.log\n");
+  for (const type of ["subagent", "workflow", "teammate"]) {
+    const paused = stop(dir, "claude", { background_tasks: [{ id: "t1", type, status: "running" }] });
+    assert.equal(paused.stdout, "", type);
+  }
+  assert.ok(!existsSync(path.join(dir, ".agent-kit/runs.log")), "the checks didn't run");
+  assert.equal(stop(dir, "claude", { background_tasks: [] }).json.decision, "block", "once the work is done, the stop is checked");
+});
+
+test("stop-gate: a background shell, monitor or unknown task doesn't pause the gate", { skip: !isPosix }, () => {
+  const dir = project("test: exit 1\n");
+  for (const type of ["shell", "monitor", "something-new"]) {
+    const result = stop(dir, "claude", { background_tasks: [{ id: "t1", type, status: "running" }] });
+    assert.equal(result.json?.decision, "block", type);
+    rmSync(path.join(dir, ".agent-kit/state"), { recursive: true, force: true });
+  }
+});
+
+test("stop-gate: background_tasks only counts for Claude Code, whose hook documents it", { skip: !isPosix }, () => {
+  const dir = project("test: exit 1\n");
+  assert.equal(stop(dir, "codex", { background_tasks: [{ id: "t1", type: "subagent" }] }).json?.decision, "block");
+});

@@ -1,7 +1,7 @@
 /**
  * The small YAML subset used in Markdown frontmatter. The kit's own sources are parsed as flat `key: value` lines;
- * rendered output may add one level of nesting (e.g. opencode's `permission:` block). Strings are written
- * JSON-quoted, which is valid YAML and safe for any text (colons, #, quotes).
+ * rendered output may add one level of nesting (e.g. opencode's `permission:` block) or a list of strings (written
+ * as a flow sequence). Strings are written JSON-quoted, which is valid YAML and safe for any text (colons, #, quotes).
  */
 export function parseFrontmatter(text, label) {
     const normalized = text.replace(/\r\n/g, "\n");
@@ -21,7 +21,11 @@ export function parseFrontmatter(text, label) {
     return { data, body: normalized.slice(match[0].length) };
 }
 export function renderFrontmatter(data, body) {
-    const lines = Object.entries(data).flatMap(([key, value]) => typeof value === "object" ? [`${key}:`, ...Object.entries(value).map(([k, v]) => `  ${k}: ${formatScalar(v)}`)] : [`${key}: ${formatScalar(value)}`]);
+    const lines = Object.entries(data).flatMap(([key, value]) => {
+        if (Array.isArray(value))
+            return [`${key}: ${JSON.stringify(value)}`];
+        return typeof value === "object" ? [`${key}:`, ...Object.entries(value).map(([k, v]) => `  ${k}: ${formatScalar(v)}`)] : [`${key}: ${formatScalar(value)}`];
+    });
     return `---\n${lines.join("\n")}\n---\n${body.startsWith("\n") ? body : `\n${body}`}`;
 }
 function parseScalar(raw, label) {

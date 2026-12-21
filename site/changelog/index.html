@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.3.0</span></li>
+        <li>Edition <span data-bake="version">1.3.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -68,11 +68,18 @@
     <div class="page-head">
       <p class="label">Changelog</p>
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.3.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.3.1</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-3-1">1.3.1 <span class="date">2026-12-22</span></h2>
+<h3>Fixes</h3>
+<ul>
+<li><strong>Codex agents no longer claim a read-only sandbox they don't get.</strong> Codex ignores <code>sandbox_mode</code> in a custom agent file (<a href="https://developers.openai.com/codex/subagents">docs</a>), so the kit stops writing it. For Codex, the reviewer agents' own instructions (&quot;you never edit files&quot;) are the only safeguard, as for other tools without a documented switch.</li>
+<li><strong>Skills that only run when you ask now stay that way in Codex and Devin.</strong> <code>feature</code>, <code>quick-fix</code>, <code>learn</code> and <code>ship-change</code> get Codex's <code>agents/openai.yaml</code> with <code>allow_implicit_invocation: false</code> (<a href="https://developers.openai.com/codex/skills">docs</a>), and <code>triggers: [&quot;user&quot;]</code> in their <code>SKILL.md</code> for Devin (<a href="https://docs.devin.ai/cli/extensibility/skills/overview">docs</a>). Before, both tools could start them on their own.</li>
+<li><strong>The stop-gate waits while Claude Code's sub-agents are still working.</strong> Claude Code runs sub-agents in the background, so a stop can be a pause rather than the end of the work. When the stop lists a running sub-agent, workflow or teammate (<code>background_tasks</code>, <a href="https://code.claude.com/docs/en/hooks#stop-input">docs</a>), the gate lets it pass without running the checks on half-finished work. It checks the next stop. Background shell commands, such as a dev server, don't count.</li>
+</ul>
 <h2 id="v1-3-0">1.3.0 <span class="date">2026-12-08</span></h2>
 <h3>Setup in one question (the browser installer is gone)</h3>
 <ul>

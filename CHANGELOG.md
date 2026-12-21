@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.3.1 — 2026-12-22
+
+### Fixes
+- **Codex agents no longer claim a read-only sandbox they don't get.** Codex ignores `sandbox_mode` in a custom agent file ([docs](https://developers.openai.com/codex/subagents)), so the kit stops writing it. For Codex, the reviewer agents' own instructions ("you never edit files") are the only safeguard, as for other tools without a documented switch.
+- **Skills that only run when you ask now stay that way in Codex and Devin.** `feature`, `quick-fix`, `learn` and `ship-change` get Codex's `agents/openai.yaml` with `allow_implicit_invocation: false` ([docs](https://developers.openai.com/codex/skills)), and `triggers: ["user"]` in their `SKILL.md` for Devin ([docs](https://docs.devin.ai/cli/extensibility/skills/overview)). Before, both tools could start them on their own.
+- **The stop-gate waits while Claude Code's sub-agents are still working.** Claude Code runs sub-agents in the background, so a stop can be a pause rather than the end of the work. When the stop lists a running sub-agent, workflow or teammate (`background_tasks`, [docs](https://code.claude.com/docs/en/hooks#stop-input)), the gate lets it pass without running the checks on half-finished work. It checks the next stop. Background shell commands, such as a dev server, don't count.
+
 ## 1.3.0 — 2026-12-08
 
 ### Setup in one question (the browser installer is gone)

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "1.3.0",
+  "kitVersion": "1.3.1",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-07T20:44:25.376Z",
+  "updatedAt": "2026-12-21T19:20:50.540Z",
   "components": [
     "rules",
     "instructions",
@@ -128,7 +128,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "b1f71db88d55d4708c4d85bd72e108b0a45f188f768f304db12015e7d18de114"
+      "installedHash": "ca487f826a40a6e5438dbd81266ae534fd5d088e360d41fa9b7f6cc13a97da68"
     },
     {
       "path": ".claude/skills/quick-fix/SKILL.md",
@@ -138,7 +138,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "52c68069dc67e7c01b30d7dd248cc77c7e641a13cd23612bfc863b8c68ad52cc"
+      "installedHash": "d940a3448f68eb67dee7ac278278364cb0103b1158a00d52e217060bb492d5b2"
     },
     {
       "path": ".claude/skills/verify-change/SKILL.md",
@@ -158,7 +158,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "56a624688b38e5f99d11622cf30841cb44d51ce97b03d7c12b96c0c81977cb3a"
+      "installedHash": "f17b528ad576a88ff234be3108e1641c39d4bad247b89b22d7b6ee0fdcf7f75b"
     },
     {
       "path": ".claude/skills/project-conventions/SKILL.md",
@@ -358,7 +358,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "16df5013e59fbe1268b8fcbd35d5bcb7ca4fc01865c6f9a2aa369ea46d802e78"
+      "installedHash": "d6a0f611bab370d4247c7613c003e018e6075a5ba9d7c95de4498e023fc23cbf"
     }
   ],
   "filesModified": [],
@@ -379,6 +379,7 @@
     ".agent-kit/backup/2026-10-09T09-56-37Z",
     ".agent-kit/backup/2026-10-09T10-40-20Z",
     ".agent-kit/backup/2026-11-30T05-25-16Z",
-    ".agent-kit/backup/2026-12-07T20-44-25Z"
+    ".agent-kit/backup/2026-12-07T20-44-25Z",
+    ".agent-kit/backup/2026-12-21T19-20-50Z"
   ]
 }

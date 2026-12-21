@@ -3,7 +3,7 @@ import { FORMAT_SCRIPT, formatHookAddition, formatHookSeed } from "../render/hoo
 import { claudeImportBlock, geminiContextAddition } from "../render/instructions.js";
 import { harnessHookSeed, SENSE_SCRIPT, senseHookAddition, STOP_GATE_SCRIPT, stopHookAddition } from "../render/harness-hooks.js";
 import { secretGuardAddition, secretGuardIgnoreLines } from "../render/secret-guard.js";
-import { renderSkill } from "../render/skill.js";
+import { codexSkillPolicy, isManualOnlySkill, renderSkill } from "../render/skill.js";
 import { agentFileName, chooseLocations } from "../tools/locations.js";
 import { TOOL_PROFILES, toolById, type HarnessHookFormat, type HarnessHookSpec, type ToolId, type ToolProfile } from "../tools/profiles.js";
 import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, HOOK_LINE, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf, type HookPlacement } from "./checks.js";
@@ -131,12 +131,16 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
           }
           break;
         }
-        case "skill":
+        case "skill": {
+          const source = kitText(`skills/${artifact.name}/SKILL.md`);
+          const manualOnly = isManualOnlySkill(source, artifact.name);
           for (const location of skillLocations.chosen) {
-            const content = renderSkill(kitText(`skills/${artifact.name}/SKILL.md`), artifact.name);
-            copy(`${location.dir}/${artifact.name}/SKILL.md`, content, component.id, readers(location.dir, "skills"));
+            const skillReaders = readers(location.dir, "skills");
+            copy(`${location.dir}/${artifact.name}/SKILL.md`, renderSkill(source, artifact.name), component.id, skillReaders);
+            if (manualOnly && skillReaders.includes("codex")) copy(codexPolicyPath(location.dir, artifact.name), codexSkillPolicy(), component.id, ["codex"]);
           }
           break;
+        }
         case "agent": {
           const source = kitText(`agents/${artifact.name}.md`);
           copy(`${AGENT_REFERENCE_DIR}/${artifact.name}.md`, source, component.id);
@@ -319,6 +323,11 @@ function agentNames(manifest: Manifest): string[] {
   return manifest.components.flatMap((c) => c.artifacts.flatMap((a) => (a.kind === "agent" ? [a.name] : [])));
 }
 
+/** Codex's manual-only switch for a skill, beside its SKILL.md. */
+function codexPolicyPath(skillsDir: string, name: string): string {
+  return `${skillsDir}/${name}/agents/openai.yaml`;
+}
+
 /** The reference files at their kit 1.0/1.1 paths: still valid in install records, so Update can remove them. */
 export function retiredReferencePaths(manifest: Manifest): string[] {
   return [`${RETIRED_REFERENCE_DIR}/RULES.md`, `${RETIRED_REFERENCE_DIR}/plan-template.md`, ...agentNames(manifest).map((name) => `${RETIRED_REFERENCE_DIR}/agents/${name}.md`)];
@@ -332,7 +341,12 @@ export function installablePaths(manifest: Manifest, target: Target): Set<string
   const paths = new Set<string>([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT]);
   for (const name of agents) paths.add(`${AGENT_REFERENCE_DIR}/${name}.md`);
   for (const tool of tools) {
-    for (const dir of tool.skills?.reads ?? []) for (const name of skillNames) paths.add(inTarget(target, `${dir}/${name}/SKILL.md`));
+    for (const dir of tool.skills?.reads ?? []) {
+      for (const name of skillNames) {
+        paths.add(inTarget(target, `${dir}/${name}/SKILL.md`));
+        if (tool.id === "codex") paths.add(inTarget(target, codexPolicyPath(dir, name)));
+      }
+    }
     if (tool.agents && "reads" in tool.agents) {
       for (const location of tool.agents.reads) for (const name of agents) paths.add(inTarget(target, `${location.dir}/${agentFileName(name, location.format)}`));
     }
