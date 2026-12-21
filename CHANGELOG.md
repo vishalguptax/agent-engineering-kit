@@ -4,6 +4,11 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 
 ## 1.4.0 — unreleased
 
+### New component: review policy (in the Recommended preset)
+- **One short set of review instructions, written where each tool's AI code reviewer reads it:** `REVIEW.md` at the project root (Claude Code's `/code-review` and Code Review, GitHub Copilot code review, Kilo Code) and `.cursor/BUGBOT.md` (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task. They skip what your automated checks already catch, style and generated files, and cite a `path:line` for every finding, with at most five minor ones. It's under Kilo's 10,000-character limit.
+- It's a marked block: your own review instructions in those files are kept on update and uninstall. Most reviewers read the copy on your default branch, so it takes effect once merged. Project installs only; tools without such a reviewer get nothing.
+- The Recommended preset now has one more component. Existing installs keep their components until you add it with Customize….
+
 ### Instructions: plainer, and only as much work as the task needs
 Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.
 - **Verification scales with the task.** For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.

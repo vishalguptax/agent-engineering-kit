@@ -31,8 +31,8 @@ test("guided project install: preset, explanation, project info, per-conflict ch
     dir,
     "", // keep the detected tools (Claude Code)
     "", // Recommended preset
-    "?11", // explain /feature
-    "4", // try to uncheck the code-simplifier: blocked by /feature
+    "?12", // explain /feature
+    "5", // try to uncheck the code-simplifier: blocked by /feature
     "", // accept the list
     "y", // add a project section
     "Invoicing API.",
@@ -158,7 +158,7 @@ test("quick setup: Enter installs the Recommended set into the current folder", 
   const { code, printed } = await setup([""], dir);
   assert.equal(code, 0, printed);
   assert.match(printed, /Tools found: +Claude Code/);
-  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), 7 agents, 6 skills, Auto-format hook, Secret guard\n/);
+  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), Review policy \(REVIEW\.md\), 7 agents, 6 skills, Auto-format hook, Secret guard\n/);
   assert.match(printed, /1\) Install +\(Enter\)/);
   assert.match(printed, /Done: \d+ file\(s\) changed/);
   assert.deepEqual(readRecord(projectTarget(dir), manifest)!.components.sort(), presetSelection(manifest, "recommended").sort());

@@ -11,6 +11,7 @@ export const TOOL_PROFILES = [
         name: "Claude Code",
         docs: ["https://code.claude.com/docs/en/memory", "https://code.claude.com/docs/en/skills", "https://code.claude.com/docs/en/sub-agents", "https://code.claude.com/docs/en/hooks"],
         checked: CHECKED,
+        reviewFile: "REVIEW.md", // /code-review and Code Review: code.claude.com/docs/en/code-review-customize
         detect: { project: ["CLAUDE.md", ".claude"], home: [".claude"], commands: ["claude"] },
         instructions: { kind: "claude-import" },
         skills: { reads: [".claude/skills"] },
@@ -50,6 +51,7 @@ export const TOOL_PROFILES = [
         name: "Cursor",
         docs: ["https://docs.grok.com/build/agents-window/rules", "https://docs.grok.com/build/agents-window/skills", "https://docs.grok.com/build/agents-window/subagents", "https://docs.grok.com/build/agents-window/hooks", "https://docs.grok.com/build/agents-window/reference/ignore-file"],
         checked: CHECKED,
+        reviewFile: ".cursor/BUGBOT.md", // Bugbot: docs.grok.com/build/agents-window/bugbot
         detect: { project: [".cursor", ".cursorrules", ".cursorignore"], home: [".cursor"], commands: ["cursor", "cursor-agent"], macApps: ["Cursor.app"] },
         instructions: { kind: "agents-md" },
         skills: { reads: [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills"] },
@@ -71,6 +73,7 @@ export const TOOL_PROFILES = [
         name: "GitHub Copilot",
         docs: ["https://code.visualstudio.com/docs/agent-customization/custom-instructions", "https://code.visualstudio.com/docs/agent-customization/agent-skills", "https://code.visualstudio.com/docs/agent-customization/custom-agents", "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"],
         checked: CHECKED,
+        reviewFile: "REVIEW.md", // code review reads it: docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/use-code-review
         detect: { project: [".github/copilot-instructions.md", ".github/instructions", ".github/agents", ".github/prompts", ".github/skills"], home: [".copilot"] },
         instructions: { kind: "agents-md" },
         skills: { reads: [".github/skills", ".claude/skills", ".agents/skills"] },
@@ -221,6 +224,7 @@ export const TOOL_PROFILES = [
         name: "Kilo Code",
         docs: ["https://kilo.ai/docs/customize/agents-md", "https://kilo.ai/docs/customize/skills", "https://kilo.ai/docs/customize/custom-subagents", "https://kilo.ai/docs/customize/context/kilocodeignore"],
         checked: CHECKED,
+        reviewFile: "REVIEW.md", // Kilo's code review, read from the base branch, cut off after 10,000 characters
         detect: { project: ["kilo.jsonc", "kilo.json", ".kilo", ".kilocode"], home: [".config/kilo", ".kilo"], commands: ["kilo"] },
         instructions: { kind: "agents-md" },
         skills: { reads: [".agents/skills", ".kilo/skills"] },

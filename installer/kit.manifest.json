@@ -23,11 +23,11 @@
   },
   "retiredSkills": ["simplify", "fix", "verify", "ship"],
   "presets": {
-    "recommended": ["rules", "instructions", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"],
+    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "everything": ["rules", "instructions", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks"],
+    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks"],
     "harness-lite": ["kickoff", "harness-setup", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"]
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"]
   },
   "components": [
     {
@@ -62,6 +62,23 @@
         { "kind": "instructions", "source": "instructions/agents-block.md" }
       ],
       "dependsOn": ["rules"],
+      "external": [],
+      "required": false
+    },
+    {
+      "id": "review-policy",
+      "name": "Review policy (REVIEW.md)",
+      "category": "Project instructions",
+      "summary": "Tells your tools' AI code reviewers what to flag, what to skip, and to back every finding with a file and line.",
+      "explanation": {
+        "what": "A short marked block of review instructions, written where each tool's code reviewer looks: REVIEW.md at the project root (Claude Code's /code-review and Code Review, GitHub Copilot code review, Kilo Code) and .cursor/BUGBOT.md (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task; to skip what your automated checks already catch, style and generated files; and to cite path:line for every finding, with at most five minor ones. Your own review instructions in those files are kept.",
+        "when": "Whenever one of those reviewers reviews a change. Most read the copy on your default branch, so it takes effect once it's merged.",
+        "example": "Run /code-review in Claude Code, or open a pull request with Copilot review on: findings come with a path:line, without lint nits."
+      },
+      "artifacts": [
+        { "kind": "review-policy", "source": "review/REVIEW.md" }
+      ],
+      "dependsOn": [],
       "external": [],
       "required": false
     },

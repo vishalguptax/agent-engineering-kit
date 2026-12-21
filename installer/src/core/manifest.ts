@@ -26,7 +26,8 @@ export type Artifact =
   | { kind: "checks"; source: string }
   | { kind: "anti-cheat"; source: string }
   | { kind: "stop-gate"; source: string }
-  | { kind: "sense-hook"; source: string };
+  | { kind: "sense-hook"; source: string }
+  | { kind: "review-policy"; source: string };
 
 export interface Component {
   id: string;

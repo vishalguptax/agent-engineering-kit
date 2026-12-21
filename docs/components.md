@@ -6,11 +6,11 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| everything | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
+| everything | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
 | harness-lite | kickoff skill, harness-setup skill, Stop-gate hook, Anti-cheat checks |
-| harness-full | Engineering rules, Agent instructions (AGENTS.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill |
+| harness-full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -36,6 +36,15 @@ Dependencies are added automatically; required components are always installed.
 - **Example:** `Open AGENTS.md after install: the block is between <!-- agent-engineering-kit:start --> and <!-- agent-engineering-kit:end -->.`
 - **Also installs:** Engineering rules
 - **Installs:** a marked block in `AGENTS.md` (plus a `@AGENTS.md` import in `CLAUDE.md` for Claude Code and a setting for Gemini CLI)
+
+### Review policy (REVIEW.md)
+
+`review-policy` · Tells your tools' AI code reviewers what to flag, what to skip, and to back every finding with a file and line.
+
+- **What it is:** A short marked block of review instructions, written where each tool's code reviewer looks: REVIEW.md at the project root (Claude Code's /code-review and Code Review, GitHub Copilot code review, Kilo Code) and .cursor/BUGBOT.md (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task; to skip what your automated checks already catch, style and generated files; and to cite path:line for every finding, with at most five minor ones. Your own review instructions in those files are kept.
+- **When it's used:** Whenever one of those reviewers reviews a change. Most read the copy on your default branch, so it takes effect once it's merged.
+- **Example:** `Run /code-review in Claude Code, or open a pull request with Copilot review on: findings come with a path:line, without lint nits.`
+- **Installs:** a marked block in the file each selected tool's code reviewer reads: `REVIEW.md` (Claude Code, GitHub Copilot, Kilo Code) or `.cursor/BUGBOT.md` (Cursor's Bugbot) (project installs only)
 
 ## Agents
 

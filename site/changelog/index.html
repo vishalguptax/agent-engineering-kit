@@ -74,6 +74,12 @@
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
 <h2 id="v1-4-0">1.4.0 <span class="date">unreleased</span></h2>
+<h3>New component: review policy (in the Recommended preset)</h3>
+<ul>
+<li><strong>One short set of review instructions, written where each tool's AI code reviewer reads it:</strong> <code>REVIEW.md</code> at the project root (Claude Code's <code>/code-review</code> and Code Review, GitHub Copilot code review, Kilo Code) and <code>.cursor/BUGBOT.md</code> (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task. They skip what your automated checks already catch, style and generated files, and cite a <code>path:line</code> for every finding, with at most five minor ones. It's under Kilo's 10,000-character limit.</li>
+<li>It's a marked block: your own review instructions in those files are kept on update and uninstall. Most reviewers read the copy on your default branch, so it takes effect once merged. Project installs only; tools without such a reviewer get nothing.</li>
+<li>The Recommended preset now has one more component. Existing installs keep their components until you add it with Customize….</li>
+</ul>
 <h3>Instructions: plainer, and only as much work as the task needs</h3>
 <p>Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.</p>
 <ul>

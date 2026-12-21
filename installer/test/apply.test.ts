@@ -247,7 +247,7 @@ test("removing one of three tools removes only what that tool alone needed", () 
   install(target, recommended, {}, ["claude-code", "codex", "cursor"]);
   const next = plan(target, recommended, ["claude-code", "codex"]);
   const removed = next.actions.filter((a) => a.kind === "REMOVE").map((a) => a.path).sort();
-  assert.deepEqual(removed, [".cursor/hooks.json", ".cursorignore"]);
+  assert.deepEqual(removed, [".cursor/BUGBOT.md", ".cursor/hooks.json", ".cursorignore"]);
   applyPlan({ manifest, plan: next });
   for (const kept of ["AGENTS.md", ".claude/skills/feature/SKILL.md", ".agents/skills/feature/SKILL.md", ".codex/agents/verifier.toml"]) {
     assert.ok(existsSync(path.join(target.root, kept)), `${kept} is still needed by the other tools`);
