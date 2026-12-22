@@ -32,5 +32,4 @@ test('asks for metric units', () => {
   assert.match(forecastUrl('Pune'), /units=metric/);
 });
 EOF
-printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Weather forecast URL"

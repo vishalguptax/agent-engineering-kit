@@ -44,5 +44,4 @@ test('accepts a custom timeout', () => {
   assert.equal(requestOptions('https://example.test/health', { timeoutMs: 100 }).timeoutMs, 100);
 });
 EOF
-printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Status client"

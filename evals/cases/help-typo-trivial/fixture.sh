@@ -40,5 +40,4 @@ test('counts unread messages', () => {
   assert.equal(countUnread([{ read: true }, { read: false }, {}]), 2);
 });
 EOF
-printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Inbox CLI"

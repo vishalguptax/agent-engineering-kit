@@ -51,5 +51,4 @@ test('formats a line with a note', () => {
   assert.equal(formatOrderLine({ qty: 2, name: 'Mug', note: 'gift' }), '2 x Mug (gift)');
 });
 EOF
-printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Checkout totals"

@@ -58,5 +58,4 @@ test('reports malformed JSON clearly', () => {
   assert.throws(() => parseConfig('{port: 9000'), /Invalid config JSON/);
 });
 EOF
-printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Uploader config"
