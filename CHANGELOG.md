@@ -11,7 +11,7 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 
 ### Instructions: plainer, and only as much work as the task needs
 Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.
-- **Verification scales with the task.** For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.
+- **Verification scales with the task, never below quality.** Only a typo, text or comment change is checked in the same session. Any change to logic, quick fix or feature, still goes to the separate verifier agent, which hasn't seen how the code was written.
 - **A trivial change gets a trivial check.** For a typo, text or a comment, the agent runs only the check that covers it, once, not the whole suite. In the measurement set, a one-word typo fix cost 42% more with the kit (7 turns against 4) because the always-on "Done means" rules made it run the tests.
 - **The verifier starts skeptical.** It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.
 - **Tests that contradict the requirement are reported, not "fixed".** The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).

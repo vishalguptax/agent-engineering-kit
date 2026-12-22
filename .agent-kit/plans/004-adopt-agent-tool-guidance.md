@@ -211,3 +211,4 @@ Approved requirements (R13 worded as "explain and ask", not a hard stop):
   - **Re-check:** typo case +23% (5 vs 4 turns, 0 test runs in 3/3). Evidence gain held (Δ +0.25).
   - **Eval artifact:** `npm test` exits 255 in the sandbox for both arms. The `.npmrc` fix didn't take, so it was reverted and documented in the README.
   - **Open, needs the user:** measure `--preset minimal` (about $10, over the remaining cap) for the fixed-context overhead; add 2–3 harder cases, since the set can't show much at its ceiling.
+- 2026-12-22: **R15 narrowed.** The user's priority: saving tokens must never lower quality. Only a typo, text or comment change is verified in-session; every logic change, quick fix included, goes to the separate verifier, since agents rate their own work too highly (Anthropic). Hold any rule or description trims, and `--preset minimal`, until harder eval cases can show a quality drop.
