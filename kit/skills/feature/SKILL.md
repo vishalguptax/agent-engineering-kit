@@ -1,7 +1,6 @@
 ---
 name: feature
 description: Full end-to-end workflow for building a feature or non-trivial change - explore, align, plan, build test-first, verify, simplify, review, and report. Uses this kit's agents and, when installed, Matt Pocock's skills (grilling, domain-modeling, codebase-design, tdd, code-review).
-disable-model-invocation: true
 ---
 
 # Feature workflow

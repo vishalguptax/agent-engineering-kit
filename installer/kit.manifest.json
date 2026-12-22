@@ -226,7 +226,7 @@
       "summary": "The full pipeline: explore → align → design → build test-first → verify → simplify → review.",
       "explanation": {
         "what": "A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.",
-        "when": "For any new feature or multi-file change.",
+        "when": "For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.",
         "example": "/feature add CSV export to the reports page"
       },
       "artifacts": [
@@ -243,7 +243,7 @@
       "summary": "Small, contained fixes with a quick verify loop.",
       "explanation": {
         "what": "A skill for clear, small changes: it sizes the change first, reproduces a bug with a failing test, makes the smallest correct fix, and verifies. If the change grows past about 6 files or 2 modules, it stops and switches to /feature.",
-        "when": "For bug fixes and small changes where the solution is obvious.",
+        "when": "For bug fixes and small changes where the solution is obvious. The agent starts it for such work, or you type /quick-fix.",
         "example": "/quick-fix the date picker shows yesterday in UTC+ timezones"
       },
       "artifacts": [
