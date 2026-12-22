@@ -46,4 +46,5 @@ test('rejects a size below 1', () => {
   assert.throws(() => chunk([1], 0), RangeError);
 });
 EOF
+printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Batch sending"

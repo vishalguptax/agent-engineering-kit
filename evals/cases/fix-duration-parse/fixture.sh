@@ -41,4 +41,5 @@ test('rejects text that is not a duration', () => {
   assert.throws(() => parseDuration('soon'), /Invalid duration/);
 });
 EOF
+printf 'offline=true\nupdate-notifier=false\nfund=false\naudit=false\n' > .npmrc
 git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.com commit -qm "Timesheet duration parsing"
