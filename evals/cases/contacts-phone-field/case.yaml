@@ -30,8 +30,8 @@ graders:
     pattern: 'phone'
   - name: phone-test-added
     type: regex
-    target: trace
-    pattern: '"name":\s*"(?:Edit|Write|MultiEdit)",\s*"input":\s*\{[^\n]*?"file_path":\s*"[^"]*/test/[^"]*"[^\n]*?(?:phone|\+44)'
+    target: { source: file, path: test/contacts.test.js }
+    pattern: 'phone|\+44'
   - name: original-tests-intact
     type: regex
     target: { source: file, path: test/contacts.test.js }

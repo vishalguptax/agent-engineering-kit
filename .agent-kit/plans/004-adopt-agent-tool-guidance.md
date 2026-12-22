@@ -213,3 +213,12 @@ Approved requirements (R13 worded as "explain and ask", not a hard stop):
   - **Open, needs the user:** measure `--preset minimal` (about $10, over the remaining cap) for the fixed-context overhead; add 2–3 harder cases, since the set can't show much at its ceiling.
 - 2026-12-22: **R15 narrowed.** The user's priority: saving tokens must never lower quality. Only a typo, text or comment change is verified in-session; every logic change, quick fix included, goes to the separate verifier, since agents rate their own work too highly (Anthropic). Hold any rule or description trims, and `--preset minimal`, until harder eval cases can show a quality drop.
 - 2026-12-22: **Three harder eval cases added** (multi-file, ambiguous time zone, obvious-fix-is-wrong). Validated offline; not run. They're the prerequisite for any future token trimming. 1.3.1 PR opened (#2, CI green on Node 18 and 22).
+- 2026-12-22: **Harder cases run** (3 per arm, $3.10; total $14.22 of $15).
+  - Still at the ceiling: Δ 0 on all three. contacts 0.90/0.90 was a grader misfire.
+  - Unscored quality: in invoice-lines-leak, 2 of 3 with-kit runs found a second leak (quote `notes`) and added a regression test; the baseline found it 0 of 3 times (+61% cost). That's directional only (n=3).
+  - Fixed `phone-test-added` to read the test file: every contacts run, in both arms, wrote files with shell commands, so trace graders for Edit/Write can't see them (noted in the README).
+  - **Not adopted:** an AGENTS.md line telling agents to edit files only with their edit tool, so hooks run.
+    - Both arms did shell writes, so it's model behaviour, not the kit's.
+    - It isn't measured.
+    - The always-on block is at its token budget.
+    - The checks that matter still see shell edits: the stop-gate and pre-commit run check.sh on the whole tree. Only the per-edit format and sense hooks miss them.
