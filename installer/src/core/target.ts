@@ -20,8 +20,16 @@ export function projectTarget(dir: string): Target {
   return { mode: "project", root: realpathAllowingMissing(dir) };
 }
 
-export function globalTarget(homeDir = os.homedir()): Target {
-  return { mode: "global", root: realpathAllowingMissing(path.join(homeDir, ".claude")) };
+/**
+ * Claude Code's own config folder: CLAUDE_CONFIG_DIR when set (since 2.1.347 it then stops loading ~/.claude
+ * instructions), else ~/.claude. Claude Code doesn't expand ~ in it, so only an absolute path is accepted.
+ */
+export function globalTarget(homeDir = os.homedir(), configDir = process.env.CLAUDE_CONFIG_DIR): Target {
+  if (!configDir) return { mode: "global", root: realpathAllowingMissing(path.join(homeDir, ".claude")) };
+  if (!path.isAbsolute(configDir)) {
+    throw new Error(`CLAUDE_CONFIG_DIR is "${configDir}", which isn't an absolute path. Claude Code doesn't expand ~ or resolve it from one folder, so set it to an absolute path (or unset it) and run the installer again.`);
+  }
+  return { mode: "global", root: realpathAllowingMissing(configDir) };
 }
 
 /** Claude Code's own folder: `.claude` in a project, the target root itself for a global install. */

@@ -2,6 +2,38 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.4.0 — 2026-12-22
+
+### New component: review policy (in the Recommended preset)
+- **One short set of review instructions, written where each tool's AI code reviewer reads it:** `REVIEW.md` at the project root (Claude Code's `/code-review` and Code Review, GitHub Copilot code review, Kilo Code) and `.cursor/BUGBOT.md` (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task. They skip what your automated checks already catch, style and generated files, and cite a `path:line` for every finding, with at most five minor ones. It's under Kilo's 10,000-character limit.
+- It's a marked block: your own review instructions in those files are kept on update and uninstall. Most reviewers read the copy on your default branch, so it takes effect once merged. Project installs only; tools without such a reviewer get nothing.
+- The Recommended preset now has one more component. Existing installs keep their components until you add it with Customize….
+
+### Instructions: plainer, and only as much work as the task needs
+Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.
+- **Verification scales with the task, never below quality.** Only a typo, text or comment change is checked in the same session. Any change to logic, quick fix or feature, still goes to the separate verifier agent, which hasn't seen how the code was written.
+- **A trivial change gets a trivial check.** For a typo, text or a comment, the agent runs only the check that covers it, once, not the whole suite. In the measurement set, a one-word typo fix cost 42% more with the kit (7 turns against 4) because the always-on "Done means" rules made it run the tests.
+- **The verifier starts skeptical.** It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.
+- **Tests that contradict the requirement are reported, not "fixed".** The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).
+- **Reviewers judge the code fresh.** The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a `path:line`.
+- **The code-explorer step runs only when it pays:** for unfamiliar or wide areas, not for code the agent has already read.
+- **`learn` steers "always/never" lessons to a check** rather than another instruction line.
+- **The agent can start the feature and quick-fix skills itself.** The rules and kickoff already sent non-trivial work to `feature` and small fixes to `quick-fix`, but both were manual-only, so in tools that honour that setting the agent couldn't follow its own instructions. They do the coding you asked for, and `feature` still waits for your plan approval. `ship-change` (commits, pull requests) and `learn` (edits your rules) stay manual-only, as tools' docs advise for workflows with side effects. You can still type `/feature` or `/quick-fix`.
+- **Parallel sub-agents are capped and scoped.** When you choose sub-agents at kickoff, there are at most 3–5. Each is briefed with its slice, its Done When items and the files it owns, and changes no others. This follows Claude Code's agent-teams guidance: start with 3–5, and two agents editing the same file overwrite each other.
+- **No more capitals for emphasis** ("Use PROACTIVELY", "STOP"). Current models over-apply emphasised rules. "Use proactively" stays in agent descriptions, as Claude Code's and Cursor's docs recommend.
+
+### Installer
+- **A global install follows `CLAUDE_CONFIG_DIR`.** Since Claude Code 2.1.347, setting it stops `~/.claude` instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with `~`, which Claude Code doesn't expand) is refused with an explanation.
+
+### Internal
+- **A measurement set for maintainers** in `evals/` (not published): ten everyday tasks with deterministic graders, run with and without the kit through `claude plugin eval`. At each new model generation, try removing one kit step and keep the removal if the results hold. First baseline (Claude Opus 5.5, 3 runs per arm, about $9): 9 of 10 cases scored full marks with and without the kit, so the set needs harder cases. The kit's one measured gain was showing test evidence before saying done, at about 26% more cost, which the trivial-change rule above addresses. See `evals/README.md` for the command and its cost.
+
+### Tools
+- **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.
+- **Cline gets its skills where it looks.** Cline's docs list `.cline/skills`, `.clinerules/skills` and `.claude/skills`, not `.agents/skills`. With Cline and Codex selected together, the kit could put the shared skills in `.agents/skills`, which Cline never reads.
+- **Gemini CLI:** the installer now notes that the free tier moved to Antigravity CLI on 2026-06-18.
+- **Doc links updated for moved pages:** Cursor's docs now redirect to docs.grok.com (Grok Build), and so do xAI's. VS Code's Copilot customization, Devin Local, Warp skills and OpenCode instructions pages moved too. Every profile was re-checked on 2026-12-22.
+
 ## 1.3.1 — 2026-12-22
 
 ### Fixes

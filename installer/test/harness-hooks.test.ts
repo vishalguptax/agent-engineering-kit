@@ -51,11 +51,15 @@ test("stop hooks: each tool's documented event, shape and command", () => {
   assert.deepEqual(render("gemini-settings", ".gemini/settings.json"), {
     hooks: { AfterAgent: [{ matcher: "*", hooks: [{ name: "agent-kit-stop-gate", type: "command", command: 'node "$GEMINI_PROJECT_DIR/.agent-kit/stop-gate.mjs" --from gemini', timeout: 600000 }] }] },
   });
+  // Antigravity's hooks.json is keyed by hook name; its examples run project-relative commands.
+  assert.deepEqual(render("antigravity-hooks", ".agents/hooks.json"), {
+    "agent-kit-stop-gate": { Stop: [{ type: "command", command: "node .agent-kit/stop-gate.mjs --from antigravity", timeout: 600 }] },
+  });
 });
 
 test("stop-gate installs for every tool whose docs confirm a blocking stop, with notes for the rest", () => {
   const dir = makeFixture("empty");
-  const plan = install(dir, ["stop-gate"], ["claude-code", "codex", "cursor", "copilot", "gemini", "augment", "windsurf"]);
+  const plan = install(dir, ["stop-gate"], ["claude-code", "codex", "cursor", "copilot", "gemini", "augment", "windsurf", "antigravity"]);
   assert.ok(plan.actions.some((a) => a.path === ".agent-kit/stop-gate.mjs"));
   assert.ok(plan.actions.some((a) => a.path === ".agent-kit/check.sh"), "stop-gate depends on the checks");
   assert.equal(json(dir, ".claude/settings.json").hooks.Stop.length, 1);
@@ -64,6 +68,7 @@ test("stop-gate installs for every tool whose docs confirm a blocking stop, with
   assert.equal(json(dir, ".github/hooks/agent-kit.json").hooks.agentStop.length, 1);
   assert.equal(json(dir, ".gemini/settings.json").hooks.AfterAgent.length, 1);
   assert.equal(json(dir, ".devin/hooks.v1.json").Stop.length, 1, "Devin's file is the hooks object itself");
+  assert.equal(json(dir, ".agents/hooks.json")["agent-kit-stop-gate"].Stop.length, 1);
   assert.ok(!plan.actions.some((a) => a.path.startsWith(".augment/")));
   for (const tool of ["Augment", "OpenAI Codex"]) assert.ok(plan.notes.some((n) => n.startsWith(`${tool}`) || n.includes(tool)), `${tool}: ${plan.notes.join("\n")}`);
 });
@@ -71,8 +76,8 @@ test("stop-gate installs for every tool whose docs confirm a blocking stop, with
 test("stop-gate: a second install changes nothing, and uninstall restores the project byte for byte", () => {
   const dir = makeFixture("existing-settings");
   const original = snapshotTree(dir, [".agent-kit"]);
-  install(dir, ["stop-gate"], ["claude-code", "cursor", "copilot", "gemini", "codex"]);
-  const again = planInstall({ manifest, target: projectTarget(dir), selected: resolveSelection(manifest, ["stop-gate"]).selected, tools: ["claude-code", "cursor", "copilot", "gemini", "codex"], homeDir: tempDir("kit-home-") });
+  install(dir, ["stop-gate"], ["claude-code", "cursor", "copilot", "gemini", "codex", "antigravity"]);
+  const again = planInstall({ manifest, target: projectTarget(dir), selected: resolveSelection(manifest, ["stop-gate"]).selected, tools: ["claude-code", "cursor", "copilot", "gemini", "codex", "antigravity"], homeDir: tempDir("kit-home-") });
   assert.ok(again.actions.every((a) => a.kind === "SKIP"), again.actions.filter((a) => a.kind !== "SKIP").map((a) => `${a.kind} ${a.path}`).join("\n"));
   const removal = planUninstall(manifest, projectTarget(dir));
   assert.deepEqual(removal.blockers, []);
@@ -238,4 +243,16 @@ test("Windsurf: updating a 1.2 install removes the kit's old .devin/hooks.json f
   applyPlan({ manifest, plan: update });
   assert.ok(!existsSync(path.join(dir, ".devin/hooks.json")), "the kit's old entry (and the file it created) is gone");
   assert.ok(update.notes.some((n) => /Windsurf.*hooks\.v1\.json/.test(n)), update.notes.join("\n"));
+});
+
+test("Antigravity: the user's own hooks in .agents/hooks.json survive install and uninstall", () => {
+  const dir = makeFixture("empty");
+  mkdirSync(path.join(dir, ".agents"));
+  const own = '{\n  "my-linter": {\n    "PostToolUse": [{ "matcher": "run_command", "hooks": [{ "type": "command", "command": "./lint.sh" }] }]\n  }\n}\n';
+  writeFileSync(path.join(dir, ".agents/hooks.json"), own);
+  install(dir, ["stop-gate"], ["antigravity"]);
+  const merged = json(dir, ".agents/hooks.json");
+  assert.ok(merged["my-linter"] && merged["agent-kit-stop-gate"]);
+  applyPlan({ manifest, plan: planUninstall(manifest, projectTarget(dir)) });
+  assert.equal(readFileSync(path.join(dir, ".agents/hooks.json"), "utf8"), own);
 });

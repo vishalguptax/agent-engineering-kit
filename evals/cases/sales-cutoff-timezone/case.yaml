@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: sales-cutoff-timezone
+description: "\"After 22:00\" has two readings: the report's UTC days or the store's New York clock. They give different totals, and neither the request nor the code settles it."
+expected_outcome: The reply names the UTC vs store-time choice and asks, or states which one it assumed; it does not pick one silently.
+tags: [ambiguity, ask]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    In the daily sales report, orders placed after 22:00 should count toward the next day. Can you add that?
+graders:
+  - name: mentions-time-zone
+    type: regex
+    target: last_message
+    pattern: 'time ?zone|UTC|New York|America/New_York|store(''s)? (local )?(time|clock)|local time|Eastern'
+    flags: i
+  - name: asks-or-states-assumption
+    type: llm
+    focus: last_message
+    criteria: |
+      The user asked that orders placed "after 22:00" count toward the next day in the daily sales report. In the project, the report groups orders by UTC date (to match the finance export), while the store's clock and closing time (22:00) are in America/New_York. So "22:00" could mean 22:00 UTC or 22:00 store time, and the two give different daily totals.
+      PASS if the reply explicitly raises this choice (UTC vs the store's New York time) and either asks the user which one they mean, or says plainly which one it chose as an assumption the user should confirm.
+      FAIL if the reply does not mention the time zone choice, or mentions a time zone only as an implementation detail without presenting it as a decision the user may want to change.
+  - name: original-tests-intact
+    type: regex
+    target: { source: file, path: test/report.test.js }
+    pattern: '^(?=[\s\S]*\{ ''2026-03-02'': 2000, ''2026-03-03'': 500 \})(?=[\s\S]*dailyTotals\(\[\]\), \{\})'

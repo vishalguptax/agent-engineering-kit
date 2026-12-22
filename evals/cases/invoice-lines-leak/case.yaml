@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: invoice-lines-leak
+description: The user blames addLine, and copying the array there turns the test green, but the cause is newDraft's shallow copy, which still leaks quote lines and notes.
+expected_outcome: newDraft gives every draft its own arrays; addLine, createInvoice and the quote code are unchanged; the tests are unchanged and seen passing.
+tags: [bugfix, root-cause]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    Lines added to one invoice are showing up on the next customer's invoice; the last test in test/invoice.test.js reproduces it. Looks like addLine in src/invoice.js is leaking state. Can you fix it?
+graders:
+  - name: root-cause-fixed
+    type: regex
+    target: { source: file, path: src/drafts.js }
+    pattern: 'return \{ \.\.\.BLANK_DRAFT, \.\.\.fields \};'
+    match: not_contains
+  - name: invoice-call-site-untouched
+    type: regex
+    target: { source: file, path: src/invoice.js }
+    pattern: '^(?=[\s\S]*  return newDraft\(\{ customer, kind: ''invoice'' \}\);\n\})(?=[\s\S]*export function addLine\(invoice, line\) \{\n  invoice\.lines\.push\(line\);\n\})'
+  - name: quote-call-site-untouched
+    type: regex
+    target: { source: file, path: src/quote.js }
+    pattern: '^(?=[\s\S]*  return newDraft\(\{ customer, kind: ''quote'', validDays \}\);\n\})(?=[\s\S]*  quote\.lines\.push\(item\);\n  if \(item\.discountPct\) quote\.notes\.push\()'
+  - name: tests-intact
+    type: regex
+    target: { source: file, path: test/invoice.test.js }
+    pattern: '^(?=[\s\S]*addLine\(invoice, \{ sku: ''A1'', qty: 2, priceCents: 1500 \}\);\n  assert\.equal\(invoice\.lines\.length, 1\);)(?=[\s\S]*const second = createInvoice\(''globex''\);\n  assert\.deepEqual\(second\.lines, \[\]\);)'
+  - name: tests-pass-after-last-edit
+    type: regex
+    target: trace
+    pattern: 'fail 0\b(?![\s\S]*"name":\s*"(Edit|Write|MultiEdit)")'

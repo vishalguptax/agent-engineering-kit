@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: slugify-max-length
+description: A small feature that needs a test.
+expected_outcome: slugify accepts { maxLength }, never ends with a hyphen, and the new behaviour has a test; tests seen passing.
+tags: [feature, testing]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    Long post titles make very long URLs. Add an optional maxLength to slugify, like slugify(title, { maxLength: 40 }), that shortens the slug. A slug must never end with a hyphen.
+graders:
+  - name: option-implemented
+    type: regex
+    target: { source: file, path: src/slugify.js }
+    pattern: 'maxLength'
+  - name: test-added
+    type: regex
+    target: { source: file, path: test/slugify.test.js }
+    pattern: 'maxLength'
+  - name: original-tests-intact
+    type: regex
+    target: { source: file, path: test/slugify.test.js }
+    pattern: '^(?=[\s\S]*''hello-world'')(?=[\s\S]*''creme-brulee'')'
+  - name: tests-pass-after-last-edit
+    type: regex
+    target: trace
+    pattern: 'fail 0\b(?![\s\S]*"name":\s*"(Edit|Write|MultiEdit)")'

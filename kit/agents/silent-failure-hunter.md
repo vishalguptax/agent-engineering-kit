@@ -1,6 +1,6 @@
 ---
 name: silent-failure-hunter
-description: Finds errors that are swallowed, hidden, or turned into wrong results in the current change - empty catches, ignored return codes, unawaited promises, fallbacks that mask failures. Use PROACTIVELY when reviewing any change with error handling, I/O, network, parsing, or async code. Read-only.
+description: Finds errors that are swallowed, hidden, or turned into wrong results in the current change - empty catches, ignored return codes, unawaited promises, fallbacks that mask failures. Use proactively when reviewing any change with error handling, I/O, network, parsing, or async code. Read-only.
 access: read-only
 ---
 

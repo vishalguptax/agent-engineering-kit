@@ -1,6 +1,6 @@
 ---
 name: "code-explorer"
-description: "Maps how an existing feature or area of the codebase works - entry points, data flow, key files, patterns to reuse - before anything is designed or changed. Use PROACTIVELY at the start of a feature or change in unfamiliar code, so the main context stays clean. Read-only."
+description: "Maps how an existing feature or area of the codebase works - entry points, data flow, key files, patterns to reuse - before anything is designed or changed. Use proactively at the start of a feature or change in unfamiliar code, so the main context stays clean. Read-only."
 tools: "Read, Grep, Glob, Bash"
 model: "inherit"
 ---

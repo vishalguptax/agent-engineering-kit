@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.3.1</span></li>
+        <li>Edition <span data-bake="version">1.4.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -68,11 +68,47 @@
     <div class="page-head">
       <p class="label">Changelog</p>
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.3.1</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.4.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-4-0">1.4.0 <span class="date">2026-12-22</span></h2>
+<h3>New component: review policy (in the Recommended preset)</h3>
+<ul>
+<li><strong>One short set of review instructions, written where each tool's AI code reviewer reads it:</strong> <code>REVIEW.md</code> at the project root (Claude Code's <code>/code-review</code> and Code Review, GitHub Copilot code review, Kilo Code) and <code>.cursor/BUGBOT.md</code> (Cursor's Bugbot). It asks reviewers to report bugs, swallowed errors, weakened tests, new suppressions, security gaps and changes outside the task. They skip what your automated checks already catch, style and generated files, and cite a <code>path:line</code> for every finding, with at most five minor ones. It's under Kilo's 10,000-character limit.</li>
+<li>It's a marked block: your own review instructions in those files are kept on update and uninstall. Most reviewers read the copy on your default branch, so it takes effect once merged. Project installs only; tools without such a reviewer get nothing.</li>
+<li>The Recommended preset now has one more component. Existing installs keep their components until you add it with Customize….</li>
+</ul>
+<h3>Instructions: plainer, and only as much work as the task needs</h3>
+<p>Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.</p>
+<ul>
+<li><strong>Verification scales with the task, never below quality.</strong> Only a typo, text or comment change is checked in the same session. Any change to logic, quick fix or feature, still goes to the separate verifier agent, which hasn't seen how the code was written.</li>
+<li><strong>A trivial change gets a trivial check.</strong> For a typo, text or a comment, the agent runs only the check that covers it, once, not the whole suite. In the measurement set, a one-word typo fix cost 42% more with the kit (7 turns against 4) because the always-on &quot;Done means&quot; rules made it run the tests.</li>
+<li><strong>The verifier starts skeptical.</strong> It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.</li>
+<li><strong>Tests that contradict the requirement are reported, not &quot;fixed&quot;.</strong> The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).</li>
+<li><strong>Reviewers judge the code fresh.</strong> The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a <code>path:line</code>.</li>
+<li><strong>The code-explorer step runs only when it pays:</strong> for unfamiliar or wide areas, not for code the agent has already read.</li>
+<li><strong><code>learn</code> steers &quot;always/never&quot; lessons to a check</strong> rather than another instruction line.</li>
+<li><strong>The agent can start the feature and quick-fix skills itself.</strong> The rules and kickoff already sent non-trivial work to <code>feature</code> and small fixes to <code>quick-fix</code>, but both were manual-only, so in tools that honour that setting the agent couldn't follow its own instructions. They do the coding you asked for, and <code>feature</code> still waits for your plan approval. <code>ship-change</code> (commits, pull requests) and <code>learn</code> (edits your rules) stay manual-only, as tools' docs advise for workflows with side effects. You can still type <code>/feature</code> or <code>/quick-fix</code>.</li>
+<li><strong>Parallel sub-agents are capped and scoped.</strong> When you choose sub-agents at kickoff, there are at most 3–5. Each is briefed with its slice, its Done When items and the files it owns, and changes no others. This follows Claude Code's agent-teams guidance: start with 3–5, and two agents editing the same file overwrite each other.</li>
+<li><strong>No more capitals for emphasis</strong> (&quot;Use PROACTIVELY&quot;, &quot;STOP&quot;). Current models over-apply emphasised rules. &quot;Use proactively&quot; stays in agent descriptions, as Claude Code's and Cursor's docs recommend.</li>
+</ul>
+<h3>Installer</h3>
+<ul>
+<li><strong>A global install follows <code>CLAUDE_CONFIG_DIR</code>.</strong> Since Claude Code 2.1.347, setting it stops <code>~/.claude</code> instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with <code>~</code>, which Claude Code doesn't expand) is refused with an explanation.</li>
+</ul>
+<h3>Internal</h3>
+<ul>
+<li><strong>A measurement set for maintainers</strong> in <code>evals/</code> (not published): ten everyday tasks with deterministic graders, run with and without the kit through <code>claude plugin eval</code>. At each new model generation, try removing one kit step and keep the removal if the results hold. First baseline (Claude Opus 5.5, 3 runs per arm, about $9): 9 of 10 cases scored full marks with and without the kit, so the set needs harder cases. The kit's one measured gain was showing test evidence before saying done, at about 26% more cost, which the trivial-change rule above addresses. See <code>evals/README.md</code> for the command and its cost.</li>
+</ul>
+<h3>Tools</h3>
+<ul>
+<li><strong>Google Antigravity gets the stop-gate.</strong> Its Stop hook now documents the loop guard (<code>continuationActive</code>), the working folder (<code>cwd</code>) and whether background work is still running (<code>fullyIdle</code>), so the kit installs the gate in <code>.agents/hooks.json</code>. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.</li>
+<li><strong>Cline gets its skills where it looks.</strong> Cline's docs list <code>.cline/skills</code>, <code>.clinerules/skills</code> and <code>.claude/skills</code>, not <code>.agents/skills</code>. With Cline and Codex selected together, the kit could put the shared skills in <code>.agents/skills</code>, which Cline never reads.</li>
+<li><strong>Gemini CLI:</strong> the installer now notes that the free tier moved to Antigravity CLI on 2026-06-18.</li>
+<li><strong>Doc links updated for moved pages:</strong> Cursor's docs now redirect to docs.grok.com (Grok Build), and so do xAI's. VS Code's Copilot customization, Devin Local, Warp skills and OpenCode instructions pages moved too. Every profile was re-checked on 2026-12-22.</li>
+</ul>
 <h2 id="v1-3-1">1.3.1 <span class="date">2026-12-22</span></h2>
 <h3>Fixes</h3>
 <ul>

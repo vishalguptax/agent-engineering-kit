@@ -63,6 +63,8 @@ function describeArtifact(artifact: Artifact): string {
       return "`.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)";
     case "anti-cheat":
       return "`.agent-kit/anti-cheat.sh`, which `.agent-kit/check.sh` runs (project installs only)";
+    case "review-policy":
+      return "a marked block in the file each selected tool's code reviewer reads: `REVIEW.md` (Claude Code, GitHub Copilot, Kilo Code) or `.cursor/BUGBOT.md` (Cursor's Bugbot) (project installs only)";
   }
 }
 

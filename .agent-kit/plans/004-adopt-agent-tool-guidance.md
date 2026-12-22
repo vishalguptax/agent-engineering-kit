@@ -1,6 +1,6 @@
 # Plan 004: Adopt current agent-tool guidance across every supported tool
 
-> Status: Approved (2026-12-22: all recommendations accepted — 1.3.1 for slices 1–3, review policy in `recommended`, explorer step conditional)
+> Status: Done (1.4.0 on branch feat/1.4.0-adopt-guidance; approved 2026-12-22: all recommendations accepted — 1.3.1 for slices 1–3, review policy in `recommended`, explorer step conditional)
 > Researched 2026-12-22. Every claim below comes from a vendor's own docs or changelog, fetched that day (raw pages where possible). Claims checked again by hand are marked ✔. Copies are in the session scratchpad (`docs/`, `research-a|b|c/`, `verify/`).
 
 ## Problem
@@ -140,6 +140,33 @@ About 4–5 days, as 7 small PRs (one concern each). Slices 1–3 fix things tha
 2. Put the review policy in the `recommended` preset? (Recommended: yes. It's inert until a reviewer reads it.)
 3. Feature skill Phase 0 always sends the code-explorer agent. Anthropic says a fresh subagent "can end up slower" and doesn't give a better answer; OpenAI's Astra blog warns against blanket "before every edit, read X" rules. Make it conditional ("when the area is unfamiliar or wide")? (Recommended: yes, in slice 5.)
 
+## Scope decision for 1.4.0 (approved 2026-12-22: "keep everything modular, nothing complex")
+- **Only wording inside existing files:** R5, R6, R11–R15 and the conditional explorer step. No new modes, options, settings or agents.
+- **One new optional component:** R4 review policy, written to root `REVIEW.md` (Claude Code, Copilot, Kilo) and `.cursor/BUGBOT.md` (Cursor/Grok Build). **Cut:** the Codex `## Code Review Rules` spike (Codex keeps using AGENTS.md).
+- **R7:** profile corrections only.
+- **R8:** `CLAUDE_CONFIG_DIR` only (the global install is Claude-only). **Cut:** the other tools' home variables.
+- **R9:** a short docs table only.
+- **R10 is back, maintainer-only:** a measurement set of about 10 realistic tasks with pass/fail graders, run with and without the kit (`claude plugin eval`). It lives in the repo, isn't shipped in the npm package, and costs tokens only when a maintainer runs it. Purpose: keep only the parts that measurably help, and try removing one step at each model generation.
+
+## Additions from the "How to code in 2027" reel (approved 2026-12-22)
+Assessed 2026-12-22. Sources: the vendor docs above, and `reports/Multi agent coding workflows 2026.md`, which is consistent with them on every point checked here.
+
+| Reel step | Verdict | Why | Kit today |
+|---|---|---|---|
+| 1. Orchestrator splits the ask | Already true | The lead agent already plans and delegates. Claude decides on its own; Codex delegates when asked or when AGENTS.md says so | `feature` plan + slices |
+| 2. Parallel worker agents write code | Skip for routine work | Codex docs caution against parallel edits. Cognition (Apr 2026): "writes stay single-threaded". Parallel writers paid off only with disjoint files and a mechanical oracle | `kickoff` offers sub-agents only for slices touching different files |
+| 3. Separate verifier, "built first" | Do (mostly have it) | Anthropic: "A fresh reviewer does help, because it hasn't seen your reasoning". "Built first" = acceptance tests before code | verifier agent, test-first, protected tests |
+| 4. Orchestrator writes evals, Judge agent scores 94% | Skip | The agent writes the tests it is then graded on, which is the ImpossibleBench gaming setup. An LLM judge isn't deterministic (Anthropic: prompt/agent hooks "aren't deterministic"), and evaluators "talk themselves into approving". The 94% is labelled "illustrative" in the reel itself | Done When approved by a human, protected tests, stop-gate |
+| 5. You review only verified output | Do, but read the diff | Practitioners who reviewed only plans reversed in 2026 | Report requires evidence |
+| 6. Memory agent writes CLAUDE.md rules | Partly | Learning from mistakes: yes. Writing automatically into CLAUDE.md: no. The file grows (adherence drops past ~200 lines), it's Claude-only, and the reel's own examples ("always run verifier before merge", "never skip…") are exactly what Anthropic says belongs in a hook, not an instruction line | `learn` skill proposes a fix, you approve it |
+
+Approved requirements (R13 worded as "explain and ask", not a hard stop):
+- R11: **Skeptical verifier.** Start from "assume it's broken until shown otherwise". Exercise the real behaviour. Report artifacts (command output, response, screenshot).
+- R12: **Clean-context review briefs.** `feature` Phase 6 gives reviewer agents only the diff, the plan's Done When and the rules, never the writer's reasoning. Spec compliance first, quality second.
+- R13: **"Tests contradict the spec → stop and report"** in RULES §5 and the verifier, with explicit permission to stop the task.
+- R15: **Verification scales with the mode.** Quick: the main agent runs the checks inline. Standard/Strict: the separate verifier agent. No new option; it uses the existing modes.
+- R14: **`learn` routes always/never rules to enforcement.** When a correction is an "always/never" rule, propose a check (checks.conf, anti-cheat, a hook) rather than another instruction line. Keep instruction files short.
+
 ## Build log
 - 2026-12-22: Research across all 19 tool profiles and the open standards. The plan was redrafted tool-neutral after the user asked not to focus only on Claude Code.
 - 2026-12-22: Slices 1–3 built test-first, as 1.3.1.
@@ -154,3 +181,44 @@ About 4–5 days, as 7 small PRs (one concern each). Slices 1–3 fix things tha
     - `npm test` (root): installer 347/347, site tests pass. Type-check clean.
     - Real install into a scratch git repo with `--tools codex,windsurf`: 4 `openai.yaml` files, `triggers` present, no `sandbox_mode` in any `.codex/agents/*.toml`. Uninstall removed them all.
   - **Not verified:** a live Codex or Devin session honouring the switches (no session run).
+- 2026-12-22: Slice 4 (R7) committed.
+  - Antigravity stop-gate: the spike passed (`cwd` and `workspacePaths` documented; loop guard `continuationActive`; `fullyIdle`). Open assumption: the folder a hook command runs in isn't documented; the kit uses a project-relative command, as Antigravity's own examples do.
+  - Cline: `.agents/skills` removed (a real bug: Cline + Codex put the skills where Cline never looks).
+  - Gemini CLI free-tier note. Links: no cross-domain redirects left.
+- 2026-12-22: Slice 5 (R5, R6, R11–R15, Q3) committed. Wording only: 12 kit files, +20/−17 lines.
+  - **R6 decision:** no renames. Codex sees names only, but the model-invoked skills are named by what they do (verify-change, project-conventions, harness-setup), and `kickoff` is triggered by name from the AGENTS.md block itself.
+  - **R12:** kept to one sentence (diff + Done When + rules, not the writer's reasoning). The two-stage review was dropped to keep it simple.
+  - **Reviewer noise control:** silent-failure-hunter and security-reviewer already had it. frontend-reviewer got `path:line` only (style is part of its job). test-analyzer got the line.
+  - **Not run:** `/doctor prompt-audit`. It's an interactive Claude Code command; run `/doctor prompt-audit kit/` to cross-check.
+- 2026-12-22: **Slice 6 (R4, review policy).**
+  - Writes `REVIEW.md` (Claude Code, Copilot, Kilo) and `.cursor/BUGBOT.md`. The block is 1,611 characters.
+  - In the recommended preset: the tests that pinned the 1.2 set were updated on purpose (resolve, apply, wizard indices).
+- 2026-12-22: **Slice 7 (R8, `CLAUDE_CONFIG_DIR`).** An absolute value becomes the global target; `~` or a relative value is refused. Checked with the built installer.
+- 2026-12-22: **The research session's verdict** (`reports/verdict-for-1.4.0.md`):
+  - #5 adopted as one edited kickoff sentence (3–5 sub-agents; each owns its files). Checked against agent-teams.md.
+  - #4, #6, #8, #9 skipped (#9's smoke check: single source, unmeasured).
+  - Its catch, the stale Codex line in `docs/how-it-works.md`, is fixed.
+- 2026-12-22: **Independent reviews** (sub-agents, given only the diff, Done When and the rules):
+  - Security: nothing critical/high/medium. Two Low items on Antigravity: the root now prefers `workspacePaths`, with a new security test; the relative hook path is noted in the profile.
+  - Tests: 5 gaps closed with new tests.
+  - Open by design: Kilo's 10,000-character cut can drop the kit block when the user's own `REVIEW.md` text is long (documented). `installablePaths` allows `openai.yaml` for every skill in Codex folders (hash-gated, low risk).
+- 2026-12-22: **R9 (docs table)** and **R10 (evals/, built by a sub-agent and reviewed here).** The measurement set passes `claude plugin validate` and has never been run (cost).
+- 2026-12-22: **1.4.0 release commit.** `npm test`: installer 361/361, site 38/38. Self-install: Nothing to change. `npm pack`: evals/ excluded.
+- **Found by the evals agent, not fixed (it predates this plan):** the AGENTS.md block tells the agent to use the feature and quick-fix skills, which are manual-only (`disable-model-invocation`), so in Claude Code the agent can't start them itself; only the user can, by typing /feature or /quick-fix.
+- 2026-12-22: **First measurement** (research session, Opus 5.5, 3 runs per arm; $11.12 of the user's $15 cap; `reports/review-and-baseline-1.4.0.md`, not committed).
+  - **Baseline:** 9 of 10 cases at 1.0 in both arms (the set is at its ceiling). The only gain was evidence before "done", +0.17. The kit cost +26%, of which about $0.02 per run is fixed context. A typo fix cost +42% (7 vs 4 turns) because "Done means" made the agent run the tests.
+  - **Acted on:** one "Done means" sentence: a trivial change runs only the check that covers it, once. A duplicate rule line was removed to stay in the token budget.
+  - **Re-check:** typo case +23% (5 vs 4 turns, 0 test runs in 3/3). Evidence gain held (Δ +0.25).
+  - **Eval artifact:** `npm test` exits 255 in the sandbox for both arms. The `.npmrc` fix didn't take, so it was reverted and documented in the README.
+  - **Open, needs the user:** measure `--preset minimal` (about $10, over the remaining cap) for the fixed-context overhead; add 2–3 harder cases, since the set can't show much at its ceiling.
+- 2026-12-22: **R15 narrowed.** The user's priority: saving tokens must never lower quality. Only a typo, text or comment change is verified in-session; every logic change, quick fix included, goes to the separate verifier, since agents rate their own work too highly (Anthropic). Hold any rule or description trims, and `--preset minimal`, until harder eval cases can show a quality drop.
+- 2026-12-22: **Three harder eval cases added** (multi-file, ambiguous time zone, obvious-fix-is-wrong). Validated offline; not run. They're the prerequisite for any future token trimming. 1.3.1 PR opened (#2, CI green on Node 18 and 22).
+- 2026-12-22: **Harder cases run** (3 per arm, $3.10; total $14.22 of $15).
+  - Still at the ceiling: Δ 0 on all three. contacts 0.90/0.90 was a grader misfire.
+  - Unscored quality: in invoice-lines-leak, 2 of 3 with-kit runs found a second leak (quote `notes`) and added a regression test; the baseline found it 0 of 3 times (+61% cost). That's directional only (n=3).
+  - Fixed `phone-test-added` to read the test file: every contacts run, in both arms, wrote files with shell commands, so trace graders for Edit/Write can't see them (noted in the README).
+  - **Not adopted:** an AGENTS.md line telling agents to edit files only with their edit tool, so hooks run.
+    - Both arms did shell writes, so it's model behaviour, not the kit's.
+    - It isn't measured.
+    - The always-on block is at its token budget.
+    - The checks that matter still see shell edits: the stop-gate and pre-commit run check.sh on the whole tree. Only the per-edit format and sense hooks miss them.

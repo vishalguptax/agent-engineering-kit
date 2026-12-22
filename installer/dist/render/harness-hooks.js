@@ -6,7 +6,7 @@ const STOP_TIMEOUT_S = 600;
 const SENSE_TIMEOUT_S = 120;
 /** How each tool runs a kit script, from its hooks docs: where its hooks start and which variable names the project. */
 function command(format, script, extra = "") {
-    const from = { "claude-settings": "claude", "codex-hooks": "codex", "cursor-hooks": "cursor", "copilot-hooks": "copilot", "gemini-settings": "gemini", "augment-settings": "augment", "devin-hooks-v1": "devin" }[format];
+    const from = { "claude-settings": "claude", "codex-hooks": "codex", "cursor-hooks": "cursor", "copilot-hooks": "copilot", "gemini-settings": "gemini", "augment-settings": "augment", "devin-hooks-v1": "devin", "antigravity-hooks": "antigravity" }[format];
     const run = (prefix) => `node "${prefix}/${script}" --from ${from}${extra}`;
     switch (format) {
         case "claude-settings":
@@ -22,7 +22,9 @@ function command(format, script, extra = "") {
             return run("$DEVIN_PROJECT_DIR");
         case "cursor-hooks":
         case "copilot-hooks":
-            // Cursor runs project hooks from the project root; the Copilot entry sets cwd to the repository root.
+        case "antigravity-hooks":
+            // Cursor runs project hooks from the project root; the Copilot entry sets cwd to the repository root;
+            // Antigravity's own examples run project-relative commands (./scripts/lint.sh).
             return `node ${script} --from ${from}${extra}`;
     }
 }
@@ -50,6 +52,9 @@ export function stopHookAddition(format) {
         case "devin-hooks-v1":
             // In .devin/hooks.v1.json the whole file is the hooks object.
             return { path: ["Stop"], items: [group({ type: "command", command: cmd, timeout: STOP_TIMEOUT_S })], identity: "hooks.*.command" };
+        case "antigravity-hooks":
+            // .agents/hooks.json is keyed by hook name, each holding its events.
+            return { path: ["agent-kit-stop-gate", "Stop"], items: [{ type: "command", command: cmd, timeout: STOP_TIMEOUT_S }], identity: "command" };
         case "augment-settings":
             throw new Error("Augment has no blocking stop hook; its profile must not ask for one.");
     }
@@ -79,6 +84,8 @@ export function senseHookAddition(format, withFormat = false) {
             return { path: ["hooks", "postToolUse"], items: [{ command: cmd, matcher: "Write", timeout: SENSE_TIMEOUT_S }], identity: "command" };
         case "copilot-hooks":
             return { path: ["hooks", "postToolUse"], items: [{ type: "command", command: cmd, matcher: "create|edit", cwd: ".", timeoutSec: SENSE_TIMEOUT_S }], identity: "command" };
+        case "antigravity-hooks":
+            throw new Error("Antigravity's PostToolUse hook can't send text back; its profile must not ask for a sense hook.");
     }
 }
 /** The starting object for a new hooks file. */

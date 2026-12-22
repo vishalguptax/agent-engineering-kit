@@ -16,11 +16,11 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 |---|---|---|---|---|---|---|---|---|---|
 | Claude Code | `claude-code` | ✓ | ✓ | ✓ | ✓ | ✓ | [✓](https://code.claude.com/docs/en/hooks#posttooluse-decision-control) | [✓](https://code.claude.com/docs/en/hooks#stop-decision-control) | [✓](https://code.claude.com/docs/en/hooks#askuserquestion) |
 | OpenAI Codex | `codex` | ✓ | ✓ | ✓ | note | note | [✓](https://learn.chatgpt.com/docs/hooks) | [✓](https://learn.chatgpt.com/docs/hooks) | [note](https://learn.chatgpt.com/guides/best-practices) |
-| Cursor | `cursor` | ✓ | ✓ | ✓ | ✓ | ✓ | [✓](https://cursor.com/docs/agent/hooks) | [✓](https://cursor.com/docs/agent/hooks) | [✓](https://cursor.com/changelog/2-4) |
+| Cursor | `cursor` | ✓ | ✓ | ✓ | ✓ | ✓ | [✓](https://docs.grok.com/build/agents-window/hooks) | [✓](https://docs.grok.com/build/agents-window/hooks) | [✓](https://cursor.com/changelog/2-4) |
 | GitHub Copilot | `copilot` | ✓ | ✓ | ✓ | note | note | [✓](https://docs.github.com/en/copilot/reference/hooks-reference) | [✓](https://docs.github.com/en/copilot/reference/hooks-reference) | [✓](https://code.visualstudio.com/docs/agents/reference/tools-reference) |
 | Gemini CLI | `gemini` | ✓ | ✓ | ✓ | note | ✓ | [✓](https://geminicli.com/docs/hooks/reference) | [✓](https://geminicli.com/docs/hooks/reference) | [✓](https://geminicli.com/docs/tools/ask-user) |
-| Google Antigravity | `antigravity` | ✓ | ✓ | ✓ | note | note | [note](https://antigravity.google/docs/hooks) | [note](https://antigravity.google/docs/hooks) | [✓](https://antigravity.google/docs/hooks) |
-| Grok Build | `grok` | ✓ | ✓ | as reference | — | note | [—](https://docs.x.ai/build/features/hooks) | [—](https://docs.x.ai/build/features/hooks) | [—](https://docs.x.ai/build/features/hooks) |
+| Google Antigravity | `antigravity` | ✓ | ✓ | ✓ | note | note | [note](https://antigravity.google/docs/hooks) | [✓](https://antigravity.google/docs/hooks/) | [✓](https://antigravity.google/docs/hooks) |
+| Grok Build | `grok` | ✓ | ✓ | as reference | — | note | [—](https://docs.grok.com/build/features/hooks) | [—](https://docs.grok.com/build/features/hooks) | [—](https://docs.grok.com/build/features/hooks) |
 | Windsurf / Devin Desktop | `windsurf` | ✓ | ✓ | as reference | note | ✓ | [✓](https://docs.devin.ai/cli/extensibility/hooks/overview) | [✓](https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks) | [note](https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks) |
 | Kiro | `kiro` | ✓ | ✓ | ✓ | note | ✓ | [note](https://kiro.dev/docs/hooks/actions) | [note](https://kiro.dev/docs/hooks/types) | [—](https://kiro.dev/docs/tools) |
 | opencode | `opencode` | ✓ | ✓ | ✓ | note | note | [note](https://opencode.ai/docs/build/plugins/server.md) | [—](https://opencode.ai/docs/build/plugins/server.md) | [✓](https://opencode.ai/docs/tools.md#question) |
@@ -46,7 +46,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Question UI:** The agent can ask multiple-choice questions with AskUserQuestion. ([docs](https://code.claude.com/docs/en/hooks#askuserquestion))
 - **Detected by:** `CLAUDE.md`, `.claude`
 - **After installing:** run /agents and type / to check the agents and skills loaded.
-- **Docs** (checked 2026-10-09): <https://code.claude.com/docs/en/memory>, <https://code.claude.com/docs/en/skills>, <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/hooks>
+- **Docs** (checked 2026-12-22): <https://code.claude.com/docs/en/memory>, <https://code.claude.com/docs/en/skills>, <https://code.claude.com/docs/en/sub-agents>, <https://code.claude.com/docs/en/hooks>
 
 ## OpenAI Codex
 
@@ -59,7 +59,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .codex/hooks.json. Codex runs project hooks only in a trusted project, after you review them with /hooks (again whenever a kit update changes them). ([docs](https://learn.chatgpt.com/docs/hooks))
 - **Question UI:** Codex's plan mode asks clarifying questions, but no question tool is documented; the agent asks with numbered options. ([docs](https://learn.chatgpt.com/guides/best-practices))
 - **Detected by:** `.codex`
-- **Docs** (checked 2026-10-09): <https://learn.chatgpt.com/docs/agent-configuration/agents-md>, <https://learn.chatgpt.com/docs/build-skills>, <https://learn.chatgpt.com/docs/agent-configuration/subagents>, <https://learn.chatgpt.com/docs/hooks>
+- **Docs** (checked 2026-12-22): <https://learn.chatgpt.com/docs/agent-configuration/agents-md>, <https://learn.chatgpt.com/docs/build-skills>, <https://learn.chatgpt.com/docs/agent-configuration/subagents>, <https://learn.chatgpt.com/docs/hooks>
 
 ## Cursor
 
@@ -68,11 +68,11 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Agents:** Agents in .cursor/agents (or a shared folder it also reads).
 - **Format on edit:** After-edit hook in .cursor/hooks.json.
 - **Secret guard:** Entries in .cursorignore.
-- **Post-edit feedback:** An after-edit hook that sends the [fast] checks' failures to the agent, in .cursor/hooks.json. Cursor's postToolUse input doesn't document the edited file, so the [fast] checks run on the whole project. Project hooks need a trusted workspace. ([docs](https://cursor.com/docs/agent/hooks))
-- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .cursor/hooks.json. Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row). ([docs](https://cursor.com/docs/agent/hooks))
+- **Post-edit feedback:** An after-edit hook that sends the [fast] checks' failures to the agent, in .cursor/hooks.json. Cursor's postToolUse input doesn't document the edited file, so the [fast] checks run on the whole project. Project hooks need a trusted workspace. ([docs](https://docs.grok.com/build/agents-window/hooks))
+- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .cursor/hooks.json. Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row). ([docs](https://docs.grok.com/build/agents-window/hooks))
 - **Question UI:** The agent can ask multiple-choice questions with the ask question tool. ([docs](https://cursor.com/changelog/2-4))
 - **Detected by:** `.cursor`, `.cursorrules`, `.cursorignore`
-- **Docs** (checked 2026-10-09): <https://cursor.com/docs/context/rules>, <https://cursor.com/docs/context/skills>, <https://cursor.com/docs/context/subagents>, <https://cursor.com/docs/agent/hooks>, <https://cursor.com/docs/context/ignore-files>
+- **Docs** (checked 2026-12-22): <https://docs.grok.com/build/agents-window/rules>, <https://docs.grok.com/build/agents-window/skills>, <https://docs.grok.com/build/agents-window/subagents>, <https://docs.grok.com/build/agents-window/hooks>, <https://docs.grok.com/build/agents-window/reference/ignore-file>
 
 ## GitHub Copilot
 
@@ -85,7 +85,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .github/hooks/agent-kit.json. Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.github.com/en/copilot/reference/hooks-reference))
 - **Question UI:** The agent can ask multiple-choice questions with askQuestions (VS Code). ([docs](https://code.visualstudio.com/docs/agents/reference/tools-reference))
 - **Detected by:** `.github/copilot-instructions.md`, `.github/instructions`, `.github/agents`, `.github/prompts`, `.github/skills`
-- **Docs** (checked 2026-10-09): <https://code.visualstudio.com/docs/copilot/customization/custom-instructions>, <https://code.visualstudio.com/docs/copilot/customization/agent-skills>, <https://code.visualstudio.com/docs/copilot/customization/custom-agents>, <https://docs.github.com/en/copilot/reference/customization-cheat-sheet>
+- **Docs** (checked 2026-12-22): <https://code.visualstudio.com/docs/agent-customization/custom-instructions>, <https://code.visualstudio.com/docs/agent-customization/agent-skills>, <https://code.visualstudio.com/docs/agent-customization/custom-agents>, <https://docs.github.com/en/copilot/reference/customization-cheat-sheet>
 
 ## Gemini CLI
 
@@ -98,7 +98,8 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .gemini/settings.json. Gemini CLI only loads .gemini/settings.json in a trusted folder, and warns before running a project hook for the first time. ([docs](https://geminicli.com/docs/hooks/reference))
 - **Question UI:** The agent can ask multiple-choice questions with ask_user. ([docs](https://geminicli.com/docs/tools/ask-user))
 - **Detected by:** `GEMINI.md`, `.gemini`
-- **Docs** (checked 2026-10-09): <https://geminicli.com/docs/cli/gemini-md>, <https://geminicli.com/docs/cli/skills>, <https://geminicli.com/docs/core/subagents>, <https://geminicli.com/docs/cli/gemini-ignore>
+- **After installing:** on the free tier it was replaced by Antigravity CLI on 2026-06-18 (paid and API-key use continue). If you've moved, run the installer again and pick Google Antigravity.
+- **Docs** (checked 2026-12-22): <https://geminicli.com/docs/cli/gemini-md>, <https://geminicli.com/docs/cli/skills>, <https://geminicli.com/docs/core/subagents>, <https://geminicli.com/docs/cli/gemini-ignore>
 
 ## Google Antigravity
 
@@ -108,10 +109,10 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Format on edit:** Antigravity's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.
 - **Secret guard:** Set a deny rule for read_file(.env) in Antigravity's permission settings (Settings UI, or ~/.gemini/antigravity-cli/settings.json for the CLI).
 - **Post-edit feedback:** Antigravity's PostToolUse hook can't send text back to the agent, so there's no feedback after edits; the verify skill and the pre-commit checks still run the [fast] checks. ([docs](https://antigravity.google/docs/hooks))
-- **Blocking stop:** Antigravity's Stop hook can keep the agent going, but its working folder and loop guard aren't documented, so the kit doesn't install it. The verify skill and the pre-commit checks are the fallback. ([docs](https://antigravity.google/docs/hooks))
+- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .agents/hooks.json. Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .agent-kit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in. ([docs](https://antigravity.google/docs/hooks/))
 - **Question UI:** The agent can ask multiple-choice questions with ask_question. ([docs](https://antigravity.google/docs/hooks))
 - **Detected by:** `.agents/rules`, `.agents/workflows`, `.agents/hooks.json`, `.agents/mcp_config.json`, `.agent`
-- **Docs** (checked 2026-10-09): <https://antigravity.google/docs/rules>, <https://antigravity.google/docs/skills>, <https://antigravity.google/docs/subagents>, <https://antigravity.google/docs/permissions>
+- **Docs** (checked 2026-12-22): <https://antigravity.google/docs/rules>, <https://antigravity.google/docs/skills>, <https://antigravity.google/docs/subagents>, <https://antigravity.google/docs/permissions>
 
 ## Grok Build
 
@@ -120,11 +121,11 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Agents:** Grok Build's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.
 - **Format on edit:** Grok Build has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Add a deny rule for reading .env to [permission] rules in .grok/config.toml.
-- **Post-edit feedback:** Grok Build has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://docs.x.ai/build/features/hooks))
-- **Blocking stop:** Grok Build has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.x.ai/build/features/hooks))
-- **Question UI:** Grok Build has no documented question tool; the agent asks with numbered options. ([docs](https://docs.x.ai/build/features/hooks))
+- **Post-edit feedback:** Grok Build has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://docs.grok.com/build/features/hooks))
+- **Blocking stop:** Grok Build has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.grok.com/build/features/hooks))
+- **Question UI:** Grok Build has no documented question tool; the agent asks with numbered options. ([docs](https://docs.grok.com/build/features/hooks))
 - **Detected by:** `.grok`
-- **Docs** (checked 2026-10-09): <https://docs.x.ai/build/features/project-rules>, <https://docs.x.ai/build/features/skills-plugins-marketplaces>, <https://docs.x.ai/build/features/permissions>
+- **Docs** (checked 2026-12-22): <https://docs.grok.com/build/features/project-rules>, <https://docs.grok.com/build/features/skills-plugins-marketplaces>, <https://docs.grok.com/build/features/permissions>
 
 ## Windsurf / Devin Desktop
 
@@ -137,7 +138,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .devin/hooks.v1.json. Hooks don't run in Restricted Mode. ([docs](https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks))
 - **Question UI:** Devin lists an ask_user_question tool but doesn't document multiple-choice options. ([docs](https://docs.devin.ai/cli/extensibility/hooks/lifecycle-hooks))
 - **Detected by:** `.windsurf`, `.devin`, `.windsurfrules`, `.codeiumignore`
-- **Docs** (checked 2026-10-09): <https://docs.devin.ai/desktop/cascade/memories>, <https://docs.devin.ai/desktop/cascade/skills>, <https://docs.devin.ai/cli/extensibility/hooks/overview>, <https://docs.devin.ai/desktop/context-awareness/devin-ignore>
+- **Docs** (checked 2026-12-22): <https://docs.devin.ai/desktop/devin-local/customizations>, <https://docs.devin.ai/cli/extensibility/hooks/overview>, <https://docs.devin.ai/desktop/context-awareness/devin-ignore>
 
 ## Kiro
 
@@ -150,7 +151,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Kiro's docs disagree on whether a Stop hook can block, so the kit doesn't install one; the verify skill and the pre-commit checks are the fallback. ([docs](https://kiro.dev/docs/hooks/types))
 - **Question UI:** Kiro has no documented question tool; the agent asks with numbered options. ([docs](https://kiro.dev/docs/tools))
 - **Detected by:** `.kiro`, `.kiroignore`
-- **Docs** (checked 2026-10-09): <https://kiro.dev/docs/steering/>, <https://kiro.dev/docs/skills/>, <https://kiro.dev/docs/custom-agents/creating/>, <https://kiro.dev/docs/kiroignore/>
+- **Docs** (checked 2026-12-22): <https://kiro.dev/docs/steering/>, <https://kiro.dev/docs/skills/>, <https://kiro.dev/docs/custom-agents/creating/>, <https://kiro.dev/docs/kiroignore/>
 
 ## opencode
 
@@ -163,7 +164,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** opencode has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://opencode.ai/docs/build/plugins/server.md))
 - **Question UI:** The agent can ask multiple-choice questions with question. ([docs](https://opencode.ai/docs/tools.md#question))
 - **Detected by:** `opencode.json`, `opencode.jsonc`, `.opencode`
-- **Docs** (checked 2026-10-09): <https://opencode.ai/docs/rules/>, <https://opencode.ai/docs/skills/>, <https://opencode.ai/docs/agents/>, <https://opencode.ai/docs/permissions/>
+- **Docs** (checked 2026-12-22): <https://opencode.ai/docs/instructions/>, <https://opencode.ai/docs/skills/>, <https://opencode.ai/docs/agents/>, <https://opencode.ai/docs/permissions/>
 
 ## Kilo Code
 
@@ -176,7 +177,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Kilo Code has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://kilo.ai/docs/automate/extending/plugins))
 - **Question UI:** The agent can ask multiple-choice questions with question. ([docs](https://kilo.ai/docs/automate/tools))
 - **Detected by:** `kilo.jsonc`, `kilo.json`, `.kilo`, `.kilocode`
-- **Docs** (checked 2026-10-09): <https://kilo.ai/docs/customize/agents-md>, <https://kilo.ai/docs/customize/skills>, <https://kilo.ai/docs/customize/custom-subagents>, <https://kilo.ai/docs/customize/context/kilocodeignore>
+- **Docs** (checked 2026-12-22): <https://kilo.ai/docs/customize/agents-md>, <https://kilo.ai/docs/customize/skills>, <https://kilo.ai/docs/customize/custom-subagents>, <https://kilo.ai/docs/customize/context/kilocodeignore>
 
 ## JetBrains Junie
 
@@ -191,7 +192,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Detected by:** `.junie`, `.aiignore`
 - **Warning** (if `.junie/AGENTS.md` exists): Junie's IDE uses .junie/AGENTS.md instead of the root AGENTS.md when it exists, so it won't see the kit's rules. Add a line to .junie/AGENTS.md that says to follow the root AGENTS.md.
 - **After installing:** Junie: trust this project, because Junie reads .agents/skills only in trusted projects.
-- **Docs** (checked 2026-10-09): <https://junie.jetbrains.com/docs/guidelines-and-memory.html>, <https://junie.jetbrains.com/docs/agent-skills.html>, <https://junie.jetbrains.com/docs/junie-cli-subagents.html>
+- **Docs** (checked 2026-12-22): <https://junie.jetbrains.com/docs/guidelines-and-memory.html>, <https://junie.jetbrains.com/docs/agent-skills.html>, <https://junie.jetbrains.com/docs/junie-cli-subagents.html>
 
 ## Augment Code
 
@@ -204,7 +205,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Augment Code has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.augmentcode.com/cli/hooks))
 - **Question UI:** Augment Code has no documented question tool; the agent asks with numbered options. ([docs](https://docs.augmentcode.com/cli/permissions))
 - **Detected by:** `.augment`, `.augmentignore`, `.augment-guidelines`
-- **Docs** (checked 2026-10-09): <https://docs.augmentcode.com/cli/rules>, <https://docs.augmentcode.com/cli/skills>, <https://docs.augmentcode.com/cli/subagents>, <https://docs.augmentcode.com/cli/hooks>
+- **Docs** (checked 2026-12-22): <https://docs.augmentcode.com/cli/rules>, <https://docs.augmentcode.com/cli/skills>, <https://docs.augmentcode.com/cli/subagents>, <https://docs.augmentcode.com/cli/hooks>
 
 ## Cline
 
@@ -217,7 +218,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Cline has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.cline.bot/sdk/plugins.md))
 - **Question UI:** The agent can ask multiple-choice questions with ask_question. ([docs](https://docs.cline.bot/tools-reference/all-cline-tools.md))
 - **Detected by:** `.clinerules`, `.cline`, `.clineignore`
-- **Docs** (checked 2026-10-09): <https://docs.cline.bot/customization/cline-rules>, <https://docs.cline.bot/customization/skills>, <https://docs.cline.bot/features/subagents>
+- **Docs** (checked 2026-12-22): <https://docs.cline.bot/customization/cline-rules>, <https://docs.cline.bot/customization/skills>, <https://docs.cline.bot/features/subagents>
 
 ## Zed
 
@@ -231,7 +232,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Question UI:** Zed has no documented question tool; the agent asks with numbered options. ([docs](https://zed.dev/docs/ai/tools.md))
 - **Detected by:** `.rules`, `.zed`
 - **Warning** (if `.rules` or `.cursorrules` or `.windsurfrules` or `.clinerules` or `.github/copilot-instructions.md` or `AGENT.md` exists): Zed reads only the first rules file it finds, and this project has one that comes before AGENTS.md, so Zed won't see the kit's rules. Move that file's content into AGENTS.md if you use Zed.
-- **Docs** (checked 2026-10-09): <https://zed.dev/docs/ai/instructions>, <https://zed.dev/docs/ai/skills>, <https://zed.dev/docs/ai/tool-permissions>
+- **Docs** (checked 2026-12-22): <https://zed.dev/docs/ai/instructions>, <https://zed.dev/docs/ai/skills>, <https://zed.dev/docs/ai/tool-permissions>
 
 ## Amp
 
@@ -244,7 +245,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Amp's agent.end plugin event can start another turn but can't block one, and the kit doesn't ship a plugin; the verify skill and the pre-commit checks are the fallback. ([docs](https://ampcode.com/docs/plugin-api))
 - **Question UI:** Amp plugins can show a selection dialog, but the agent has no documented question tool; it asks with numbered options. ([docs](https://ampcode.com/docs/plugin-api))
 - **Detected by:** `.amp`
-- **Docs** (checked 2026-10-09): <https://ampcode.com/docs/customize/agents-md>, <https://ampcode.com/docs/customize/skills>
+- **Docs** (checked 2026-12-22): <https://ampcode.com/docs/customize/agents-md>, <https://ampcode.com/docs/customize/skills>
 
 ## Warp
 
@@ -257,7 +258,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Warp has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.warp.dev/agents/))
 - **Question UI:** The agent can ask multiple-choice questions with Agent questions. ([docs](https://docs.warp.dev/agents/local-agents/interacting-with-agents/agent-questions/))
 - **Detected by:** `WARP.md`, `.warp`
-- **Docs** (checked 2026-10-09): <https://docs.warp.dev/agents/cli/configuration/>, <https://docs.warp.dev/agent-platform/capabilities/skills/>
+- **Docs** (checked 2026-12-22): <https://docs.warp.dev/agents/cli/configuration/>, <https://docs.warp.dev/agents/capabilities/skills/>
 
 ## Aider
 
@@ -270,7 +271,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Blocking stop:** Aider has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://aider.chat/docs/config/aider_conf.html))
 - **Question UI:** Aider has no documented question tool; the agent asks with numbered options. ([docs](https://aider.chat/docs/config/options.html))
 - **Detected by:** `.aider.conf.yml`, `.aiderignore`
-- **Docs** (checked 2026-10-09): <https://aider.chat/docs/usage/conventions.html>, <https://aider.chat/docs/config/options.html>
+- **Docs** (checked 2026-12-22): <https://aider.chat/docs/usage/conventions.html>, <https://aider.chat/docs/config/options.html>
 
 ## Any other agent (AGENTS.md)
 
@@ -282,4 +283,4 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Post-edit feedback:** Any other agent (AGENTS.md) has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://agents.md/))
 - **Blocking stop:** Any other agent (AGENTS.md) has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://agents.md/))
 - **Question UI:** Any other agent (AGENTS.md) has no documented question tool; the agent asks with numbered options. ([docs](https://agents.md/))
-- **Docs** (checked 2026-10-09): <https://agents.md/>, <https://agentskills.io/specification>
+- **Docs** (checked 2026-12-22): <https://agents.md/>, <https://agentskills.io/specification>

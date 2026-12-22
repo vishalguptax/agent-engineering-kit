@@ -19,7 +19,7 @@ All of them use the same core logic, so they behave identically.
 
 ```
 --target <path>          Install into this project folder
---global                 Install into ~/.claude (Claude Code only; applies to all your projects)
+--global                 Install into ~/.claude, or $CLAUDE_CONFIG_DIR when set (Claude Code only; applies to all your projects)
 --preset <name>          recommended | minimal | everything | harness-lite | harness-full
                          (default: recommended, or what is already installed when updating)
 --components a,b,c       Exact components (dependencies are added automatically)
@@ -83,9 +83,26 @@ CLAUDE.md                              Claude Code only: a marked block containi
 
 **Choosing shared folders.** Each tool profile lists the skill and agent folders the tool reads, preferred first. Tools are processed in a fixed order: a tool that already reads a chosen folder is covered; otherwise its preferred folder is added. The same choices always give the same layout. Some tools read several folders (Cursor reads `.claude/skills` and `.agents/skills`), so with certain combinations they list a kit skill twice; the copies are byte-identical, and the preview says which tool is affected.
 
-**Agent formats.** The kit's agents have one canonical frontmatter (`name`, `description`, `access: read-only|edit`). Each format keeps only the fields its tool documents: Claude Code gets a tool list, Cursor `readonly`, opencode and Kilo `permission.edit: deny`, and Codex a TOML file with `sandbox_mode = "read-only"`. Tools without sub-agents read `.agent-kit/agents/<name>.md` when a skill says "use the X agent".
+**Agent formats.** The kit's agents have one canonical frontmatter (`name`, `description`, `access: read-only|edit`). Each format keeps only the fields its tool documents: Claude Code gets a tool list, Cursor `readonly`, opencode and Kilo `permission.edit: deny`, and Codex a TOML file (Codex ignores `sandbox_mode` in an agent file, so for Codex the agent's own instructions are the read-only safeguard). Tools without sub-agents read `.agent-kit/agents/<name>.md` when a skill says "use the X agent".
 
 The full per-tool table is in [supported-tools.md](supported-tools.md).
+
+## Your tool's own built-ins
+
+Several tools now ship commands that overlap parts of the kit. They work alongside it; this is when to use which.
+
+| Tool | Built-in | Kit part it overlaps | Use |
+|---|---|---|---|
+| Claude Code | `/code-review` | reviewer agents | Either. `/code-review` follows the kit's `REVIEW.md` block (review-policy) |
+| Claude Code | `/simplify`, `/verify` | code-simplifier, verify-change | `/verify` runs your app; verify-change runs your project's checks too. Use both before a PR |
+| Claude Code, Codex | `/goal` | stop-gate | The stop-gate is a hook, so it applies even without a goal set |
+| Codex, Copilot CLI, Junie, Cursor | `/review` | reviewer agents | Either. Codex's GitHub review reads `AGENTS.md`; Copilot's code review reads `REVIEW.md` |
+| Cursor | Bugbot | reviewer agents | Bugbot reads the kit's `.cursor/BUGBOT.md` block |
+| Codex, Copilot CLI | `/plan` | feature skill's plan | Either. The feature skill also keeps the plan in `.agent-kit/plans/` |
+| Google Antigravity | `/learn` | learn skill | Both are named learn, and which one `/learn` starts hasn't been checked. The kit's proposes each change for your approval |
+| OpenSpec, Kiro specs | spec-driven planning | feature skill's plan | Pick one planning flow per change |
+
+Kilo Code reads only the first 10,000 characters of `REVIEW.md`. The kit's block is about 1,700 characters with its markers and goes after your own text, so keep your own review notes under about 8,000 characters.
 
 ## How your files are changed
 

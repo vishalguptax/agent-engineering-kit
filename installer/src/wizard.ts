@@ -171,7 +171,7 @@ async function guide(manifest: Manifest, ui: UI, env: Env, resumed = false): Pro
   }
   const choose = (question: string, labels: string[]) => ui.select(question, labels.map((label) => ({ label })));
 
-  const isGlobal = (await choose("Where should the kit go?", ["A project folder", "Global: ~/.claude (applies to all your projects)"])) === 1;
+  const isGlobal = (await choose("Where should the kit go?", ["A project folder", "Global: ~/.claude, or $CLAUDE_CONFIG_DIR when set (applies to all your projects)"])) === 1;
   const { target, scanned } = isGlobal ? withScan(manifest, globalTarget(env.homeDir), env.homeDir) : await askProject(manifest, ui, env);
   if (scanned.folderProblem) {
     ui.warn(scanned.folderProblem);

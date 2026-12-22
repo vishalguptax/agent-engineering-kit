@@ -1,6 +1,6 @@
 ---
 name: "code-architect"
-description: "Designs how to implement a feature or change so it fits the existing codebase - files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. Use PROACTIVELY after exploring and before writing code for anything beyond a trivial change. Read-only; produces a blueprint, not code."
+description: "Designs how to implement a feature or change so it fits the existing codebase - files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. Use proactively after exploring and before writing code for anything beyond a trivial change. Read-only; produces a blueprint, not code."
 tools: "Read, Grep, Glob, Bash"
 model: "inherit"
 ---

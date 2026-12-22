@@ -34,7 +34,7 @@ If the user answers "remember this for this project", update both Profile files 
 ## 3. Apply the answers
 - **Strict:** while the task runs, set `mode: strict` in `.agent-kit/harness.conf` (create the file with that one line if it doesn't exist), so the after-edit checks run; put the file back as it was when the task is done.
 - **Continuous** (for this task only): set `verification: continuous` the same way, and restore it afterwards.
-- **Sub-agents:** split the plan's slices across sub-agents, each in its own worktree or branch where your tool supports that. Each one runs the **verify-change** skill on its slice; you merge their work and run the final gate (`sh .agent-kit/check.sh`). If your tool has no sub-agents, do the slices one by one. Never fan out without the user choosing it here or in the Profile.
+- **Sub-agents:** split the plan's slices across at most 3–5 sub-agents, each in its own worktree or branch where your tool supports that. Brief each one with its slice, its Done When items and the files it owns; it changes no others. Each one runs the **verify-change** skill on its slice; you merge their work and run the final gate (`sh .agent-kit/check.sh`). If your tool has no sub-agents, do the slices one by one. Never fan out without the user choosing it here or in the Profile.
 
 ## 4. Fresh session: hand off
 1. Write `.agent-kit/sessions/NNN-handoff.md` (NNN = next number in that folder): the goal, the plan file if there is one, what's done, the next slice, open decisions, and the commands to verify.

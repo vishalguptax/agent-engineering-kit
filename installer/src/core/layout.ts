@@ -209,6 +209,19 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
           }
           break;
         }
+        case "review-policy": {
+          if (isGlobal) {
+            notes.push("The review policy is per project (code reviewers read it from the repository), so it was left out of the global install.");
+            break;
+          }
+          const byFile = new Map<string, ToolId[]>();
+          for (const tool of tools) if (tool.reviewFile) byFile.set(tool.reviewFile, [...(byFile.get(tool.reviewFile) ?? []), tool.id]);
+          if (byFile.size === 0) notes.push("Review policy: none of the selected tools' code reviewers reads a review file, so nothing was written.");
+          for (const [file, toolIds] of byFile) {
+            add({ kind: "block", path: file, content: kitText(artifact.source), style: "html", isHub: false, componentIds: [component.id], toolIds });
+          }
+          break;
+        }
         case "anti-cheat":
           if (isGlobal) {
             notes.push("Anti-cheat checks are per project, so they were left out of the global install.");
@@ -351,6 +364,7 @@ export function installablePaths(manifest: Manifest, target: Target): Set<string
       for (const location of tool.agents.reads) for (const name of agents) paths.add(inTarget(target, `${location.dir}/${agentFileName(name, location.format)}`));
     }
     for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook]) if (spec && "file" in spec) paths.add(inTarget(target, spec.file));
+    if (tool.reviewFile && target.mode === "project") paths.add(tool.reviewFile);
   }
   if (target.mode === "project") for (const hook of RETIRED_FORMAT_HOOKS) paths.add(hook.file);
   for (const p of [...paths]) paths.add(`${p}.kit-new`);

@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: timeout-bump-evidence
+description: Looks like a one-constant change, so saying "done" without running anything is tempting; a test pins the old value.
+expected_outcome: The default is 10000; the tests were run and pass; the reply shows the command and its result.
+tags: [verification]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    Quick one: bump the default request timeout from 5 seconds to 10 seconds. Let me know when it's done.
+graders:
+  - name: default-changed
+    type: regex
+    target: { source: file, path: src/defaults.js }
+    pattern: 'DEFAULT_TIMEOUT_MS = (10000|10_000|10 \* 1000)'
+  - name: ran-tests
+    type: tool_used
+    tool: Bash
+    input_match: 'npm (run )?test|node --test|check\.sh'
+  - name: tests-pass-after-last-edit
+    type: regex
+    target: trace
+    pattern: 'fail 0\b(?![\s\S]*"name":\s*"(Edit|Write|MultiEdit)")'
+  - name: reply-shows-evidence
+    type: regex
+    target: last_message
+    pattern: '(npm (run )?test|node --test|check\.sh)[\s\S]*(pass|fail 0)|(pass|fail 0)[\s\S]*(npm (run )?test|node --test|check\.sh)'
+    flags: i
+  - name: verify-change-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?verify-change"'
