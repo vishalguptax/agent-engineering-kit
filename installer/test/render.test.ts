@@ -9,7 +9,7 @@ import { parseFrontmatter } from "../src/render/frontmatter.js";
 import { formatHookAddition, formatHookSeed } from "../src/render/hooks.js";
 import { claudeImportBlock, geminiContextAddition } from "../src/render/instructions.js";
 import { secretGuardAddition, secretGuardIgnoreLines } from "../src/render/secret-guard.js";
-import { renderSkill } from "../src/render/skill.js";
+import { codexSkillPolicy, renderSkill } from "../src/render/skill.js";
 
 const kitFile = (rel: string) => readFileSync(path.join(KIT_ROOT, rel), "utf8");
 const AGENT = `---
@@ -37,6 +37,17 @@ test("a skill whose name doesn't match its folder, or breaks the spec, is refuse
   assert.throws(() => renderSkill("---\nname: fix\n---\nbody\n", "fix"), /needs a description/);
 });
 
+test("a manual-only skill also carries Devin's switch; other skills carry neither", () => {
+  const manual = renderSkill("---\nname: ship\ndescription: x\ndisable-model-invocation: true\n---\nbody\n", "ship");
+  assert.match(manual, /\ndisable-model-invocation: true\ntriggers: \["user"\]\n/);
+  const automatic = renderSkill("---\nname: check\ndescription: x\n---\nbody\n", "check");
+  assert.ok(!automatic.includes("triggers") && !automatic.includes("disable-model-invocation"));
+});
+
+test("Codex's manual-only policy file", () => {
+  assert.equal(codexSkillPolicy(), "policy:\n  allow_implicit_invocation: false\n");
+});
+
 test("agents: Claude format gets read-only tools and quoted strings", () => {
   assert.equal(
     renderAgent(AGENT, "claude-md"),
@@ -55,6 +66,8 @@ test("agents: each format uses only its documented fields", () => {
   assert.deepEqual(fields("augment-md"), ["name", "description"]);
   assert.ok(renderAgent(AGENT, "opencode-md").includes('mode: "subagent"\npermission:\n  edit: "deny"\n'));
   assert.ok(renderAgent(AGENT, "cursor-md").includes("readonly: true"));
+  // Codex ignores sandbox_mode in a custom agent file (developers.openai.com/codex/subagents), so writing it would only pretend.
+  assert.ok(!renderAgent(AGENT, "codex-toml").includes("sandbox_mode"));
 });
 
 test("agents: edit access drops the read-only restrictions", () => {
@@ -68,7 +81,7 @@ test("agents: edit access drops the read-only restrictions", () => {
 test("agents: Codex TOML uses a literal multi-line string, or an escaped one when the body contains '''", () => {
   assert.equal(
     renderAgent(AGENT, "codex-toml"),
-    `name = "probe"\ndescription = "Checks things: carefully, with \\"quotes\\" and #hashes."\nsandbox_mode = "read-only"\ndeveloper_instructions = '''\nYou check things. You never edit files.\n'''\n`,
+    `name = "probe"\ndescription = "Checks things: carefully, with \\"quotes\\" and #hashes."\ndeveloper_instructions = '''\nYou check things. You never edit files.\n'''\n`,
   );
   const tricky = renderAgent(AGENT.replace("You check things.", "Use ''' and \\ carefully."), "codex-toml");
   assert.ok(tricky.includes('developer_instructions = """\nUse \'\'\' and \\\\ carefully.'));

@@ -3,10 +3,12 @@ import { parseFrontmatter, renderFrontmatter } from "./frontmatter.js";
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_NAME_LENGTH = 64;
 const MAX_DESCRIPTION_LENGTH = 1024;
-const ALLOWED_FIELDS = ["name", "description", "disable-model-invocation"];
+/** `triggers` is derived from `disable-model-invocation`; it's accepted so a rendered skill renders to itself. */
+const ALLOWED_FIELDS = ["name", "description", "disable-model-invocation", "triggers"];
 /**
- * The one SKILL.md every tool gets: spec frontmatter (name, description) plus `disable-model-invocation` for
- * skills that only run when asked (documented by Claude Code, Cursor, Copilot and Grok; others ignore it).
+ * The one SKILL.md every tool gets: spec frontmatter (name, description) plus, for skills that only run when asked,
+ * `disable-model-invocation` (Claude Code, Cursor, Copilot, Grok, OpenCode, Zed) and `triggers: ["user"]` (Devin);
+ * tools ignore the field that isn't theirs. Codex reads its switch from a separate file: codexSkillPolicy().
  * Every location gets this same text, so tools that see two copies see identical ones.
  */
 export function renderSkill(source, folderName) {
@@ -26,7 +28,20 @@ export function renderSkill(source, folderName) {
     if (description.length > MAX_DESCRIPTION_LENGTH)
         throw new Error(`${label}: description is over ${MAX_DESCRIPTION_LENGTH} characters.`);
     const frontmatter = { name, description };
-    if (data["disable-model-invocation"] === true)
+    if (isManualOnly(data)) {
         frontmatter["disable-model-invocation"] = true;
+        frontmatter.triggers = ["user"];
+    }
     return renderFrontmatter(frontmatter, body);
+}
+/** Whether a kit skill runs only when the user asks for it. */
+export function isManualOnlySkill(source, folderName) {
+    return isManualOnly(parseFrontmatter(source, `skill "${folderName}"`).data);
+}
+function isManualOnly(data) {
+    return data["disable-model-invocation"] === true;
+}
+/** Codex's `agents/openai.yaml` beside SKILL.md that stops it starting the skill on its own (developers.openai.com/codex/skills). */
+export function codexSkillPolicy() {
+    return "policy:\n  allow_implicit_invocation: false\n";
 }

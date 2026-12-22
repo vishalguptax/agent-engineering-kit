@@ -2,6 +2,7 @@
 name: "ship-change"
 description: "Prepare the verified, reviewed change for delivery - final checks, focused commits with good messages, and a pull request description. Only when the user explicitly asks to commit, push, or open a PR."
 disable-model-invocation: true
+triggers: ["user"]
 ---
 
 # Ship — commit and PR

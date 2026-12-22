@@ -192,3 +192,15 @@ test("security: a record folder that resolves outside the project is still refus
   assert.match(plan.blockers.join(), /can't be trusted/);
   assert.ok(existsSync(outside));
 });
+
+test("security: a forged record can't use the Codex skill-policy file name to delete a project's own openai.yaml", () => {
+  const dir = makeFixture("empty");
+  const yaml = "policy:\n  allow_implicit_invocation: false\n";
+  for (const rel of ["agents/openai.yaml", ".claude/skills/ship-change/agents/openai.yaml"]) {
+    mkdirSync(path.join(dir, path.dirname(rel)), { recursive: true });
+    writeFileSync(path.join(dir, rel), yaml);
+    plantRecord(dir, { components: ["ship-change"], filesCreated: [{ path: rel, componentIds: ["ship-change"], installedHash: hashText(yaml) }] });
+    assert.match(planUninstall(manifest, projectTarget(dir)).blockers.join(), /install record/, rel);
+    assert.ok(existsSync(path.join(dir, rel)));
+  }
+});

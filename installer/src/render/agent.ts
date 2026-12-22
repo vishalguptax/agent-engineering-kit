@@ -55,7 +55,10 @@ function markdownFields(agent: Agent, format: Exclude<AgentFormat, "codex-toml">
   }
 }
 
-/** Codex agent file: TOML with the instructions in a multi-line string (literal unless the text contains '''). */
+/**
+ * Codex agent file: TOML with the instructions in a multi-line string (literal unless the text contains ''').
+ * No sandbox_mode: Codex ignores it in a custom agent file, so the instructions are the only read-only safeguard.
+ */
 function renderCodexToml(agent: Agent): string {
   const instructions = agent.body.replace(/^\n+/, "");
   const block = instructions.includes("'''")
@@ -64,7 +67,6 @@ function renderCodexToml(agent: Agent): string {
   const lines = [
     `name = ${JSON.stringify(agent.name)}`,
     `description = ${JSON.stringify(agent.description)}`,
-    ...(agent.isReadOnly ? ['sandbox_mode = "read-only"'] : []),
     `developer_instructions = ${block}`,
   ];
   return `${lines.join("\n")}\n`;

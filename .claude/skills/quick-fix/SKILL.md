@@ -2,6 +2,7 @@
 name: "quick-fix"
 description: "Small, contained change or bug fix with a quick verify loop - when the change is clear and touches only a few files. Escalates to the feature workflow when it grows."
 disable-model-invocation: true
+triggers: ["user"]
 ---
 
 # Quick fix

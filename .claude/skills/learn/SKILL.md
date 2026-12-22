@@ -2,6 +2,7 @@
 name: "learn"
 description: "Turn a mistake or correction into a concise, permanent fix so it doesn't happen again. Use when the user corrects the agent or says \"remember this\", \"don't do that again\", or \"add this to the rules\"."
 disable-model-invocation: true
+triggers: ["user"]
 ---
 
 # Learn — make a correction permanent

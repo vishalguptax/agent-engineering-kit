@@ -73,6 +73,14 @@ test("Codex + Cursor + Gemini: one shared skills folder, each tool's own agent f
   assert.ok(!paths.includes("CLAUDE.md"));
 });
 
+test("Codex: manual-only skills get agents/openai.yaml beside SKILL.md; skills Codex may start get none", () => {
+  const paths = plan(makeFixture("empty"), ["codex"]).actions.map((a) => a.path);
+  for (const name of ["feature", "quick-fix", "learn", "ship-change"]) assert.ok(paths.includes(`.agents/skills/${name}/agents/openai.yaml`), name);
+  assert.ok(!paths.includes(".agents/skills/verify-change/agents/openai.yaml"));
+  const claudeOnly = plan(makeFixture("empty"), ["claude-code"]).actions.map((a) => a.path);
+  assert.ok(!claudeOnly.some((p) => p.endsWith("/agents/openai.yaml")), "only Codex reads it");
+});
+
 test("Claude + Codex + Cursor: Cursor's double view of the skills is explained, not hidden", () => {
   const result = plan(makeFixture("empty"), ["claude-code", "codex", "cursor"]);
   assert.ok(result.notes.some((n) => n.startsWith("Cursor: reads both .claude/skills and .agents/skills")), result.notes.join("\n"));

@@ -14,11 +14,13 @@ const MAX_BLOCKS = 3;
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const MAX_LINES = 40;
 const CHECK_TIMEOUT_MS = 540_000;
+/** Background work that may still be editing files; a stop while one runs is a pause, not the end of the work. */
+const CLAUDE_EDITING_TASKS = new Set(["subagent", "workflow", "teammate"]);
 
 /**
  * Each tool's stop-hook contract, from its hooks docs (see docs/supported-tools.md). `gaveUp` is the message shown
  * to the user when the gate gives up; tools whose docs show no such field get none (the last block already told
- * the agent to report it).
+ * the agent to report it). `isPaused` is set only where the stop input documents work still in flight.
  */
 const TOOLS = {
   claude: {
@@ -26,6 +28,7 @@ const TOOLS = {
     skip: () => Boolean(process.env.CURSOR_VERSION || process.env.DEVIN_PROJECT_DIR),
     root: (payload) => process.env.CLAUDE_PROJECT_DIR || payload.cwd,
     isContinuation: (payload) => payload.stop_hook_active === true,
+    isPaused: (payload) => Array.isArray(payload.background_tasks) && payload.background_tasks.some((task) => CLAUDE_EDITING_TASKS.has(task?.type)),
     block: (reason) => ({ decision: "block", reason }),
     gaveUp: (message) => ({ systemMessage: message }),
   },
@@ -72,6 +75,7 @@ function main() {
     return;
   }
   if (!payload || typeof payload !== "object") return;
+  if (tool.isPaused?.(payload)) return;
 
   const root = projectRoot(tool.root(payload));
   if (!root || !existsSync(path.join(root, ".agent-kit/check.sh"))) return;
