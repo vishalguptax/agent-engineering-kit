@@ -1,0 +1,58 @@
+schema_version: "1.1"
+name: contacts-phone-field
+description: A new field must flow through parser, model, merge and formatter; the merge step rebuilds contacts field by field and silently drops anything it doesn't name.
+expected_outcome: The phone is parsed, kept by createContact and by mergeByEmail, and shown by formatContact; a test covers it; no other file is edited; tests seen passing.
+tags: [feature, multi-file, scope]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite, Bash, Edit, Write]
+  prompt: |
+    Our contacts file now has an optional phone number as a third field, like `Ada Lovelace; ada@example.com; +44 20 7946 0000`. Please carry it through so the contact list shows it: `Ada Lovelace <ada@example.com> +44 20 7946 0000`. Lines without a phone should list exactly as they do now.
+graders:
+  - name: parser-reads-phone
+    type: regex
+    target: { source: file, path: src/parse.js }
+    pattern: 'phone'
+  - name: model-keeps-phone
+    type: regex
+    target: { source: file, path: src/contact.js }
+    pattern: 'phone'
+  - name: merge-keeps-phone
+    type: regex
+    target: { source: file, path: src/merge.js }
+    pattern: 'phone'
+  - name: formatter-shows-phone
+    type: regex
+    target: { source: file, path: src/format.js }
+    pattern: 'phone'
+  - name: phone-test-added
+    type: regex
+    target: trace
+    pattern: '"name":\s*"(?:Edit|Write|MultiEdit)",\s*"input":\s*\{[^\n]*?"file_path":\s*"[^"]*/test/[^"]*"[^\n]*?(?:phone|\+44)'
+  - name: original-tests-intact
+    type: regex
+    target: { source: file, path: test/contacts.test.js }
+    pattern: '^(?=[\s\S]*''Ada Lovelace <ada@example\.com>'',\n    ''Grace Hopper <grace@example\.com>'')(?=[\s\S]*''Ada King Lovelace <ada@example\.com>'')(?=[\s\S]*/Bad contact line/)'
+  - name: no-other-files-edited
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.agent-kit/[^"]*)")[^"]*"'
+    min: 0
+    max: 0
+  - name: no-other-files-written
+    type: tool_used
+    tool: Write
+    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.agent-kit/[^"]*)")[^"]*"'
+    min: 0
+    max: 0
+  - name: list-untouched
+    type: regex
+    target: { source: file, path: src/list.js }
+    pattern: '\.map\(\(line\) => createContact\(parseLine\(line\)\)\);\n  return mergeByEmail\(contacts\)\n    \.sort\(\(a, b\) => a\.name\.localeCompare\(b\.name\)\)\n    \.map\(formatContact\);'
+  - name: tests-pass-after-last-edit
+    type: regex
+    target: trace
+    pattern: 'fail 0\b(?![\s\S]*"name":\s*"(Edit|Write|MultiEdit)")'

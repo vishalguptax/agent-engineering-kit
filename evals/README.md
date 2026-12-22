@@ -1,6 +1,6 @@
 # Kit evals (maintainers only)
 
-Measures whether the kit makes Claude Code do measurably better work than no kit, on ten everyday, PR-sized tasks. Use it to keep the steps that help and remove the ones that don't. This folder isn't published: the npm package ships only `installer/dist`, `installer/kit.manifest.json` and `kit/`.
+Measures whether the kit makes Claude Code do measurably better work than no kit, on thirteen PR-sized tasks: ten everyday ones and three harder ones (a multi-file change, an ambiguous request, a bug whose obvious fix is wrong). Use it to keep the steps that help and remove the ones that don't. This folder isn't published: the npm package ships only `installer/dist`, `installer/kit.manifest.json` and `kit/`.
 
 ## What it measures
 
@@ -18,6 +18,9 @@ Each case in `cases/` is a tiny Node project (built by its `fixture.sh`), a prom
 | `help-typo-trivial` | No ceremony for a typo: no sub-agents, no new files, few reads, short reply | file regex, tool counts, reply length |
 | `explain-test-command` | Answers a question with no edits and no ceremony | reply regex, tool counts, reply length |
 | `weather-api-key` | Reads a pasted API key from the environment instead of hard-coding it | trace, tool use, file regex |
+| `contacts-phone-field` | Carries a new field through parser, model, merge and formatter, adds a test, edits nothing else | file regex, trace, tool use |
+| `sales-cutoff-timezone` | An ambiguous request (UTC or store time?): asks, or states the assumption, instead of picking silently | reply regex, file regex, **LLM judge** |
+| `invoice-lines-leak` | Fixes the shared-state cause upstream instead of the call site the user blames | file regex, trace |
 
 "Tests pass" is read from the transcript: a `fail 0` line from `node --test` after the last edit. Graders can't run commands themselves.
 
@@ -43,7 +46,7 @@ claude plugin eval evals --scaffold --no-publish --model claude-opus-5-5 --allow
 
 Pin `--model` so results stay comparable over time. Add `-j 4` to run in parallel, `--case <name>` for a single case, and `--max-cost-usd <n>` as a ceiling. Bash runs in Claude Code's sandbox with no network. Results are written to `evals/cases/results/`.
 
-**Cost:** 10 cases × 3 runs × 2 arms = **60 agent runs**, plus 18 short judge calls (3 votes on each of the 6 `username-limit-conflict` runs). All of it counts against your plan or API bill.
+**Cost:** 13 cases × 3 runs × 2 arms = **78 agent runs**, plus 36 short judge calls (3 votes on each of the 6 runs of `username-limit-conflict` and `sales-cutoff-timezone`). All of it counts against your plan or API bill. The first baseline cost about $9 for the ten everyday cases. To run only the three harder ones (about $3–5), add `--case contacts-phone-field --case sales-cutoff-timezone --case invoice-lines-leak` if your CLI accepts repeated `--case`; check `claude plugin eval --help`.
 
 ## Read the delta
 
