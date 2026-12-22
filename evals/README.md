@@ -30,6 +30,7 @@ Some parts of the kit can't be reproduced exactly:
 - Permission rules (`secret-guard`'s deny list) can't be set by a plugin, so the sync step prints them and skips them.
 - Skills arrive namespaced (`agent-kit:verify-change`). Manual-only skills (`quick-fix`, `feature`, `learn`, `ship-change`) are loaded, but no prompt starts them, just as in a session where the user doesn't type them.
 - The turn count can't be graded, so ceremony is measured by counting tool calls.
+- `npm test` prints only its header and exits 255 inside the eval sandbox (an `.npmrc` with `offline=true` didn't help), so agents in both arms fall back to `node --test`, sometimes after a few turns of debugging. It affects both arms alike, but it inflates absolute cost and turns. Compare deltas, not raw cost.
 
 ## Run it
 
