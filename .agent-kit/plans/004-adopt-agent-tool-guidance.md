@@ -205,3 +205,9 @@ Approved requirements (R13 worded as "explain and ask", not a hard stop):
 - 2026-12-22: **R9 (docs table)** and **R10 (evals/, built by a sub-agent and reviewed here).** The measurement set passes `claude plugin validate` and has never been run (cost).
 - 2026-12-22: **1.4.0 release commit.** `npm test`: installer 361/361, site 38/38. Self-install: Nothing to change. `npm pack`: evals/ excluded.
 - **Found by the evals agent, not fixed (it predates this plan):** the AGENTS.md block tells the agent to use the feature and quick-fix skills, which are manual-only (`disable-model-invocation`), so in Claude Code the agent can't start them itself; only the user can, by typing /feature or /quick-fix.
+- 2026-12-22: **First measurement** (research session, Opus 5.5, 3 runs per arm; $11.12 of the user's $15 cap; `reports/review-and-baseline-1.4.0.md`, not committed).
+  - **Baseline:** 9 of 10 cases at 1.0 in both arms (the set is at its ceiling). The only gain was evidence before "done", +0.17. The kit cost +26%, of which about $0.02 per run is fixed context. A typo fix cost +42% (7 vs 4 turns) because "Done means" made the agent run the tests.
+  - **Acted on:** one "Done means" sentence: a trivial change runs only the check that covers it, once. A duplicate rule line was removed to stay in the token budget.
+  - **Re-check:** typo case +23% (5 vs 4 turns, 0 test runs in 3/3). Evidence gain held (Δ +0.25).
+  - **Eval artifact:** `npm test` exits 255 in the sandbox for both arms. The `.npmrc` fix didn't take, so it was reverted and documented in the README.
+  - **Open, needs the user:** measure `--preset minimal` (about $10, over the remaining cap) for the fixed-context overhead; add 2–3 harder cases, since the set can't show much at its ceiling.
