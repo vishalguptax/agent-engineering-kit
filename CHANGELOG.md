@@ -12,6 +12,7 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 ### Instructions: plainer, and only as much work as the task needs
 Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.
 - **Verification scales with the task.** For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.
+- **A trivial change gets a trivial check.** For a typo, text or a comment, the agent runs only the check that covers it, once, not the whole suite. In the measurement set, a one-word typo fix cost 42% more with the kit (7 turns against 4) because the always-on "Done means" rules made it run the tests.
 - **The verifier starts skeptical.** It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.
 - **Tests that contradict the requirement are reported, not "fixed".** The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).
 - **Reviewers judge the code fresh.** The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a `path:line`.
@@ -25,7 +26,7 @@ Following current guidance from Anthropic, OpenAI and Devin: plain wording over 
 - **A global install follows `CLAUDE_CONFIG_DIR`.** Since Claude Code 2.1.347, setting it stops `~/.claude` instructions from loading, so the kit now installs into that folder when it's set. A value that isn't an absolute path (such as one starting with `~`, which Claude Code doesn't expand) is refused with an explanation.
 
 ### Internal
-- **A measurement set for maintainers** in `evals/` (not published): ten everyday tasks with deterministic graders, run with and without the kit through `claude plugin eval`. At each new model generation, try removing one kit step and keep the removal if the results hold. It hasn't been run yet; see `evals/README.md` for the command and its cost (about 60 agent runs).
+- **A measurement set for maintainers** in `evals/` (not published): ten everyday tasks with deterministic graders, run with and without the kit through `claude plugin eval`. At each new model generation, try removing one kit step and keep the removal if the results hold. First baseline (Claude Opus 5.5, 3 runs per arm, about $9): 9 of 10 cases scored full marks with and without the kit, so the set needs harder cases. The kit's one measured gain was showing test evidence before saying done, at about 26% more cost, which the trivial-change rule above addresses. See `evals/README.md` for the command and its cost.
 
 ### Tools
 - **Google Antigravity gets the stop-gate.** Its Stop hook now documents the loop guard (`continuationActive`), the working folder (`cwd`) and whether background work is still running (`fullyIdle`), so the kit installs the gate in `.agents/hooks.json`. Your own hooks in that file are kept. While Antigravity still has background work running, a stop is a pause and isn't checked.

@@ -63,14 +63,14 @@ These rules apply to every task; this file's other instructions and the project'
 - Use the domain terms in `GLOSSARY.md` (or `CONTEXT.md`), if present.
 
 **Done means all of these are true**
-- The project's format, lint, type-check, test and build commands pass (those that exist).
+- The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text or a comment), run only the check that covers it, once.
 - The changed behavior was exercised for real, not only compiled.
 - New or changed logic has a test, or the report says why not.
 - The diff passes the review checklist (§8): no dead code, debug output, commented-out code or narrating comments.
 - The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.
 
 **Workflows**
-- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship-change** skill. For anything non-trivial, align with me before coding.
+- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship-change** skill.
 - When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.agent-kit/agents/X.md` and do that work yourself, in a separate pass.
 - When I correct a mistake, propose a lasting fix with the **learn** skill.
 <!-- agent-engineering-kit:end -->

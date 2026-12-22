@@ -84,6 +84,7 @@
 <p>Following current guidance from Anthropic, OpenAI and Devin: plain wording over emphasis, short instructions, and a fresh reviewer only where it helps. No new steps, modes or options.</p>
 <ul>
 <li><strong>Verification scales with the task.</strong> For a quick fix or a trivial change the agent runs the checks itself. The separate verifier agent, which hasn't seen how the code was written, is kept for feature work.</li>
+<li><strong>A trivial change gets a trivial check.</strong> For a typo, text or a comment, the agent runs only the check that covers it, once, not the whole suite. In the measurement set, a one-word typo fix cost 42% more with the kit (7 turns against 4) because the always-on &quot;Done means&quot; rules made it run the tests.</li>
 <li><strong>The verifier starts skeptical.</strong> It assumes the change is broken until the evidence says otherwise, and doesn't count the author's summary as evidence.</li>
 <li><strong>Tests that contradict the requirement are reported, not &quot;fixed&quot;.</strong> The agent explains the conflict and asks, instead of changing the test or the code just to get a pass (RULES §5 and the verifier).</li>
 <li><strong>Reviewers judge the code fresh.</strong> The feature skill gives each reviewer agent the diff, the plan's Done When items and the rules, not the writer's reasoning. Reviewers report only issues with a <code>path:line</code>.</li>
@@ -99,7 +100,7 @@
 </ul>
 <h3>Internal</h3>
 <ul>
-<li><strong>A measurement set for maintainers</strong> in <code>evals/</code> (not published): ten everyday tasks with deterministic graders, run with and without the kit through <code>claude plugin eval</code>. At each new model generation, try removing one kit step and keep the removal if the results hold. It hasn't been run yet; see <code>evals/README.md</code> for the command and its cost (about 60 agent runs).</li>
+<li><strong>A measurement set for maintainers</strong> in <code>evals/</code> (not published): ten everyday tasks with deterministic graders, run with and without the kit through <code>claude plugin eval</code>. At each new model generation, try removing one kit step and keep the removal if the results hold. First baseline (Claude Opus 5.5, 3 runs per arm, about $9): 9 of 10 cases scored full marks with and without the kit, so the set needs harder cases. The kit's one measured gain was showing test evidence before saying done, at about 26% more cost, which the trivial-change rule above addresses. See <code>evals/README.md</code> for the command and its cost.</li>
 </ul>
 <h3>Tools</h3>
 <ul>
