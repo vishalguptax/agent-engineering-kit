@@ -2,8 +2,8 @@
 // Builds the static site in site/ in place. The committed HTML is always complete; this script rewrites the
 // regions marked <!-- bake:NAME --> and the [data-bake] numbers from the repo's own files (tool profiles, kit
 // manifest, CHANGELOG, rules) and from live numbers (GitHub stars, npm downloads and version). A failed fetch
-// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt, llms.txt and,
-// when Chrome is available, the Open Graph images and icon PNGs. No dependencies.
+// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt, llms.txt and
+// (with Chrome) the Open Graph images and icon PNGs. No dependencies.
 //
 // node scripts/build-site.mjs            full build
 // node scripts/build-site.mjs --offline  no network and no Chrome: last numbers, existing images
@@ -13,8 +13,13 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { loadManifest } from "../installer/dist/core/manifest.js";
+import { planInstall } from "../installer/dist/core/plan.js";
+import { presetSelection } from "../installer/dist/core/resolve.js";
+import { projectTarget } from "../installer/dist/core/target.js";
 import { capabilitiesOf } from "../installer/dist/tools/capabilities.js";
 import { TOOL_PROFILES } from "../installer/dist/tools/profiles.js";
+import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
@@ -24,6 +29,7 @@ const PACKAGE = "agent-engineering-kit";
 const GITHUB = `https://github.com/${REPO}`;
 const NPM = `https://www.npmjs.com/package/${PACKAGE}`;
 export const SITE_URL = "https://agentengineeringkit.vishalg.in";
+const INSTALL_PROMPT = `Install the Agent Engineering Kit in this project. Read and follow ${SITE_URL}/install.md. Ask me before anything that changes my files.`;
 const AUTHOR = { "@type": "Person", name: "Vishal Gupta", url: "https://vishalg.in" };
 
 // ---------- per-tool setup pages ----------
@@ -36,15 +42,6 @@ const CONTENT = JSON.parse(readFileSync(path.join(ROOT, "scripts", "site-content
 const SETUP_KEYWORDS = CONTENT.setupKeywords;
 
 const setupName = (tool) => SETUP_KEYWORDS[tool.id]?.name ?? tool.name;
-
-// One heading per part, phrased the way people search for it ("Cursor subagents", "Codex skills", "Claude Code hooks").
-const SETUP_HEADINGS = {
-  rules: (name) => `${name} rules (AGENTS.md)`,
-  skills: (name) => `${name} skills`,
-  agents: (name) => `${name} subagents`,
-  format: (name) => `${name} hooks: format on edit`,
-  secretGuard: (name) => `Keep ${name} out of .env`,
-};
 
 function setupDescription(tool) {
   const caps = capabilitiesOf(tool);
@@ -67,15 +64,16 @@ function answer(cap, yes) {
   return `${lead} ${cap.detail}`;
 }
 
+/** What the tool gets, as the questions people search for. The page shows these as its first section. */
 function setupFaq(tool) {
   const caps = capabilitiesOf(tool);
   const name = setupName(tool);
   return [
-    { q: `What is the best ${name} setup?`, a: `Rules it reads every session, focused subagents for review, skills for the plan-build-verify-ship workflow, and guardrails that don't depend on the agent remembering. The Agent Engineering Kit installs each part in ${name}'s own format where it can, and tells you the exact step where it can't.` },
-    { q: `Does ${name} read AGENTS.md?`, a: answer(caps.rules, "Yes.") },
-    { q: `Does ${name} support subagents?`, a: answer(caps.agents, "Yes.") },
-    { q: `How do I stop ${name} reading .env files?`, a: answer(caps.secretGuard, "The kit sets this up for you:") },
-    { q: `Can ${name} format files automatically after each edit?`, a: answer(caps.format, "Yes, the kit adds the hook:") },
+    { cap: "rules", q: `Does ${name} read AGENTS.md?`, a: answer(caps.rules, "Yes.") },
+    { cap: "skills", q: `Does ${name} support skills?`, a: answer(caps.skills, "Yes.") },
+    { cap: "agents", q: `Does ${name} support subagents?`, a: answer(caps.agents, "Yes.") },
+    { cap: "format", q: `Can ${name} format files automatically after each edit?`, a: answer(caps.format, "Yes, the kit adds the hook:") },
+    { cap: "secretGuard", q: `How do I stop ${name} reading .env files?`, a: answer(caps.secretGuard, "The kit sets this up for you:") },
   ];
 }
 
@@ -89,8 +87,8 @@ const SETUP_PAGES = TOOL_PROFILES.map((tool) => ({
   article: { published: "2026-10-11" },
   title: SETUP_KEYWORDS[tool.id].title,
   description: setupDescription(tool),
-  ogTitle: `The ${setupName(tool)} setup that ships clean code.`,
-  llms: `What the kit sets up for ${setupName(tool)}: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.`,
+  ogTitle: `The ${tool.id === "generic" ? "AGENTS.md" : setupName(tool)} setup that ships clean code.`,
+  llms: `What the kit sets up for ${tool.id === "generic" ? "any other coding agent" : setupName(tool)}: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.`,
   faq: () => setupFaq(tool),
 }));
 
@@ -100,7 +98,6 @@ export const PAGES = CONTENT.pages.flatMap((entry) => {
   const page = entry.faq === "home" ? { ...entry, faq: FAQ } : entry;
   return entry.path === "/setup/" ? [page, ...SETUP_PAGES] : [page];
 });
-
 
 // ---------- markers and numbers ----------
 
@@ -221,7 +218,7 @@ function renderInline(text) {
 }
 
 function resolveLink(href) {
-  if (/^(https?:|mailto:|#)/.test(href)) return href;
+  if (/^(https?:|mailto:|#|\/)/.test(href)) return href;
   return `${GITHUB}/blob/main/${href.replace(/^(\.\.\/)+/, "")}`;
 }
 
@@ -354,8 +351,9 @@ export function siteData(live = {}) {
 
 const faqAnswer = (item, data) => item.a.replace(/\{toolCount\}/g, String(data.toolCount));
 const faqOf = (page) => (typeof page.faq === "function" ? page.faq() : page.faq) ?? [];
-const crumbName = (page) => page.nav ?? page.ogTitle.replace(/\.$/, "");
-const plain = (md) => md.replace(/`([^`]+)`/g, "$1");
+const headline = (page) => page.ogTitle.replace(/\.$/, "");
+const crumbName = (page) => page.nav ?? headline(page);
+const plain = (md) => md.replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
 
 // ---------- head, header, footer ----------
 
@@ -407,7 +405,7 @@ function structuredData(page, data) {
   if (article) {
     graph.push({
       "@type": "TechArticle",
-      headline: page.ogTitle.replace(/\.$/, ""),
+      headline: headline(page),
       description: page.description,
       url: SITE_URL + page.path,
       image: `${SITE_URL}/og/${page.og}.png`,
@@ -450,76 +448,95 @@ export function renderHead(page, data) {
   }
   lines.push(
     `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`,
-    `<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">`,
+    `<meta name="theme-color" content="#0e100f" media="(prefers-color-scheme: dark)">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     `<link rel="manifest" href="/site.webmanifest">`,
-    `<link rel="preload" href="/fonts/newsreader-display-600.woff2" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>`,
     `<style>${data.css}</style>`,
-    `<script>document.documentElement.classList.add("js"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");</script>`,
-    `<script type="module" src="/app.js"></script>`,
+    `<script>document.documentElement.classList.add("js")</script>`,
+    `<script type="module" src="/app.js" onerror="document.documentElement.classList.remove('js')"></script>`,
   );
+  if (page.path === "/") lines.push(`<link rel="modulepreload" href="/squares.js">`, `<script type="module" src="/home.js"></script>`);
   if (page.og) lines.push(jsonLd(structuredData(page, data)));
   return `\n  ${lines.join("\n  ")}\n  `;
 }
 
+// The docs' side list, in reading order. Tool setup pages belong to it too, under Tools.
+const DOCS = ["/start/", "/install/", "/rules/", "/agents/", "/skills/", "/safety/", "/tools/", "/how-it-works/"].map((docPath) => PAGES.find((p) => p.path === docPath));
+const inDocs = (page) => DOCS.includes(page) || page.section === "/tools/";
+
+function navLink(href, label, { current = false, wide = false } = {}) {
+  return `<a${wide ? ' class="wide"' : ""} href="${href}"${current ? ' aria-current="true"' : ""}>${label}</a>`;
+}
+
 function renderHeader(page) {
-  const nav = PAGES.filter((p) => p.nav)
-    .map((p) => `<li><a href="${p.path}"${p === page || p.path === (page.section ?? page.parent) ? ' aria-current="page"' : ""}>${p.nav}</a></li>`)
-    .join("\n          ");
   return `
-  <header class="sheet">
-    <div class="edition">
-      <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">0.0.0</span></li>
-        <li>MIT licence</li>
-        <li><span data-bake="tool-count">0</span> AI coding tools</li>
-        <li>About 700 tokens always on</li>
-        <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
-        <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
-      </ul>
-    </div>
-    <div class="masthead">
-      <a class="wordmark" href="/"><svg class="mark" aria-hidden="true" viewBox="0 0 64 64"><rect x="2.5" y="2.5" width="59" height="59" fill="var(--card)" stroke="currentColor" stroke-width="5"/><path d="M14 22h22M14 32h16M14 42h12" stroke="currentColor" stroke-width="4.5" stroke-linecap="square"/><path d="M33 40l8 8 15-21" fill="none" stroke="var(--pen)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>The Agent Engineering Kit</a>
-      <nav class="contents" aria-label="Site">
-        <ol>
-          ${nav}
-        </ol>
-      </nav>
-    </div>
+  <header class="top w">
+    <a class="brand" href="/" aria-label="Agent Engineering Kit, home">${iconSvg("tick")}<span>Agent Engineering Kit</span></a>
+    <nav aria-label="Main">
+      ${navLink("/start/", "Docs", { current: inDocs(page) })}
+      ${navLink("/guides/", "Guides", { current: page.path.startsWith("/guides/") })}
+      ${navLink("/changelog/", "Changelog", { current: page.path === "/changelog/", wide: true })}
+      ${navLink(GITHUB, "GitHub", { wide: true })}
+      <a class="btn" href="${page.path === "/" ? "#install" : "/install/"}">Install</a>
+    </nav>
   </header>
   `;
 }
 
-function renderFooter() {
+/** The docs' side list; on phones it folds into a dropdown. */
+function renderSide(_, page) {
+  const isCurrent = (p) => p === page || p.path === page.section;
+  const links = DOCS.map((p) => `<li><a href="${p.path}"${isCurrent(p) ? ` aria-current="${p === page ? "page" : "true"}"` : ""}>${p.nav}</a></li>`).join("");
   return `
-  <footer class="sheet">
-    <div class="colophon">
-    <p>The Agent Engineering Kit is open source under the MIT licence, by <a href="https://vishalg.in">Vishal Gupta</a>. It builds on the workflows of Boris Cherny and Matt Pocock, the Karpathy guidelines, Superpowers and Addy Osmani’s agent-skills (<a href="${GITHUB}#credits">credits</a>).</p>
-    <p><a href="${GITHUB}">Source on GitHub</a> <span aria-hidden="true">/</span> <a href="${NPM}">Package on npm</a> <span aria-hidden="true">/</span> <a href="/setup/">Setup by tool</a> <span aria-hidden="true">/</span> <a href="/llms.txt">llms.txt</a></p>
-    </div>
-  </footer>
+    <nav class="side" aria-label="Docs">
+      <ul>${links}</ul>
+      <details><summary>Docs: ${DOCS.find(isCurrent).nav}</summary><ul>${links}</ul></details>
+    </nav>
+    `;
+}
+
+function renderFooter(page) {
+  const footer = `<footer class="foot w">
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">0.0.0</span>, for <span data-bake="tool-count">0</span> tools.</p>
+    <ul>
+      <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
+      <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
+      <li><a href="/setup/">Setup by tool</a></li>
+      <li><a href="/guides/">Guides</a></li>
+      <li><a href="/changelog/">Changelog</a></li>
+      <li><a href="${NPM}">npm</a></li>
+      <li><a href="${GITHUB}">GitHub</a></li>
+      <li><a href="${GITHUB}#credits">Credits</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+    </ul>
+  </footer>`;
+  if (page.path !== "/") return `\n  ${footer}\n  `;
+  return `
+  <div class="close">${footer}
+  <svg id="field" viewBox="0 0 ${FIELD.width} ${FIELD.height}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
   `;
 }
 
 // ---------- generated page blocks ----------
 
-const MARK = { yes: ["✓", "yes"], reference: ["ref", "as reference"], note: ["note", "note"], none: ["—", "not supported"] };
+const MARK = { yes: "set up", reference: "as reference", note: "needs a step from you", none: "not supported" };
 const CAP_LABELS = { rules: "Rules", skills: "Skills", agents: "Agents", format: "Format on edit", secretGuard: "Secret guard" };
+const SHORT_LABELS = { ...CAP_LABELS, format: "Format", secretGuard: "Secrets" };
 const CAP_KINDS = Object.keys(CAP_LABELS);
 
-function capCell(cap) {
-  const [glyph, words] = MARK[cap.state];
-  return glyph === words ? `<td class="cap-${cap.state}">${glyph}</td>` : `<td class="cap-${cap.state}"><span aria-hidden="true">${glyph}</span><span class="sr-only">${words}</span></td>`;
-}
+const mark = (state) => `<span class="mark mark-${state}"></span>`;
 
-function capTable(tools, kinds, caption) {
-  const head = kinds.map((k) => `<th scope="col">${CAP_LABELS[k]}</th>`).join("");
-  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th>${kinds.map((k) => capCell(t.caps[k])).join("")}</tr>`).join("\n        ");
+/** A table with one row per tool, under a legend of the marks it uses for these kinds of support. */
+function toolTable({ tools, kinds, caption, className = "", head, cells }) {
+  const states = Object.keys(MARK).filter((state) => tools.some((t) => kinds.some((k) => t.caps[k].state === state)));
+  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th>${cells(t)}</tr>`).join("\n        ");
   return `
-      <div class="table-wrap" role="region" aria-label="${escapeHtml(caption)}" tabindex="0">
-      <table class="caps">
+      <ul class="legend">${states.map((state) => `<li>${mark(state)}${MARK[state]}</li>`).join("")}</ul>
+      <div class="table-wrap">
+      <table${className && ` class="${className}"`}>
         <caption class="sr-only">${escapeHtml(caption)}</caption>
         <thead><tr><th scope="col">Tool</th>${head}</tr></thead>
         <tbody>
@@ -530,17 +547,24 @@ function capTable(tools, kinds, caption) {
       `;
 }
 
-function toolIndex(data) {
-  const items = data.tools
-    .map((t) => {
-      const native = CAP_KINDS.filter((k) => t.caps[k].state === "yes").map((k) => CAP_LABELS[k].toLowerCase());
-      return `<li><a class="name" href="/setup/${t.id}/">${escapeHtml(t.name)}</a><span class="leader" aria-hidden="true"></span><span class="what">${native.length ? native.join(", ") : "notes only"}</span></li>`;
-    })
-    .join("\n        ");
+function capTable(tools, kinds, caption) {
+  const head = kinds.map((k) => `<th scope="col">${SHORT_LABELS[k]}</th>`).join("");
+  const cells = (t) => kinds.map((k) => `<td>${mark(t.caps[k].state)}<span class="sr-only">${MARK[t.caps[k].state]}</span></td>`).join("");
+  return toolTable({ tools, kinds, caption, className: "caps", head, cells });
+}
+
+/** One row per tool with the installer's own explanation for one capability. */
+function detailTable(tools, kind, caption) {
+  const cells = (t) => `<td>${mark(t.caps[kind].state)}<span class="sr-only">${MARK[t.caps[kind].state]}: </span>${escapeHtml(t.caps[kind].detail)}</td>`;
+  return toolTable({ tools, kinds: [kind], caption, head: '<th scope="col">How</th>', cells });
+}
+
+function toolList(data) {
+  const items = data.tools.filter((t) => t.id !== "generic").map((t) => `<li><a href="/setup/${t.id}/">${escapeHtml(setupName(t))}</a></li>`);
   return `
-      <ol class="index">
-        ${items}
-      </ol>
+      <ul class="tool-list">
+        ${items.join("\n        ")}
+      </ul>
       `;
 }
 
@@ -553,7 +577,7 @@ const SUMMARIES = {
 
 /** A prompt to paste ("…") or a command (/feature, git …) is set as code; a description stays prose. */
 function example(text) {
-  return /^["/]|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"|"$/g, ""))}</code>` : escapeHtml(text);
+  return /^"[^"]*"$|^\/|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"(.*)"$/, "$1"))}</code>` : escapeHtml(text);
 }
 
 /** "recommended, full": the presets that install a component, as typed after --preset. */
@@ -561,7 +585,7 @@ export function presetNames(manifest, id) {
   return Object.keys(manifest.presets).filter((name) => manifest.presets[name].includes(id)).join(", ") || "none: choose it yourself";
 }
 
-function componentCard(c, extra = []) {
+function componentRow(c, extra = []) {
   const rows = [
     ["What it does", escapeHtml(c.explanation.what)],
     ["When it’s used", escapeHtml(c.explanation.when)],
@@ -572,18 +596,18 @@ function componentCard(c, extra = []) {
   if (c.alsoInstalls.length) rows.push(["Also installs", escapeHtml(c.alsoInstalls.join(", "))]);
   if (c.external?.length) rows.push(["Needs", escapeHtml(c.external.join("; "))]);
   return `
-        <article class="card" id="${c.id}">
+        <article id="${c.id}">
           <h3><code>${escapeHtml(c.id)}</code></h3>
-          <p class="summary">${escapeHtml(SUMMARIES[c.id] ?? c.summary)}</p>
+          <p>${escapeHtml(SUMMARIES[c.id] ?? c.summary)}</p>
           <dl>
             ${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("\n            ")}
           </dl>
         </article>`;
 }
 
-function cards(list, extra = () => []) {
+function componentRows(list, extra = () => []) {
   return `
-      <div class="cards">${list.map((c) => componentCard(c, extra(c))).join("")}
+      <div class="rows">${list.map((c) => componentRow(c, extra(c))).join("")}
       </div>
       `;
 }
@@ -593,176 +617,233 @@ function toolsDetail(data) {
     data.tools
       .map(
         (t) => `
-      <article class="tool" id="${t.id}">
+      <article id="${t.id}">
         <h3>${escapeHtml(t.name)} <code>${t.id}</code></h3>
         <dl>
           ${CAP_KINDS.map((k) => `<div><dt>${CAP_LABELS[k]}</dt><dd>${escapeHtml(t.caps[k].detail)}</dd></div>`).join("\n          ")}
           ${t.detect.length ? `<div><dt>Detected by</dt><dd>${t.detect.map((d) => `<code>${escapeHtml(d)}</code>`).join(", ")}</dd></div>` : ""}
         </dl>
-        <p class="docs">Docs, checked ${t.checked}: ${t.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(" ")}</p>
+        <p>Docs, checked ${t.checked}: ${t.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(" ")}</p>
       </article>`,
       )
       .join("") + "\n      "
   );
 }
 
-/** One row per tool with the installer's own explanation for one capability. */
-function detailTable(tools, kind, caption) {
-  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th><td class="cap-${t.caps[kind].state}">${MARK[t.caps[kind].state][1]}</td><td>${escapeHtml(t.caps[kind].detail)}</td></tr>`).join("\n        ");
-  return `
-      <div class="table-wrap" role="region" aria-label="${escapeHtml(caption)}" tabindex="0">
-      <table class="details">
-        <caption class="sr-only">${escapeHtml(caption)}</caption>
-        <thead><tr><th scope="col">Tool</th><th scope="col">${CAP_LABELS[kind]}</th><th scope="col">How</th></tr></thead>
-        <tbody>
-        ${rows}
-        </tbody>
-      </table>
-      </div>
-      `;
+const installs = new Map();
+
+/** What the installer writes for one tool in an empty project with the Recommended preset, from its own plan: [{ path, after }]. */
+function installedFiles(toolId) {
+  if (!installs.has(toolId)) {
+    const empty = mkdtempSync(path.join(tmpdir(), "aek-plan-"));
+    try {
+      const manifest = loadManifest();
+      const plan = planInstall({ manifest, target: projectTarget(empty), selected: presetSelection(manifest, "recommended"), tools: [toolId], homeDir: empty });
+      if (plan.blockers.length) throw new Error(`${toolId}: ${plan.blockers.join("; ")}`);
+      installs.set(toolId, plan.actions.map((action) => ({ path: action.path, after: action.after })).sort((a, b) => (a.path < b.path ? -1 : 1)));
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
+  }
+  return installs.get(toolId);
 }
 
-/** The files the installer writes for a tool, from its profile. */
-function setupFiles(tool) {
-  const files = [];
-  if (tool.instructions.kind === "claude-import") files.push(["AGENTS.md", "the rules block, shared with every other tool"], ["CLAUDE.md", "a marked one-line @AGENTS.md import"]);
-  else if (tool.instructions.kind === "gemini-context") files.push(["AGENTS.md", "the rules block"], [".gemini/settings.json", "AGENTS.md added to context.fileName, keeping GEMINI.md"]);
-  else if (tool.instructions.kind === "agents-md") files.push(["AGENTS.md", "the rules block"]);
-  if (tool.skills) files.push([`${tool.skills.reads[0]}/<name>/SKILL.md`, "the six skills (or a shared folder it also reads)"]);
-  if (tool.agents?.reads?.length) files.push([`${tool.agents.reads[0].dir}/`, "the sub-agents, in its own format"]);
-  else files.push([".agent-kit/agents/*.md", "each agent's instructions, for the skills to follow in place"]);
-  if (tool.formatHook && tool.formatHook.kind !== "note") files.push([tool.formatHook.file, "the after-edit format hook"]);
-  if (tool.secretGuard && tool.secretGuard.kind !== "note") files.push([tool.secretGuard.file, "the .env and secrets/ guard"]);
-  files.push([".agent-kit/", "the rulebook, format script, install record and backups"]);
-  return files;
+/** The files of an install in one line per place, the way a person would describe them: [[place, what]]. */
+function fileSummary(tool) {
+  const paths = installedFiles(tool.id).map((f) => f.path);
+  const has = (file) => paths.includes(file);
+  const rows = [];
+  const add = (file, what) => has(file) && rows.push([file, what]);
+  add("AGENTS.md", "the rules, and a section about your project");
+  add("CLAUDE.md", "one line that imports AGENTS.md");
+  add("REVIEW.md", "what a code reviewer should look for");
+  add(".cursor/BUGBOT.md", "the same review rules, for Bugbot");
+  const skills = paths.filter((p) => p.endsWith("/SKILL.md"));
+  if (skills.length) rows.push([`${path.posix.dirname(path.posix.dirname(skills[0]))}/`, `${skills.length} skills: ${skills.map((p) => path.posix.basename(path.posix.dirname(p))).join(", ")}`]);
+  const agents = paths.filter((p) => /\/agents\/[\w.-]+\.(md|toml)$/.test(p));
+  const native = agents.filter((p) => !p.startsWith(".agent-kit/"));
+  if (native.length) rows.push([`${path.posix.dirname(native[0])}/`, `${native.length} sub-agents, in ${setupName(tool)}’s own format`]);
+  for (const spec of [tool.formatHook, tool.secretGuard]) {
+    if (!spec || spec.kind === "note") continue;
+    const what = [tool.formatHook, tool.secretGuard].filter((s) => s?.file === spec.file).map((s) => (s === tool.formatHook ? "the format-on-edit hook" : "the .env and secrets/ guard")).join(" and ");
+    if (!rows.some(([file]) => file === spec.file)) add(spec.file, what);
+  }
+  if (tool.instructions.kind === "gemini-context") add(".gemini/settings.json", "adds AGENTS.md to the files Gemini CLI reads, keeping GEMINI.md");
+  const listed = (p) => rows.some(([place]) => (place.endsWith("/") ? p.startsWith(place) : p === place));
+  const other = paths.filter((p) => !p.startsWith(".agent-kit/") && !listed(p));
+  if (other.length) throw new Error(`${tool.id}: the setup page doesn't explain ${other.join(", ")}`);
+  rows.push([".agent-kit/", `the rulebook, ${agents.length - native.length} reviewer and helper instructions, the plan template${has(".agent-kit/format.mjs") ? ", the format script" : ""}, the install record and backups`]);
+  return rows;
+}
+
+const INSTALL_RECORD = ".agent-kit/install.json";
+
+/** What the installer prints for a real install in an empty project, from its plan to "Done", with the middle of the file list left out. */
+function installOutput(toolId) {
+  const dir = mkdtempSync(path.join(tmpdir(), "aek-run-"));
+  try {
+    const run = spawnSync(process.execPath, [path.join(ROOT, "installer", "dist", "index.js"), "--target", dir, "--tools", toolId, "--yes"], { encoding: "utf8", env: { ...process.env, HOME: dir, USERPROFILE: dir } });
+    if (run.status !== 0) throw new Error(`${toolId}: the installer failed: ${run.stderr}`);
+    const lines = run.stdout.split(/\r?\n/);
+    const [from, to] = [lines.indexOf("Plan:"), lines.findIndex((line) => line.startsWith("Done:"))];
+    if (from < 0 || to < from) throw new Error(`${toolId}: no "Plan:" to "Done:" in the installer's output`);
+    const plan = lines.slice(from, to + 1);
+    const isFile = (line) => /^  [A-Z]+ /.test(line);
+    const files = plan.filter(isFile);
+    const shown = 6;
+    return plan.filter((line) => !isFile(line) || files.indexOf(line) < shown).flatMap((line) => (line === files[shown - 1] ? [line, `  … ${files.length - shown} more`] : [line])).join("\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The start of an installed file, as the installer writes it. */
+function excerpt(toolId, { file, lines, what }) {
+  const text = installedFiles(toolId).find((f) => f.path === file)?.after;
+  if (!text) throw new Error(`${toolId}: the installer doesn't write ${file}`);
+  const all = text.trimEnd().split("\n");
+  const shown = lines && lines < all.length ? [...all.slice(0, lines), "…"] : all;
+  return `
+      <p class="file-name">${escapeHtml(file)}</p>
+      <div class="code-block"><pre data-file="${escapeHtml(file)}">${escapeHtml(shown.join("\n"))}</pre></div>
+      <p>${escapeHtml(what)}</p>`;
+}
+
+/** The parts only the most-used tools' pages have: every file, the installer's output, and what's inside the files. */
+function realInstall(id, excerpts) {
+  const files = [...installedFiles(id).map((f) => f.path), INSTALL_RECORD].sort();
+  return `
+      <details>
+        <summary>All ${files.length} files, with the install record</summary>
+        <ul class="files">${files.map((file) => `<li><code>${escapeHtml(file)}</code></li>`).join("")}</ul>
+      </details>
+    </section>
+
+    <section class="section">
+      <h2 id="output">What the installer prints</h2>
+      <p>From a real install in an empty project. Each file is listed before it’s written.</p>
+      <div class="code-block"><pre data-output>${escapeHtml(installOutput(id))}</pre></div>
+    </section>
+
+    <section class="section">
+      <h2 id="inside">What’s inside the files</h2>${excerpts.map((e) => excerpt(id, e)).join("")}`;
+}
+
+/** The paragraph under "Use it"; pages with numbered steps get the one that follows them. */
+function usageNote(id, hasSteps) {
+  if (id === "aider") return "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks.";
+  if (!hasSteps) return `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`;
+  const creator = id === "claude-code" ? ` Or see <a href="/guides/boris-cherny-claude-code-setup/">how Claude Code’s creator uses it</a>.` : "";
+  return `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a> New to this? See <a href="/guides/how-to-use-ai-coding-agents/">how to work with an agent</a> and <a href="/guides/ai-coding-agent-workflow/">one change from plan to commit</a>.${creator}`;
 }
 
 function setupBody(id, data, page) {
   const tool = TOOL_PROFILES.find((t) => t.id === id);
-  const view = data.tools.find((t) => t.id === id);
+  const caps = data.tools.find((t) => t.id === id).caps;
   const name = setupName(tool);
-  const files = setupFiles(tool).map(([f, what]) => `<li><code>${escapeHtml(f)}</code>: ${escapeHtml(what)}</li>`).join("\n          ");
-  const notes = [...(tool.warnings ?? []).map((w) => w.message), ...(tool.nextSteps ?? [])];
+  const { lead, heading, excerpts, use } = SETUP_KEYWORDS[id];
+  const notes = [...(tool.warnings ?? []).map((w) => `If your project has ${w.ifExists.join(" or ")}, the installer warns you: “${w.message}”`), ...(tool.nextSteps ?? [])];
   const command = id === "generic" ? "npx agent-engineering-kit" : `npx agent-engineering-kit --target . --tools ${id} --dry-run`;
   return `
     <div class="page-head">
-      <p class="label"><a href="/setup/">Setup by tool</a></p>
-      <h1>The best ${escapeHtml(name)} setup for clean, reviewed code</h1>
-      <p class="lead">${escapeHtml(page.description)} Here is exactly what ${escapeHtml(name)} gets, the files that are written, and how to install it.</p>
+      <p class="crumb"><a href="/setup/">Setup by tool</a></p>
+      <h1>${escapeHtml(heading ?? `The best ${name} setup`)}</h1>
+      <p class="lead">${escapeHtml(lead)}</p>
     </div>
 
-    <section class="section" aria-labelledby="gets">
-      <div class="section-head">
-        <p class="label">§01 · What ${escapeHtml(name)} gets</p>
-        <div>
-          <h2 id="gets">${escapeHtml(name)} rules, skills, subagents, hooks and .env guard.</h2>
-          <p>From the installer’s profile for ${escapeHtml(name)}, which follows its official docs (checked ${escapeHtml(tool.checked)}). “Note” means it can’t be set safely from the project, so the installer tells you the exact step.</p>
-        </div>
-      </div>
-      <div class="parts">${CAP_KINDS.map((k) => `
-        <article>
-          <h3>${escapeHtml(SETUP_HEADINGS[k](name))} <span class="state cap-${view.caps[k].state}">${MARK[view.caps[k].state][1]}</span></h3>
-          <p>${escapeHtml(view.caps[k].detail)}</p>
-        </article>`).join("")}
+    <section class="section">
+      <h2 id="install">Install it</h2>
+      <p>${id === "generic" ? "Run this in your project and pick “Any other agent (AGENTS.md)”." : "This shows what would change and writes nothing. Run it again without <code>--dry-run</code> to install."} Or <a href="/install/">let your agent do it</a>.</p>
+      <div class="cmd"><code>${escapeHtml(command)}</code><button class="copy" type="button">Copy</button></div>
+      ${notes.length ? `<ul class="points">${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>` : ""}
+    </section>
+
+    <section class="section">
+      <h2 id="gets">What ${escapeHtml(name)} gets</h2>
+      <div class="rows">${page.faq().map((item) => `
+        <article><h3>${escapeHtml(item.q)}</h3><p>${mark(caps[item.cap].state)}${escapeHtml(item.a)}</p></article>`).join("")}
       </div>
     </section>
 
-    <section class="section" aria-labelledby="files">
-      <div class="section-head">
-        <p class="label">§02 · Files</p>
-        <div>
-          <h2 id="files">What lands in your project.</h2>
-          <p>Existing files are merged, never overwritten, and backed up first.</p>
-        </div>
-      </div>
-      <ul class="file-list">
-          ${files}
-      </ul>
+    <section class="section">
+      <h2 id="files">The files it adds</h2>
+      <p>This is what the Recommended preset writes in an empty project. Files you already have are backed up and merged, never overwritten.</p>
+      <div class="rows compact">${fileSummary(tool).map(([file, what]) => `
+        <div><code>${escapeHtml(file)}</code><p>${escapeHtml(what)}</p></div>`).join("")}
+      </div>${excerpts ? realInstall(id, excerpts) : ""}
     </section>
 
-    <section class="section" aria-labelledby="install">
-      <div class="section-head">
-        <p class="label">§03 · Install for ${escapeHtml(name)}</p>
-        <div>
-          <h2 id="install">Preview it, then install.</h2>
-          <p>${id === "generic" ? "Run the installer and pick “Any other agent (AGENTS.md)”." : `This previews exactly what would change for ${escapeHtml(name)} and writes nothing. Run it again without <code>--dry-run</code> to install, or run <code>npx agent-engineering-kit</code> for the guided installer.`}</p>
-        </div>
-      </div>
-      <div class="terminal">
-        <pre><span class="prompt" aria-hidden="true">$ </span>${escapeHtml(command)}</pre>
-        <button class="copy" type="button" data-copy="${escapeHtml(command)}">Copy</button>
-      </div>
-      ${notes.length ? `<ol class="rules-list notes">\n        ${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("\n        ")}\n      </ol>` : ""}
-    </section>
-
-    <section class="section" aria-labelledby="workflow">
-      <div class="section-head">
-        <p class="label">§04 · Day to day</p>
-        <div>
-          <h2 id="workflow">Plan, build test-first, verify, simplify, review, ship.</h2>
-          <p>Use the <code>feature</code> skill for anything beyond a small fix (<code>/feature</code>, or “use the feature skill” where there are no slash commands). It plans first, builds test-first, runs your real checks, simplifies, and reviews before calling anything done. <a href="/skills/">The skills</a> and <a href="/agents/">the sub-agents</a> in full.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="faq-title">
-      <div class="section-head">
-        <p class="label">§05 · Questions</p>
-        <div>
-          <h2 id="faq-title">${escapeHtml(name)} setup questions.</h2>
-        </div>
-      </div>
-      <div class="faq">${faqBlock(data, page)}</div>
-      <p class="more">Docs used: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(" ")}</p>
+    <section class="section">
+      <h2 id="workflow">Use it</h2>${use ? `
+      <ol class="steps-list">${use.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
+      <p>${usageNote(id, Boolean(use))}</p>
+      <p class="quiet-text">Checked against ${escapeHtml(name)}’s docs on ${escapeHtml(tool.checked)}: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(", ")}</p>
     </section>
     `;
 }
 
-function setupList() {
-  const items = PAGES.filter((p) => p.setup)
-    .map((p) => `<li><a href="${p.path}"><span class="name">${escapeHtml(setupName(TOOL_PROFILES.find((t) => t.id === p.setup)))}</span></a><span class="leader" aria-hidden="true"></span><span class="what">${escapeHtml(p.title.replace(/^Best .*? Setup: /, ""))}</span></li>`)
-    .join("\n        ");
+function linkList(items) {
   return `
-      <ol class="index">
-        ${items}
-      </ol>
+      <ul class="links">
+        ${items.map(([href, name, note]) => `<li><a href="${href}">${escapeHtml(name)}<span>${escapeHtml(note)}</span></a></li>`).join("\n        ")}
+      </ul>
       `;
 }
 
+function setupList() {
+  return linkList(PAGES.filter((p) => p.setup).map((p) => [p.path, p.setup === "generic" ? "Any other agent" : setupName(TOOL_PROFILES.find((t) => t.id === p.setup)), p.title.replace(/^Best .*? Setup: |^Best AGENTS\.md Setup for /, "")]));
+}
+
 function guideList() {
-  const items = PAGES.filter((p) => p.guide)
-    .map((p) => `
-        <article class="guide-card">
-          <h2><a href="${p.path}">${escapeHtml(p.ogTitle.replace(/\.$/, ""))}</a></h2>
-          <p>${escapeHtml(p.description)}</p>
-        </article>`)
-    .join("");
+  const items = PAGES.filter((p) => p.guide).map((p) => `
+        <article><h2><a href="${p.path}">${escapeHtml(headline(p))}</a></h2><p>${escapeHtml(p.description)}</p></article>`);
   return `
-      <div class="guide-list">${items}
+      <div class="rows">${items.join("")}
       </div>
       `;
 }
 
 function rulebook(md) {
-  const sections = [...md.matchAll(/^## (\d+)\. (.+)$/gm)].map((m) => `<li><span class="num">§${m[1]}</span> ${escapeHtml(m[2])}</li>`);
+  const sections = [...md.matchAll(/^## (\d+)\. (.+)$/gm)].map((m) => `<li>${escapeHtml(m[2])}</li>`);
   if (!sections.length) throw new Error('kit/rules/RULES.md: no "## N. Title" sections found');
   return `
-      <ol class="rulebook">
+      <ol class="steps-list">
         ${sections.join("\n        ")}
       </ol>
       `;
 }
 
 function faqBlock(data, page) {
-  return (
-    faqOf(page).map(
-      (item) => `
-        <div class="qa">
-          <h3>${escapeHtml(item.q)}</h3>
-          <p>${renderMarkdown(faqAnswer(item, data)).replace(/^<p>|<\/p>$/g, "")}</p>
-        </div>`,
-    ).join("") + "\n      "
-  );
+  const items = faqOf(page).map((item, i) => `
+        <details${i === 0 ? " open" : ""}><summary>${escapeHtml(item.q)}</summary>${renderMarkdown(faqAnswer(item, data))}</details>`);
+  return `${items.join("")}\n      `;
+}
+
+/** The two ways to install, side by side in one panel. */
+function installPanel() {
+  return `
+      <div class="get">
+        <div class="pick" role="group" aria-label="How to install">
+          <button type="button" data-way="ask" aria-pressed="true">Ask your agent</button>
+          <button type="button" data-way="run" aria-pressed="false">Run it yourself</button>
+        </div>
+        <div class="way" data-way="ask">
+          <p>Paste this prompt into your coding agent.</p>
+          <div class="prompt" id="prompt"><code>${escapeHtml(INSTALL_PROMPT)}</code></div>
+          <div class="row"><button class="more" type="button" aria-expanded="false" aria-controls="prompt">Show full prompt</button><button class="copy" type="button">Copy prompt</button></div>
+          <ul class="then">
+            <li>It reads your project to learn its stack and commands</li>
+            <li>It shows you every change it wants to make</li>
+            <li>It installs only after you say yes</li>
+          </ul>
+        </div>
+        <div class="way" data-way="run" hidden>
+          <p>Run this in your project folder. Needs Node.js 18 or newer.</p>
+          <div class="row line"><code>npx agent-engineering-kit</code><button class="copy" type="button">Copy command</button></div>
+          <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
+        </div>
+      </div>
+      `;
 }
 
 const slugOf = (heading) => heading.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
@@ -783,27 +864,33 @@ export function docBody(page, md = readFileSync(path.join(ROOT, page.doc), "utf8
   const heading = (level, name) => `<h${level} id="${slugOf(name)}">${renderInline(name)}</h${level}>`;
   return `
     <div class="page-head">
-      <p class="label">${page.parent ? `<a href="${page.parent}">Guides</a>` : "Guide"}</p>
-      <h1>${renderInline(title)}</h1>
+      ${page.parent ? `<p class="crumb"><a href="${page.parent}">Guides</a></p>\n      ` : ""}<h1>${renderInline(page.h1 ?? title)}</h1>
     </div>
-    <div class="doc prose">
+    <div class="prose">
 ${renderMarkdown(text.slice(0, firstSection), { heading })}
-<nav class="doc-contents" aria-label="On this page"><p class="label">On this page</p><ol>${contents.join("")}</ol></nav>
+<nav class="sheet" aria-label="On this page"><p>On this page</p><ol>${contents.join("")}</ol></nav>
 ${renderMarkdown(text.slice(firstSection), { heading })}
-<p class="doc-source"><a href="${GITHUB}/blob/main/${page.doc}">Read or edit this page on GitHub</a></p>
+<p><a href="${GITHUB}/blob/main/${page.doc}">Read or edit this page on GitHub</a></p>
     </div>
   `;
 }
 
+/** The instructions behind the agent prompt, served at /install.md: the docs file with links that work from anywhere. */
+export function agentInstructions(md) {
+  return md.replace(/\]\(([^)\s]+)\)/g, (link, href) => (/^(https?:|#)/.test(href) ? link : `](https://raw.githubusercontent.com/${REPO}/main/${path.posix.join("docs", href)})`));
+}
+
 const BLOCKS = {
   doc: (_, page) => docBody(page),
-  "tool-index": toolIndex,
+  "tool-list": toolList,
+  "install-panel": installPanel,
+  side: renderSide,
   faq: faqBlock,
   "always-on": (d) => `\n${renderMarkdown(d.rulesBlock.replace(/^## .*\n/, ""))}\n      `,
   rulebook: (d) => rulebook(d.rulebook),
-  agents: (d) => cards(d.agents, (c) => [["Access", c.access === "read-only" ? "Read-only: it reports, it doesn’t edit" : "Edits code"]]),
-  skills: (d) => cards(d.skills),
-  safety: (d) => cards(d.safety),
+  agents: (d) => componentRows(d.agents, (c) => [["Access", c.access === "read-only" ? "Read-only: it reports, it doesn’t edit" : "Edits code"]]),
+  skills: (d) => componentRows(d.skills),
+  safety: (d) => componentRows(d.safety),
   "safety-table": (d) => capTable(d.tools, ["format", "secretGuard"], "Format on edit and secret guard by tool"),
   "tools-table": (d) => capTable(d.tools, CAP_KINDS, "What each tool gets"),
   "tools-detail": toolsDetail,
@@ -819,41 +906,54 @@ const BLOCKS = {
 const LAYOUT_BLOCKS = ["head", "header", "footer"];
 
 // Per-tool setup pages and pages from docs/ are generated whole: this shell, filled by one of the blocks above.
-const pageShell = (block) => `<!doctype html>
+const pageShell = (page) => `<!doctype html>
 <html lang="en">
 <head><!-- bake:head --><!-- /bake:head --></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <!-- bake:header --><!-- /bake:header -->
 
-  <main id="main" class="sheet"><!-- bake:${block} --><!-- /bake:${block} --></main>
+  <div class="w ${inDocs(page) ? "docs" : "read"}">${inDocs(page) ? "<!-- bake:side --><!-- /bake:side -->" : ""}
+    <main id="main"><!-- bake:${page.doc ? "doc" : "setup"} --><!-- /bake:${page.doc ? "doc" : "setup"} --></main>
+  </div>
 
   <!-- bake:footer --><!-- /bake:footer -->
 </body>
 </html>
 `;
 
+/** Tools the homepage's first screen names before "and N more". */
+const HERO_TOOLS = 5;
+
+const fillIcons = (html) => html.replace(/<svg data-icon="(\w+)"[^>]*>[\s\S]*?<\/svg>/g, (_, name) => iconSvg(name));
+
+const BAKED_VALUES = ["version", "stars", "downloads", "tool-count", "more-tools", "agent-count", "skill-count"];
+
 export function renderPage(html, page, data) {
   const unknown = [...html.matchAll(/<!-- bake:([\w-]+) -->/g)].map((m) => m[1]).filter((name) => !LAYOUT_BLOCKS.includes(name) && !(name in BLOCKS));
   if (unknown.length) throw new Error(`${page.file}: unknown bake block(s): ${unknown.join(", ")}`);
+  const names = [...html.matchAll(/ data-bake="([^"]*)"/g)].map((m) => m[1]).filter((name) => !BAKED_VALUES.includes(name));
+  if (names.length) throw new Error(`${page.file}: unknown data-bake name(s): ${names.join(", ")}`);
   let out = replaceBlock(html, "head", renderHead(page, data));
   out = replaceBlock(out, "header", renderHeader(page));
-  out = replaceBlock(out, "footer", renderFooter());
+  out = replaceBlock(out, "footer", renderFooter(page));
   for (const [name, render] of Object.entries(BLOCKS)) {
     if (out.includes(`<!-- bake:${name} -->`)) out = replaceBlock(out, name, render(data, page));
   }
   out = bakeValue(out, "tool-count", String(data.toolCount));
+  out = bakeValue(out, "more-tools", String(data.toolCount - HERO_TOOLS));
   out = bakeValue(out, "agent-count", String(data.agents.length));
   out = bakeValue(out, "skill-count", String(data.skills.length));
-  return applyLive(out, data);
+  return applyLive(fillIcons(out), data);
 }
 
 // ---------- crawl files ----------
 
-export function renderSitemap(pages, date) {
+/** Only guides have a real date to give; a build date on every page would tell search engines nothing. */
+export function renderSitemap(pages) {
   const urls = pages
     .filter((p) => p.og)
-    .map((p) => `  <url>\n    <loc>${SITE_URL}${p.path}</loc>\n    <lastmod>${date}</lastmod>\n  </url>`)
+    .map((p) => `  <url>\n    <loc>${SITE_URL}${p.path}</loc>${p.guide ? `\n    <lastmod>${p.guide.updated ?? p.guide.published}</lastmod>` : ""}\n  </url>`)
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
@@ -874,19 +974,19 @@ export function renderLlms(pages, data) {
   const lines = [
     "# Agent Engineering Kit",
     "",
-    `> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the habits of a careful senior engineer: plan first, make surgical changes, verify with evidence, simplify and review. A safe installer (\`npx ${PACKAGE}\`) puts it into any project in the format of each of ${data.toolCount} AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.`,
+    `> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (\`npx ${PACKAGE}\`) puts it into any project in the format of each of ${data.toolCount} AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.`,
     "",
-    "The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
+    "The installer writes nothing until you confirm, can show every change first, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
     "",
     "## Pages",
     "",
-    ...pages.filter((p) => p.og).map((p) => `- [${p.nav ?? (p.path === "/" ? "Home" : p.ogTitle.replace(/\.$/, ""))}](${SITE_URL}${p.path}): ${p.llms}`),
+    ...pages.filter((p) => p.og).map((p) => `- [${p.path === "/" ? "Home" : crumbName(p)}](${SITE_URL}${p.path}): ${p.llms}`),
     "",
     "## Links",
     "",
     `- [GitHub repository](${GITHUB}): source, issues, docs (MIT)`,
     `- [npm package](${NPM}): \`npx ${PACKAGE}\``,
-    `- [Install with your AI agent](https://raw.githubusercontent.com/${REPO}/main/docs/install-with-an-agent.md): the instructions an agent follows to install the kit`,
+    `- [Install with your AI agent](${SITE_URL}/install.md): the instructions an agent follows to install the kit`,
     "",
   ];
   return lines.join("\n");
@@ -901,6 +1001,8 @@ function findChrome() {
     if (runs(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
     warn(`CHROME_PATH=${process.env.CHROME_PATH} doesn't run; looking for Chrome elsewhere`);
   }
+  const windows = "C:/Program Files/Google/Chrome/Application/chrome.exe"; // it opens a window for --version, so only look for it
+  if (existsSync(windows)) return windows;
   return ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"].find(runs);
 }
 
@@ -920,33 +1022,52 @@ function screenshot(chrome, html, out, width, height) {
 }
 
 const fontFaces = () =>
-  ["newsreader-display-600.woff2:Newsreader:600:normal", "newsreader-italic-500.woff2:Newsreader:500:italic", "jetbrains-mono.woff2:JetBrains Mono:400 700:normal"]
+  ["instrument-sans.woff2:Instrument Sans:400 600", "geist-mono.woff2:Geist Mono:400 500"]
     .map((spec) => {
-      const [file, family, weight, style] = spec.split(":");
+      const [file, family, weight] = spec.split(":");
       if (!existsSync(path.join(SITE, "fonts", file))) throw new Error(`site/fonts/${file} is missing`);
-      return `@font-face{font-family:"${family}";src:url("${pathToFileURL(path.join(SITE, "fonts", file)).href}");font-weight:${weight};font-style:${style}}`;
+      return `@font-face{font-family:"${family}";src:url("${pathToFileURL(path.join(SITE, "fonts", file)).href}");font-weight:${weight}}`;
     })
     .join("");
 
-function ogHtml(page, data) {
-  const label = page.nav ?? (page.guide ? "Guide" : page.setup || page.path === "/setup/" ? "Setup" : "Front page");
+/** The site's look for a picture: its colors, type, the tick, and squares falling into order along the bottom. */
+function pictureHtml({ width, height, css, body, fieldHeight, dark = false }) {
+  const [paper, ink, green, glow] = dark ? ["#0d1110", "#eef2f0", "#34d58a", "52 213 138/.12"] : ["#fff", "#101312", "#00965a", "0 150 90/.13"];
   return `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces()}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;padding:56px 72px;background:#fff;color:#141414;display:flex;flex-direction:column;
-background-image:linear-gradient(90deg,transparent 40px,rgba(209,64,31,.45) 40px,rgba(209,64,31,.45) 41px,transparent 41px)}
-.bar{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:3px solid #141414;font:600 20px/1 "JetBrains Mono";letter-spacing:.08em;text-transform:uppercase}
-.bar span:last-child{color:#b5341a}
-.brand{display:flex;align-items:center;gap:14px}.brand svg{width:34px;height:34px}
-h1{margin-top:auto;max-width:980px;font:600 ${page.ogTitle.length > 44 ? 76 : 92}px/1 "Newsreader";letter-spacing:-.025em}
-svg{display:block;margin:14px 0 0 -6px}
-.foot{display:flex;justify-content:space-between;align-items:center;margin-top:38px;padding-top:18px;border-top:1px solid #141414;font:500 24px/1 "JetBrains Mono"}
-.stamp{padding:8px 16px 6px;border:3px solid #d1401f;color:#b5341a;font:700 24px/1 "JetBrains Mono";letter-spacing:.18em;text-transform:uppercase;transform:rotate(-6deg)}
-</style></head><body>
-<div class="bar"><span class="brand">${readFileSync(path.join(SITE, "favicon.svg"), "utf8")}The Agent Engineering Kit</span><span>${escapeHtml(label)}</span></div>
-<h1>${escapeHtml(page.ogTitle)}</h1>
-<svg width="420" height="18" viewBox="0 0 420 18"><path d="M4 12C90 4 170 15 250 8s120-4 164 2" fill="none" stroke="#d1401f" stroke-width="5" stroke-linecap="round"/></svg>
-<div class="foot"><span>$ npx ${PACKAGE}</span><span class="stamp">Verified</span></div>
-</body></html>`;
+body{position:relative;width:${width}px;height:${height}px;overflow:hidden;background:${paper};color:${ink};font-family:"Instrument Sans";-webkit-font-smoothing:antialiased}
+svg{display:block;fill:${ink}}svg .a{fill:${green}}
+h1{font-weight:600;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
+.field{position:absolute;inset:auto 0 0;width:100%;height:${fieldHeight}px}
+.glow{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgb(${glow}))}
+${css}</style></head><body><div class="glow"></div>
+<svg class="field" viewBox="0 0 ${FIELD.width} ${FIELD.height}" preserveAspectRatio="xMidYMax slice">${fieldSvg()}</svg>
+${body}</body></html>`;
+}
+
+function ogHtml(page) {
+  return pictureHtml({
+    width: 1200,
+    height: 630,
+    fieldHeight: 250,
+    css: `.brand{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600}.brand svg{width:46px}
+h1{position:absolute;left:72px;top:158px;max-width:940px;font-size:${page.ogTitle.length > 44 ? 72 : 84}px}`,
+    body: `<div class="brand">${iconSvg("tick")}Agent Engineering Kit</div><h1>${escapeHtml(page.ogTitle)}</h1>`,
+  });
+}
+
+/** The README's banner. It names no version, count or number, so it can't go out of date. */
+function bannerHtml(dark) {
+  return pictureHtml({
+    width: 2560,
+    height: 800,
+    fieldHeight: 462,
+    dark,
+    css: `.field{left:auto;right:0;width:1980px;height:462px}
+.brand{position:absolute;left:150px;top:112px;display:flex;align-items:center;gap:30px;font-size:58px;font-weight:600}.brand svg{width:92px}
+h1{position:absolute;left:150px;top:240px;font-size:132px}`,
+    body: `<div class="brand">${iconSvg("tick")}Agent Engineering Kit</div><h1>The complete setup<br>for AI coding agents.</h1>`,
+  });
 }
 
 /** Icons of 180px and up are home-screen icons, which platforms show on an opaque square. */
@@ -958,14 +1079,26 @@ function iconHtml(size) {
 }
 
 /** Renders every OG image and icon PNG into outDir. A failed job warns and leaves that file as it was. */
-export function renderImages(chrome, data, { outDir = SITE, report = warn } = {}) {
-  const jobs = [
-    ...PAGES.filter((p) => p.og).map((p) => [ogHtml(p, data), `og/${p.og}.png`, 1200, 630]),
+export function renderImages(chrome, { outDir = SITE, report = warn } = {}) {
+  render(chrome, outDir, report, [
+    ...PAGES.filter((p) => p.og).map((p) => [ogHtml(p), `og/${p.og}.png`, 1200, 630]),
     [iconHtml(32), "favicon-32.png", 32, 32],
     [iconHtml(180), "apple-touch-icon.png", 180, 180],
     [iconHtml(192), "icon-192.png", 192, 192],
     [iconHtml(512), "icon-512.png", 512, 512],
-  ];
+  ]);
+}
+
+function renderBanners(chrome) {
+  const outDir = path.join(ROOT, ".github", "assets");
+  mkdirSync(outDir, { recursive: true });
+  render(chrome, outDir, warn, [
+    [bannerHtml(false), "banner-light.png", 2560, 800],
+    [bannerHtml(true), "banner-dark.png", 2560, 800],
+  ]);
+}
+
+function render(chrome, outDir, report, jobs) {
   for (const [html, out, w, h] of jobs) {
     try {
       screenshot(chrome, html, path.join(outDir, out), w, h);
@@ -979,8 +1112,10 @@ export function renderImages(chrome, data, { outDir = SITE, report = warn } = {}
 
 async function main() {
   const offline = process.argv.includes("--offline");
+  const token = process.env.GITHUB_TOKEN;
+  delete process.env.GITHUB_TOKEN; // the installer and Chrome run below, and don't need it
   const stored = existsSync(LIVE_FILE) ? JSON.parse(readFileSync(LIVE_FILE, "utf8")) : {};
-  const fetched = offline ? { stars: null, downloads: null, version: null } : await fetchLive();
+  const fetched = offline ? { stars: null, downloads: null, version: null } : await fetchLive({ token });
   const live = mergeLive(fetched, stored, JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version);
   if (fetched.stars !== null || fetched.downloads !== null) writeFileSync(LIVE_FILE, `${JSON.stringify({ stars: live.stars, downloads: live.downloads }, null, 2)}\n`);
 
@@ -988,20 +1123,22 @@ async function main() {
   for (const page of PAGES.filter((p) => p.setup || p.doc)) {
     const file = path.join(ROOT, page.file);
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, pageShell(page.doc ? "doc" : "setup"));
+    writeFileSync(file, pageShell(page));
   }
   for (const page of PAGES) {
     const file = path.join(ROOT, page.file);
     writeFileSync(file, renderPage(readFileSync(file, "utf8"), page, data));
   }
-  const today = new Date().toISOString().slice(0, 10);
-  writeFileSync(path.join(SITE, "sitemap.xml"), renderSitemap(PAGES, today));
+  writeFileSync(path.join(SITE, "sitemap.xml"), renderSitemap(PAGES));
+  writeFileSync(path.join(SITE, "install.md"), agentInstructions(readFileSync(path.join(ROOT, "docs/install-with-an-agent.md"), "utf8")));
   writeFileSync(path.join(SITE, "robots.txt"), renderRobots());
   writeFileSync(path.join(SITE, "llms.txt"), renderLlms(PAGES, data));
 
   const chrome = offline ? null : findChrome();
-  if (chrome) renderImages(chrome, data);
-  else if (!offline) warn("Chrome not found (set CHROME_PATH); keeping the existing images");
+  if (chrome) {
+    renderImages(chrome);
+    renderBanners(chrome);
+  } else if (!offline) warn("Chrome not found (set CHROME_PATH); keeping the existing images");
   const missing = PAGES.filter((p) => p.og && !existsSync(path.join(SITE, "og", `${p.og}.png`)));
   if (missing.length) throw new Error(`no Open Graph image for ${missing.map((p) => p.path).join(", ")}; run the build where Chrome is available`);
   console.log(`built ${PAGES.length} pages: version ${data.version}, ${data.toolCount} tools, stars ${live.stars ?? "unknown"}, downloads ${live.downloads ?? "unknown"}`);

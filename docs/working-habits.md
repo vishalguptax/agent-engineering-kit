@@ -4,6 +4,8 @@ Tool-level practices that support the kit's rules. They're for the person settin
 
 ## Workflow habits (from Boris Cherny, creator of Claude Code)
 
+These come from Boris's January 2026 posts. Boris has since changed some of them, such as plan mode: see [what changed](https://agentengineeringkit.vishalg.in/guides/boris-cherny-claude-code-setup/).
+
 - Start non-trivial work in plan mode (Claude Code: Shift+Tab twice). Review and edit the plan, then let the agent build.
 - Keep one shared instructions file (`AGENTS.md`) checked into git and maintained by the whole team. Add a line whenever the agent makes a mistake, and keep it small: everything in it is loaded into every session.
 - Turn workflows you repeat into skills and check them into git.

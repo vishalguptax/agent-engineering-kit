@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkSite } from "./check-site.mjs";
 import {
   PAGES,
   SITE_URL,
+  agentInstructions,
   applyLive,
   bakeValue,
   docBody,
@@ -192,7 +195,7 @@ test("renderHead has canonical, Open Graph, Twitter card and valid JSON-LD", () 
     } else if (page.guide || page.article) {
       assert.deepEqual(types, ["BreadcrumbList", "TechArticle", ...(page.faq ? ["FAQPage"] : [])], page.path);
     } else {
-      assert.deepEqual(types, ["BreadcrumbList"], page.path);
+      assert.deepEqual(types, ["BreadcrumbList", ...(page.faq ? ["FAQPage"] : [])], page.path);
     }
   }
 });
@@ -231,14 +234,187 @@ test("a guide's breadcrumbs run Home > Guides > the guide", () => {
   assert.deepEqual(crumbs, [`${SITE_URL}/`, `${SITE_URL}/guides/`, SITE_URL + guide.path]);
 });
 
-test("sitemap lists every indexable page with the build date, and parses as a urlset", () => {
-  const xml = renderSitemap(PAGES, "2026-10-09");
+test("sitemap lists every indexable page, dates only the guides, and parses as a urlset", () => {
+  const xml = renderSitemap(PAGES);
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  for (const page of PAGES.filter((p) => p.path !== "/404.html")) {
-    assert.ok(xml.includes(`<loc>${SITE_URL}${page.path}</loc>`), page.path);
-  }
   assert.doesNotMatch(xml, /404/);
-  assert.equal(xml.match(/<lastmod>2026-10-09<\/lastmod>/g).length, PAGES.length - 1);
+  const urls = Object.fromEntries([...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)].map((m) => [m[1], m[2]]));
+  for (const page of PAGES.filter((p) => p.path !== "/404.html")) {
+    assert.ok(SITE_URL + page.path in urls, page.path);
+    assert.equal(urls[SITE_URL + page.path], page.guide ? (page.guide.updated ?? page.guide.published) : undefined, `${page.path}: a date only where a real one exists`);
+  }
+});
+
+test("/install.md says exactly what docs/install-with-an-agent.md says, with links that work from anywhere", () => {
+  const source = read("docs/install-with-an-agent.md");
+  const served = read("site/install.md");
+  assert.equal(served, agentInstructions(source));
+  const withoutTargets = (md) => md.replace(/\]\([^)\s]+\)/g, "]()");
+  assert.equal(withoutTargets(served), withoutTargets(source));
+  const targets = [...served.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+  assert.ok(targets.length > 0, "the source has links to check");
+  for (const target of targets) assert.match(target, /^(https:\/\/|#)/);
+  for (const target of targets.filter((t) => t.includes("/agent-engineering-kit/main/"))) assert.ok(existsSync(path.join(ROOT, target.split("/agent-engineering-kit/main/")[1])), target);
+});
+
+test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
+  const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install the Agent Engineering Kit in this project\.[^<]*)<\/code>/)?.[1]);
+  assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\./);
+  assert.equal(prompts[0], prompts[1]);
+});
+
+test("setup pages name each tool properly and count the skills the Recommended preset installs", () => {
+  const manifest = JSON.parse(read("installer/kit.manifest.json"));
+  const skills = manifest.components.filter((c) => c.category === "Workflows/Skills" && manifest.presets.recommended.includes(c.id)).length;
+  for (const page of PAGES.filter((p) => p.setup)) {
+    const html = read(page.file);
+    assert.doesNotMatch(html, /best your/i, page.path);
+    const listed = html.match(/>(\d+) skills: /)?.[1];
+    assert.equal(listed, page.setup === "aider" ? undefined : String(skills), page.path);
+  }
+});
+
+for (const id of ["claude-code", "codex", "cursor"]) {
+  test(`/setup/${id}/ lists the files, output and contents of a real install`, () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "aek-setup-"));
+    const target = path.join(dir, "project");
+    const home = path.join(dir, "home");
+    mkdirSync(target);
+    mkdirSync(home);
+    try {
+      const run = spawnSync(process.execPath, [path.join(ROOT, "installer/dist/index.js"), "--target", target, "--tools", id, "--yes"], {
+        encoding: "utf8",
+        env: { ...process.env, HOME: home, USERPROFILE: home },
+      });
+      assert.equal(run.status, 0, run.stderr);
+      const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+      const html = read(`site/setup/${id}/index.html`);
+
+      const written = readdirSync(target, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.relative(target, path.join(entry.parentPath ?? entry.path, entry.name)).replaceAll("\\", "/"));
+      const listed = [...html.match(/<ul class="files">([\s\S]*?)<\/ul>/)[1].matchAll(/<code>(.*?)<\/code>/g)].map((m) => unescape(m[1]));
+      assert.deepEqual(listed.sort(), written.sort());
+
+      const output = unescape(html.match(/<pre data-output>([\s\S]*?)<\/pre>/)[1]).split("\n");
+      const printed = run.stdout.split(/\r?\n/);
+      const isMore = (line) => /^ *… \d+ more$/.test(line);
+      const places = output.filter((line) => line && !isMore(line)).map((line) => printed.indexOf(line));
+      assert.ok(places.every((place, i) => place > (places[i - 1] ?? -1)), "every line is one the installer printed, in the same order");
+      const fileLines = (lines) => lines.filter((line) => /^  [A-Z]+ /.test(line)).length;
+      assert.equal(Number(output.find(isMore).match(/\d+/)[0]), fileLines(printed.slice(printed.indexOf("Plan:"))) - fileLines(output));
+      assert.ok(output.some((l) => /^Done: \d+ file/.test(l)));
+
+      const excerpts = [...html.matchAll(/<pre data-file="([^"]+)">([\s\S]*?)<\/pre>/g)];
+      assert.ok(excerpts.length >= 3, "at least three file excerpts");
+      for (const [, file, text] of excerpts) {
+        const real = readFileSync(path.join(target, file), "utf8").replaceAll("\r\n", "\n");
+        const shown = unescape(text);
+        const start = shown.replace(/\n…$/, "");
+        assert.ok(start.length > 20 && real.startsWith(start), `${file} differs from what the installer writes`);
+        assert.equal(shown !== start, start !== real.trimEnd(), `${file}: a shortened excerpt ends in "…"`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+// People and search engines have these addresses. To retire one, add a redirect first.
+const PUBLIC_PATHS = [
+  "/",
+  "/agents/",
+  "/changelog/",
+  "/guides/",
+  "/guides/agents-md-vs-claude-md/",
+  "/guides/ai-code-review-agents/",
+  "/guides/ai-coding-agent-workflow/",
+  "/guides/ai-software-factory/",
+  "/guides/boris-cherny-claude-code-setup/",
+  "/guides/ci-gate/",
+  "/guides/format-on-edit-hooks/",
+  "/guides/how-to-use-ai-coding-agents/",
+  "/guides/stop-ai-agents-reading-env/",
+  "/guides/stop-ai-slop/",
+  "/guides/stop-ai-weakening-tests/",
+  "/guides/verify-ai-generated-code/",
+  "/how-it-works/",
+  "/install/",
+  "/rules/",
+  "/safety/",
+  "/setup/",
+  "/setup/aider/",
+  "/setup/amp/",
+  "/setup/antigravity/",
+  "/setup/augment/",
+  "/setup/claude-code/",
+  "/setup/cline/",
+  "/setup/codex/",
+  "/setup/copilot/",
+  "/setup/cursor/",
+  "/setup/gemini/",
+  "/setup/generic/",
+  "/setup/grok/",
+  "/setup/junie/",
+  "/setup/kilo/",
+  "/setup/kiro/",
+  "/setup/opencode/",
+  "/setup/warp/",
+  "/setup/windsurf/",
+  "/setup/zed/",
+  "/skills/",
+  "/start/",
+  "/tools/",
+];
+
+test("every published address still exists", () => {
+  assert.deepEqual(PUBLIC_PATHS.filter((address) => !PAGES.some((page) => page.path === address)), []);
+});
+
+test("the generic setup page reads as a sentence in its share title", () => {
+  const page = PAGES.find((p) => p.path === "/setup/generic/");
+  assert.doesNotMatch(page.ogTitle + page.llms, /The your/);
+  assert.doesNotMatch(read("site/llms.txt"), /The your/);
+});
+
+test("the home page's description counts the same tools as the page", () => {
+  const { description } = PAGES.find((p) => p.path === "/");
+  const [, named, more] = description.match(/^Set up (.+?) and (\d+) more/);
+  assert.equal(named.split(", ").length + Number(more), siteData().toolCount);
+});
+
+test("renderPage throws on a data-bake name it doesn't know, so a misspelled one can't keep an old number", () => {
+  const page = PAGES.find((p) => p.path === "/404.html");
+  const html = read(page.file).replace("</main>", '<b data-bake="skills-count">7</b></main>');
+  assert.throws(() => renderPage(html, page, siteData()), /skills-count/);
+});
+
+test("without app.js, a page falls back to its no-script layout, so the install panel can't get stuck", () => {
+  assert.match(read("site/install/index.html"), /<script type="module" src="\/app\.js" onerror="[^"]*classList\.remove\('js'\)">/);
+  for (const script of ["app.js", "home.js", "squares.js"]) assert.equal(spawnSync(process.execPath, ["--check", path.join(ROOT, "site", script)]).status, 0, script);
+});
+
+test("the built site has no broken links, duplicate titles, missing entries or leftovers of the old design", () => {
+  assert.deepEqual(checkSite(path.join(ROOT, "site")), []);
+});
+
+test("checkSite reports each kind of problem", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "aek-check-"));
+  try {
+    writeFileSync(path.join(dir, "index.html"), '<title>T</title><meta name="description" content="D"><h1>a</h1><h1>b</h1><a href="/gone/">x</a><a href="#nope">y</a><img src="/gone.png">');
+    writeFileSync(path.join(dir, "two.html"), `<title>T</title><meta name="description" content="${"D".repeat(156)}"><meta property="og:image" content="https://agentengineeringkit.vishalg.in/og/gone.png"><h1 id="a">a</h1><p id="a">Six skills</p><a href="/#elsewhere">z</a>`);
+    writeFileSync(path.join(dir, "style.css"), "a{src:url(/fonts/gone.woff2)}");
+    writeFileSync(path.join(dir, "site.webmanifest"), '{"icons":[{"src":"/icon-gone.png"}]}');
+    mkdirSync(path.join(dir, "changelog"));
+    writeFileSync(path.join(dir, "changelog", "index.html"), "six skills");
+    writeFileSync(path.join(dir, "sitemap.xml"), "");
+    writeFileSync(path.join(dir, "llms.txt"), "");
+    const problems = checkSite(dir).join("\n");
+    for (const expected of [/2 h1/, /\/gone\/ doesn't exist/, /#nope doesn't exist/, /\/gone\.png doesn't exist/, /sitemap\.xml/, /llms\.txt/, /same title/, /156 characters/, /"a" is used twice/, /\/#elsewhere doesn't exist/, /two\.html: still has .*six skills/, /og\/gone\.png doesn't exist/, /fonts\/gone\.woff2 doesn't exist/, /icon-gone\.png doesn't exist/]) assert.match(problems, expected);
+    assert.doesNotMatch(problems, /changelog\/index\.html: still has/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("robots.txt allows every crawler, names the AI crawlers and points at the sitemap", () => {
@@ -283,7 +459,7 @@ test("a failed image render warns per image and leaves the existing file as it w
       mkdirSync(path.join(out, "og"), { recursive: true });
       writeFileSync(path.join(out, "og", "home.png"), "old image");
       const warnings = [];
-      renderImages(chrome, siteData(), { outDir: out, report: (m) => warnings.push(m) });
+      renderImages(chrome, { outDir: out, report: (m) => warnings.push(m) });
       assert.equal(warnings.length, PAGES.filter((p) => p.og).length + 4, `Chrome ${label}: one warning per image`);
       assert.equal(readFileSync(path.join(out, "og", "home.png"), "utf8"), "old image", `Chrome ${label}: existing image kept`);
     }
@@ -300,6 +476,23 @@ test("every page file exists and carries the head, header and footer blocks", ()
   }
 });
 
+test("the README's banner has a light and a dark image that exist, at addresses npm can load too", () => {
+  const picture = read("README.md").match(/<picture>[\s\S]*?<\/picture>/)?.[0] ?? "";
+  const files = [...picture.matchAll(/(?:srcset|src)="https:\/\/raw\.githubusercontent\.com\/vishalguptax\/agent-engineering-kit\/main\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(files, [".github/assets/banner-dark.png", ".github/assets/banner-light.png"]);
+  assert.match(picture, /<source media="\(prefers-color-scheme: dark\)" srcset="[^"]*banner-dark\.png">/);
+  assert.match(picture, /alt="Agent Engineering Kit: the complete setup for AI coding agents"/);
+  for (const file of files) {
+    const png = readFileSync(path.join(ROOT, file));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2560, 800], file);
+    assert.ok(png.length < 300_000, `${file} is ${png.length} bytes`);
+  }
+});
+
+test("the README's sample output shows the current version", () => {
+  assert.ok(read("README.md").includes(`Agent Engineering Kit  ${JSON.parse(read("package.json")).version}`));
+});
+
 test("the npm package doesn't ship the site or the build script", () => {
   const pkg = JSON.parse(read("package.json"));
   for (const entry of pkg.files) assert.ok(!/^(site|scripts)\b/.test(entry), entry);
@@ -307,7 +500,7 @@ test("the npm package doesn't ship the site or the build script", () => {
 
 test("the Pages workflow deploys site/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);
