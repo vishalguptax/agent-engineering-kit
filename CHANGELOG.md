@@ -4,6 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). The kit version 
 
 ## 1.7.0 — 2026-12-25
 
+This release also brings everything in 1.6.0 and 1.5.1, which weren't published on their own: support for any project, and checks you can trust. See the [changelog](https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md).
+
 ### Hand over a whole task (levels 4 and 5)
 - **New `factory` skill, optional.** You approve a spec and get back a finished branch with evidence. It refuses to start if a "Done When" item has no check, and stops at anything a person must decide.
 - **Level 5, the black box,** lets work merge without a person reading the code, only in folders you open. GitHub enforces it through `CODEOWNERS` and a required CI gate, so the agent can't open a folder itself. It's off until you set it up.
