@@ -14,7 +14,7 @@ Update this table and the Build log after every slice. A new session starts at t
 | 3 | Deep setup pages | Done | "Site: real installer output on three setup pages" | New test runs the installer for each of the three tools and compares every file, printed line and excerpt; 50 of 50 site tests |
 | 4 | Guides | Done | "Site: four new guides" | All 28 outside links answer 200, and each quote was found on its source page; 44 pages, `check-site.mjs` finds no problems, no sideways overflow at 375 and 1024px |
 | 5 | README and banner | Done | "README: new opening and banner" | Banner tests seen failing first, then passing; both images under 200 kB; GitHub rendering previewed in light and dark; sample output taken from the real 1.7.1 quick setup |
-| 6 | Full check, owner's preview | To do | | |
+| 6 | Full check, owner's preview | Waiting for the owner | #7 | 57 of 57 site tests; Lighthouse mobile 100 in all four on five pages; four reviewers done and findings fixed. Needs the owner's yes |
 | 7 | Release and live check | To do | | |
 
 Status is one of: To do, Building, Done, Blocked (say why in the Build log).
@@ -194,3 +194,10 @@ None blocking.
   - Company results in the software factory guide are marked as their own accounts.
 - 2026-12-25, slice 5: README opens with the banner, the hero text and the agent prompt. The old sample said 26 files and 1.7.0; the real numbers are 33 and 1.7.1. The prompt keeps the GitHub link until `/install.md` is live.
 - 2026-12-25, prompt check: a fresh agent given only the new prompt, with a local address, reached the preview in a scratch project and wrote nothing.
+- 2026-12-26, slice 6: checked, simplified and reviewed (tests, silent failures, security, facts). Pull request #7.
+  - **Must-fix, fixed:** the generic setup page's share image said "The your coding agent setup".
+  - **Fixed:** if `app.js` failed to load, the install panel hid the npx command. A failed load now gives the no-script layout.
+  - **Fixed:** several pages said you see every change as a diff. The quick setup shows counts, and the changes on request, so the text now says that. The Safety page now says what the secret guard can't stop.
+  - **Tests added:** the 43 published addresses, each kind of problem `check-site.mjs` reports, unknown `data-bake` names, and stricter checks of the installer output. The Pages workflow now runs `check-site.mjs` before it deploys.
+  - **Left for the owner:** `installer/kit.manifest.json` says Windsurf gets the format hook and mentions "the verify skill". Both show on `/safety/`. The kit doesn't change in this plan.
+  - Three installer tests fail on Windows only (a missing `dash`, a line break in a folder name, a symlinked path). They failed before this branch too.
