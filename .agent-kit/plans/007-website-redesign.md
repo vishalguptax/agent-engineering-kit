@@ -12,8 +12,8 @@ Update this table and the Build log after every slice. A new session starts at t
 | 1 | Foundation and homepage | Done | "Site: new design" | Home matches the mockup at 375, 1024 and 1440px, light and dark; Lighthouse mobile 100 in all four; keyboard, no-JS and reduced motion checked |
 | 2 | Existing pages | Done | "Site: new design" | 47 of 47 site tests; `check-site.mjs` finds no problems; no sideways overflow on 40 pages at 375, 1024 and 1440px |
 | 3 | Deep setup pages | Done | "Site: real installer output on three setup pages" | New test runs the installer for each of the three tools and compares every file, printed line and excerpt; 50 of 50 site tests |
-| 4 | Guides | To do | | |
-| 5 | README and banner | To do | | |
+| 4 | Guides | Done | "Site: four new guides" | All 28 outside links answer 200, and each quote was found on its source page; 44 pages, `check-site.mjs` finds no problems, no sideways overflow at 375 and 1024px |
+| 5 | README and banner | Done | "README: new opening and banner" | Banner tests seen failing first, then passing; both images under 200 kB; GitHub rendering previewed in light and dark; sample output taken from the real 1.7.1 quick setup |
 | 6 | Full check, owner's preview | To do | | |
 | 7 | Release and live check | To do | | |
 
@@ -188,3 +188,9 @@ None blocking.
   - Tests changed only where the plan changes behavior: sitemap dates, `/install/` has an FAQ, `renderImages` lost an unused argument.
   - `build-site.mjs` finds Chrome on Windows too.
 - 2026-12-25, slice 3: the Claude Code, Codex and Cursor pages show every file, the installer's output and file excerpts, all taken from a real install at build time, so they can't go out of date. The docs list says "Get started", because Lighthouse marks "Start" as an unclear link (SEO 92 on two pages).
+- 2026-12-25, slice 4: four guides, linked from the homepage, `/guides/`, setup pages and docs.
+  - **Boris Cherny posted a new setup thread on 23 December 2026 that reverses much of the January one** (plan mode, terminal tabs, a list of allowed commands). The guide leads with December and shows January as what changed. `docs/working-habits.md` now says its list comes from January.
+  - The workflow guide follows a real run of the `feature` skill in an example project. An agent stood in for the person who approves, and the guide says so. The review found two bugs that 13 passing tests had missed.
+  - Company results in the software factory guide are marked as their own accounts.
+- 2026-12-25, slice 5: README opens with the banner, the hero text and the agent prompt. The old sample said 26 files and 1.7.0; the real numbers are 33 and 1.7.1. The prompt keeps the GitHub link until `/install.md` is live.
+- 2026-12-25, prompt check: a fresh agent given only the new prompt, with a local address, reached the preview in a scratch project and wrote nothing.

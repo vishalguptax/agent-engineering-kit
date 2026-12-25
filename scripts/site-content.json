@@ -6,7 +6,7 @@
     },
     {
       "q": "What is a good Claude Code setup?",
-      "a": "A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format."
+      "a": "A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format. [What it installs](/setup/claude-code/), and [what Claude Code’s creator does](/guides/boris-cherny-claude-code-setup/)."
     },
     {
       "q": "Does the same setup work for Codex and Cursor?",
@@ -14,11 +14,11 @@
     },
     {
       "q": "What is an AI software factory?",
-      "a": "A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way."
+      "a": "A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way. [Levels, evidence and how to start](/guides/ai-software-factory/)."
     },
     {
       "q": "How do I use AI coding agents properly?",
-      "a": "Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge."
+      "a": "Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge. [The habits](/guides/how-to-use-ai-coding-agents/), and [one change from plan to commit](/guides/ai-coding-agent-workflow/)."
     }
   ],
   "setupKeywords": {
@@ -306,10 +306,62 @@
       "file": "site/guides/index.html",
       "og": "guides",
       "nav": "Guides",
-      "title": "Guides: AGENTS.md, .env Safety and Hooks for AI Coding",
-      "description": "Practical guides for AI coding agents: which rules file each tool reads, keeping agents out of .env, and formatting every edit automatically.",
+      "title": "Guides: How to Work With AI Coding Agents",
+      "description": "Practical guides for AI coding agents: good habits, a workflow from plan to commit, review, .env safety, rules files, and software factories.",
       "ogTitle": "Guides for working with AI coding agents.",
       "llms": "Index of the guides."
+    },
+    {
+      "path": "/guides/how-to-use-ai-coding-agents/",
+      "file": "site/guides/how-to-use-ai-coding-agents/index.html",
+      "og": "guide-habits",
+      "parent": "/guides/",
+      "guide": {
+        "published": "2026-12-25"
+      },
+      "title": "How to Use AI Coding Agents Properly: The Habits That Work",
+      "description": "Say what done looks like, agree on a plan, keep changes small, ask for proof and read what you merge. Prompts and habits for any AI coding agent.",
+      "ogTitle": "How to use AI coding agents properly.",
+      "llms": "Habits for the person using an AI coding agent: clear requests, plans, small changes, proof, review, and a first week. Works without the kit."
+    },
+    {
+      "path": "/guides/ai-coding-agent-workflow/",
+      "file": "site/guides/ai-coding-agent-workflow/index.html",
+      "og": "guide-workflow",
+      "parent": "/guides/",
+      "guide": {
+        "published": "2026-12-25"
+      },
+      "title": "AI Coding Agent Workflow: One Change From Plan to Commit",
+      "description": "A real change followed from request to commit: the plan, the first failing test, the proof, the review and what it found, with the agent's actual output.",
+      "ogTitle": "An AI coding agent workflow, from plan to commit.",
+      "llms": "One real change followed through plan, build, verify, simplify, review and ship, with the actual plan, commands and output."
+    },
+    {
+      "path": "/guides/boris-cherny-claude-code-setup/",
+      "file": "site/guides/boris-cherny-claude-code-setup/index.html",
+      "og": "guide-boris",
+      "parent": "/guides/",
+      "guide": {
+        "published": "2026-12-25"
+      },
+      "title": "Boris Cherny's Claude Code Setup, From Their Own Posts",
+      "description": "How Claude Code's creator uses it as of December 2026, what changed since the January thread everyone copies, and how to do it in any AI coding tool.",
+      "ogTitle": "Boris Cherny's Claude Code setup, from their own posts.",
+      "llms": "Boris Cherny's Claude Code setup as of 23 December 2026, linked to their own posts, compared with the January 2026 thread, with steps for any tool. Not affiliated."
+    },
+    {
+      "path": "/guides/ai-software-factory/",
+      "file": "site/guides/ai-software-factory/index.html",
+      "og": "guide-factory",
+      "parent": "/guides/",
+      "guide": {
+        "published": "2026-12-25"
+      },
+      "title": "What Is an AI Software Factory? Levels, Evidence, a Start",
+      "description": "What an AI software factory is, the levels of handing work to agents, what Stripe, OpenAI and StrongDM report, what the evidence says, and how to start.",
+      "ogTitle": "What is an AI software factory?",
+      "llms": "What an AI software factory is, the levels of handing over work, what companies report, what independent evidence says, what stays with people, and how to start small."
     },
     {
       "path": "/guides/agents-md-vs-claude-md/",

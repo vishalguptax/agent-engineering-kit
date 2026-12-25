@@ -81,7 +81,7 @@
         <h2 id="separate">A verifier that didn’t write the code.</h2>
       <p>The kit’s <a href="/agents/#verifier"><code>verifier</code></a> sub-agent runs the checks in its own context and reports pass or fail with the real output; it reads and runs things but doesn’t edit code. The <code>verify-change</code> skill wraps it in the loop above, and the <code>feature</code> skill runs it before anything is called done. In tools without sub-agents, the agent follows the verifier’s instructions itself, in a separate pass.</p>
         <div class="prose">
-          <p>The rule that holds it together, from the kit’s always-on block: the report lists what changed, the commands run and their results, and anything not verified. “Without that evidence, it isn’t done.”</p>
+          <p>The rule that holds it together, from the kit’s always-on block: the report lists what changed, the commands run and their results, and anything not verified. “Without that evidence, it isn’t done.” <a href="/guides/ai-coding-agent-workflow/">See it in one real change.</a></p>
         </div>
       </section>
 

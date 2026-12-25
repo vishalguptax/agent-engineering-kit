@@ -3,21 +3,21 @@
 <head><!-- bake:head -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guides: AGENTS.md, .env Safety and Hooks for AI Coding</title>
-  <meta name="description" content="Practical guides for AI coding agents: which rules file each tool reads, keeping agents out of .env, and formatting every edit automatically.">
+  <title>Guides: How to Work With AI Coding Agents</title>
+  <meta name="description" content="Practical guides for AI coding agents: good habits, a workflow from plan to commit, review, .env safety, rules files, and software factories.">
   <link rel="canonical" href="https://agentengineeringkit.vishalg.in/guides/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Agent Engineering Kit">
   <meta property="og:url" content="https://agentengineeringkit.vishalg.in/guides/">
-  <meta property="og:title" content="Guides: AGENTS.md, .env Safety and Hooks for AI Coding">
-  <meta property="og:description" content="Practical guides for AI coding agents: which rules file each tool reads, keeping agents out of .env, and formatting every edit automatically.">
+  <meta property="og:title" content="Guides: How to Work With AI Coding Agents">
+  <meta property="og:description" content="Practical guides for AI coding agents: good habits, a workflow from plan to commit, review, .env safety, rules files, and software factories.">
   <meta property="og:image" content="https://agentengineeringkit.vishalg.in/og/guides.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Guides for working with AI coding agents.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Guides: AGENTS.md, .env Safety and Hooks for AI Coding">
-  <meta name="twitter:description" content="Practical guides for AI coding agents: which rules file each tool reads, keeping agents out of .env, and formatting every edit automatically.">
+  <meta name="twitter:title" content="Guides: How to Work With AI Coding Agents">
+  <meta name="twitter:description" content="Practical guides for AI coding agents: good habits, a workflow from plan to commit, review, .env safety, rules files, and software factories.">
   <meta name="twitter:image" content="https://agentengineeringkit.vishalg.in/og/guides.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0e100f" media="(prefers-color-scheme: dark)">
@@ -56,6 +56,10 @@
     <section class="section">
       <!-- bake:guide-list -->
       <div class="rows">
+        <article><h2><a href="/guides/how-to-use-ai-coding-agents/">How to use AI coding agents properly</a></h2><p>Say what done looks like, agree on a plan, keep changes small, ask for proof and read what you merge. Prompts and habits for any AI coding agent.</p></article>
+        <article><h2><a href="/guides/ai-coding-agent-workflow/">An AI coding agent workflow, from plan to commit</a></h2><p>A real change followed from request to commit: the plan, the first failing test, the proof, the review and what it found, with the agent's actual output.</p></article>
+        <article><h2><a href="/guides/boris-cherny-claude-code-setup/">Boris Cherny's Claude Code setup, from their own posts</a></h2><p>How Claude Code's creator uses it as of December 2026, what changed since the January thread everyone copies, and how to do it in any AI coding tool.</p></article>
+        <article><h2><a href="/guides/ai-software-factory/">What is an AI software factory?</a></h2><p>What an AI software factory is, the levels of handing work to agents, what Stripe, OpenAI and StrongDM report, what the evidence says, and how to start.</p></article>
         <article><h2><a href="/guides/agents-md-vs-claude-md/">AGENTS.md vs CLAUDE.md: which file each AI tool reads</a></h2><p>AGENTS.md, CLAUDE.md, GEMINI.md, copilot-instructions.md or Cursor rules? Which file each AI coding tool reads, and how to keep one source of truth.</p></article>
         <article><h2><a href="/guides/stop-ai-agents-reading-env/">Stop AI coding agents reading your .env</a></h2><p>Block Claude Code, Cursor, Gemini CLI and every other AI coding agent from reading .env files and secrets: the setting for each tool and what it misses.</p></article>
         <article><h2><a href="/guides/format-on-edit-hooks/">Format every file your AI agent edits</a></h2><p>Claude Code PostToolUse and Cursor hooks that run your own formatter after every AI edit (Prettier, Biome, ruff, gofmt), plus a fallback for other tools.</p></article>

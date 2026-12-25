@@ -388,6 +388,23 @@ test("every page file exists and carries the head, header and footer blocks", ()
   }
 });
 
+test("the README's banner has a light and a dark image that exist, at addresses npm can load too", () => {
+  const picture = read("README.md").match(/<picture>[\s\S]*?<\/picture>/)?.[0] ?? "";
+  const files = [...picture.matchAll(/(?:srcset|src)="https:\/\/raw\.githubusercontent\.com\/vishalguptax\/agent-engineering-kit\/main\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(files, [".github/assets/banner-dark.png", ".github/assets/banner-light.png"]);
+  assert.match(picture, /<source media="\(prefers-color-scheme: dark\)" srcset="[^"]*banner-dark\.png">/);
+  assert.match(picture, /alt="Agent Engineering Kit: the complete setup for AI coding agents"/);
+  for (const file of files) {
+    const png = readFileSync(path.join(ROOT, file));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2560, 800], file);
+    assert.ok(png.length < 300_000, `${file} is ${png.length} bytes`);
+  }
+});
+
+test("the README's sample output shows the current version", () => {
+  assert.ok(read("README.md").includes(`Agent Engineering Kit  ${JSON.parse(read("package.json")).version}`));
+});
+
 test("the npm package doesn't ship the site or the build script", () => {
   const pkg = JSON.parse(read("package.json"));
   for (const entry of pkg.files) assert.ok(!/^(site|scripts)\b/.test(entry), entry);

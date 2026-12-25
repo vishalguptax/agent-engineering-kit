@@ -113,7 +113,7 @@ For a change that spans repositories, make one plan per repository, and start wi
 
 ## How much to hand over
 
-People often describe AI coding in levels, from typing everything yourself to a "software factory". The kit works at level 3 unless you choose otherwise.
+People often describe AI coding in levels, from typing everything yourself to a "[software factory](https://agentengineeringkit.vishalg.in/guides/ai-software-factory/)". The kit works at level 3 unless you choose otherwise.
 
 | Level | You | The agent | With the kit |
 |---|---|---|---|

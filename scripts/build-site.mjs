@@ -219,7 +219,7 @@ function renderInline(text) {
 }
 
 function resolveLink(href) {
-  if (/^(https?:|mailto:|#)/.test(href)) return href;
+  if (/^(https?:|mailto:|#|\/)/.test(href)) return href;
   return `${GITHUB}/blob/main/${href.replace(/^(\.\.\/)+/, "")}`;
 }
 
@@ -353,7 +353,7 @@ export function siteData(live = {}) {
 const faqAnswer = (item, data) => item.a.replace(/\{toolCount\}/g, String(data.toolCount));
 const faqOf = (page) => (typeof page.faq === "function" ? page.faq() : page.faq) ?? [];
 const crumbName = (page) => page.nav ?? page.ogTitle.replace(/\.$/, "");
-const plain = (md) => md.replace(/`([^`]+)`/g, "$1");
+const plain = (md) => md.replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
 
 // ---------- head, header, footer ----------
 
@@ -773,7 +773,7 @@ function setupBody(id, data, page) {
     <section class="section">
       <h2 id="use">Use it</h2>${use ? `
       <ol class="steps-list">${use.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
-      <p>${use ? `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>` : id === "aider" ? "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks." : `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`}</p>
+      <p>${use ? `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a> New to this? See <a href="/guides/how-to-use-ai-coding-agents/">how to work with an agent</a> and <a href="/guides/ai-coding-agent-workflow/">one change from plan to commit</a>.${id === "claude-code" ? ` Or see <a href="/guides/boris-cherny-claude-code-setup/">how Claude Code’s creator uses it</a>.` : ""}` : id === "aider" ? "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks." : `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`}</p>
       <p class="quiet-text">Checked against ${escapeHtml(name)}’s docs on ${escapeHtml(tool.checked)}: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(", ")}</p>
     </section>
     `;
@@ -1024,14 +1024,15 @@ const fontFaces = () =>
     .join("");
 
 /** The site's look for a picture: its colors, type, the tick, and squares falling into order along the bottom. */
-function pictureHtml({ width, height, css, body, fieldHeight }) {
+function pictureHtml({ width, height, css, body, fieldHeight, dark = false }) {
+  const [paper, ink, green, glow] = dark ? ["#0d1110", "#eef2f0", "#34d58a", "52 213 138/.12"] : ["#fff", "#101312", "#00965a", "0 150 90/.13"];
   return `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces()}
 *{box-sizing:border-box;margin:0}
-body{position:relative;width:${width}px;height:${height}px;overflow:hidden;background:#fff;color:#101312;font-family:"Instrument Sans";-webkit-font-smoothing:antialiased}
-svg{display:block;fill:#101312}svg .a{fill:#00965a}
+body{position:relative;width:${width}px;height:${height}px;overflow:hidden;background:${paper};color:${ink};font-family:"Instrument Sans";-webkit-font-smoothing:antialiased}
+svg{display:block;fill:${ink}}svg .a{fill:${green}}
 h1{font-weight:600;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
 .field{position:absolute;inset:auto 0 0;width:100%;height:${fieldHeight}px}
-.glow{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgb(0 150 90/.13))}
+.glow{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgb(${glow}))}
 ${css}</style></head><body><div class="glow"></div>
 <svg class="field" viewBox="0 0 ${FIELD.width} ${FIELD.height}" preserveAspectRatio="xMidYMax slice">${fieldSvg()}</svg>
 ${body}</body></html>`;
@@ -1048,6 +1049,20 @@ h1{position:absolute;left:72px;top:158px;max-width:940px;font-size:${page.ogTitl
   });
 }
 
+/** The README's banner. It names no version, count or number, so it can't go out of date. */
+function bannerHtml(dark) {
+  return pictureHtml({
+    width: 2560,
+    height: 800,
+    fieldHeight: 462,
+    dark,
+    css: `.field{left:auto;right:0;width:1980px;height:462px}
+.brand{position:absolute;left:150px;top:112px;display:flex;align-items:center;gap:30px;font-size:58px;font-weight:600}.brand svg{width:92px}
+h1{position:absolute;left:150px;top:240px;font-size:132px}`,
+    body: `<div class="brand">${iconSvg("tick")}Agent Engineering Kit</div><h1>The complete setup<br>for AI coding agents.</h1>`,
+  });
+}
+
 /** Icons of 180px and up are home-screen icons, which platforms show on an opaque square. */
 function iconHtml(size) {
   const svg = readFileSync(path.join(SITE, "favicon.svg"), "utf8");
@@ -1058,13 +1073,24 @@ function iconHtml(size) {
 
 /** Renders every OG image and icon PNG into outDir. A failed job warns and leaves that file as it was. */
 export function renderImages(chrome, { outDir = SITE, report = warn } = {}) {
-  const jobs = [
+  render(chrome, outDir, report, [
     ...PAGES.filter((p) => p.og).map((p) => [ogHtml(p), `og/${p.og}.png`, 1200, 630]),
     [iconHtml(32), "favicon-32.png", 32, 32],
     [iconHtml(180), "apple-touch-icon.png", 180, 180],
     [iconHtml(192), "icon-192.png", 192, 192],
     [iconHtml(512), "icon-512.png", 512, 512],
-  ];
+  ]);
+}
+
+export function renderBanners(chrome, { outDir = path.join(ROOT, ".github", "assets"), report = warn } = {}) {
+  mkdirSync(outDir, { recursive: true });
+  render(chrome, outDir, report, [
+    [bannerHtml(false), "banner-light.png", 2560, 800],
+    [bannerHtml(true), "banner-dark.png", 2560, 800],
+  ]);
+}
+
+function render(chrome, outDir, report, jobs) {
   for (const [html, out, w, h] of jobs) {
     try {
       screenshot(chrome, html, path.join(outDir, out), w, h);
@@ -1099,8 +1125,10 @@ async function main() {
   writeFileSync(path.join(SITE, "llms.txt"), renderLlms(PAGES, data));
 
   const chrome = offline ? null : findChrome();
-  if (chrome) renderImages(chrome);
-  else if (!offline) warn("Chrome not found (set CHROME_PATH); keeping the existing images");
+  if (chrome) {
+    renderImages(chrome);
+    renderBanners(chrome);
+  } else if (!offline) warn("Chrome not found (set CHROME_PATH); keeping the existing images");
   const missing = PAGES.filter((p) => p.og && !existsSync(path.join(SITE, "og", `${p.og}.png`)));
   if (missing.length) throw new Error(`no Open Graph image for ${missing.map((p) => p.path).join(", ")}; run the build where Chrome is available`);
   console.log(`built ${PAGES.length} pages: version ${data.version}, ${data.toolCount} tools, stars ${live.stars ?? "unknown"}, downloads ${live.downloads ?? "unknown"}`);
