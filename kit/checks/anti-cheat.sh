@@ -5,6 +5,7 @@
 #
 #   sh .agent-kit/anti-cheat.sh            look at all uncommitted changes
 #   sh .agent-kit/anti-cheat.sh --staged   look at what is about to be committed
+#   sh .agent-kit/anti-cheat.sh --base <commit> <allow file>   look at everything since that commit (check.sh --base)
 #
 # When one is intended, say so where a reviewer will see it:
 #   - a line: add "agent-kit: allow" and the reason to it, e.g. // @ts-ignore agent-kit: allow (the library's types are wrong)
@@ -12,17 +13,26 @@
 set -u
 
 staged=0
-[ "${1:-}" = "--staged" ] && staged=1
-root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-cd "$root" || exit 1
+since=""
+allow=.agent-kit/anti-cheat.allow
+case "${1:-}" in
+  --staged) staged=1 ;;
+  --base)
+    since=$2
+    allow=$3
+    ;;
+esac
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+# check.sh starts this in the kit's folder, which in a monorepo can be a package; otherwise use the repository root.
+if [ ! -d .agent-kit ]; then cd "$(git rev-parse --show-toplevel)" || exit 1; fi
 failed=0
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
 # Compare with the last commit, or with git's empty tree before the first one.
-base=$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)
+base=${since:-$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)}
 changes() {
-  if [ "$staged" -eq 1 ]; then git diff --cached "$@"; else git diff "$base" "$@"; fi
+  if [ "$staged" -eq 1 ]; then git diff --relative --cached "$@"; else git diff --relative "$base" "$@"; fi
 }
 
 # Collect what git reports first: a listing git can't produce must not pass as "nothing added".
@@ -82,12 +92,12 @@ while IFS= read -r file; do
     *) continue ;;
   esac
   allowed=0
-  if [ -f .agent-kit/anti-cheat.allow ]; then
+  if [ -f "$allow" ]; then
     while IFS= read -r pattern || [ -n "$pattern" ]; do
       case "$pattern" in '' | '#'*) continue ;; esac
       # shellcheck disable=SC2254 # the pattern is meant to be a glob
       case "$file" in $pattern) allowed=1 ;; esac
-    done < .agent-kit/anti-cheat.allow
+    done < "$allow"
   fi
   if [ "$allowed" -eq 0 ]; then
     echo "anti-cheat: deleted test file: $file (if it moved, git add both paths)"

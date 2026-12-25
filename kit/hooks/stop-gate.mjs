@@ -2,7 +2,8 @@
 // Agent Engineering Kit — stop-gate hook.
 // When the agent is about to finish, runs `sh .agent-kit/check.sh` and, if it fails, tells the agent to keep going
 // with the failure summary. Gives up (and says so loudly) after 3 blocks in a row, so it can never loop forever.
-// Only checks when the working tree changed since the last result, so a question-and-answer turn costs nothing.
+// Only checks when the working tree changed since the last result, or the agent committed since the last stop, so a
+// question-and-answer turn costs nothing.
 // Usage: node .agent-kit/stop-gate.mjs --from <tool>   (the tool's stop-hook JSON arrives on stdin)
 // Anything unexpected (another tool's payload, no checks, no git) allows the stop: it exits 0 with no output.
 import { spawnSync } from "node:child_process";
@@ -87,14 +88,19 @@ function main() {
 
   const root = projectRoot(tool.root(payload));
   if (!root || !existsSync(path.join(root, ".agent-kit/check.sh"))) return;
-  const fingerprint = treeFingerprint(root);
-  if (fingerprint === null) return;
-
   const store = stateStore(root);
+  const head = headCommit(root);
+  const fingerprint = treeFingerprint(root) ?? newCommitFingerprint(root, head, store.read());
+  if (fingerprint === null) {
+    // Remember where a clean tree was, so a commit the agent makes later is recognised as new work.
+    if (head && existsSync(path.join(root, ".agent-kit/checks.conf")) && store.read().head !== head) store.write({ ...store.read(), head });
+    return;
+  }
+
   // Several tools read each other's hook files, so two copies can run for one stop: the second steps aside.
   if (!store.lock()) return;
   try {
-    gate(tool, payload, root, fingerprint, store);
+    gate(tool, payload, root, fingerprint, { ...store, write: (state) => store.write({ ...state, head }), get writable() { return store.writable; } });
   } finally {
     store.unlock();
   }
@@ -102,7 +108,7 @@ function main() {
 
 function gate(tool, payload, root, fingerprint, store) {
   const state = store.read();
-  if (state.fingerprint === fingerprint && (state.result === "pass" || state.result === "gave-up")) return;
+  if (state.fingerprint === fingerprint && ["pass", "gave-up", "unchecked"].includes(state.result)) return;
   // Without a place to keep count, the tool's own "already continued" flag is the loop guard.
   if (!store.writable && tool.isContinuation(payload)) return;
 
@@ -112,6 +118,16 @@ function gate(tool, payload, root, fingerprint, store) {
     const why = check.error?.code === "ETIMEDOUT" || check.status === null ? `they took longer than ${CHECK_TIMEOUT_MS / 1000} s` : `${check.error?.code ?? "unknown error"}`;
     warn(`couldn't run the project's checks (${why}), so this stop was allowed and the work is NOT verified.`);
     if (tool.gaveUp) print(tool.gaveUp(`Agent Engineering Kit stop-gate couldn't run the project's checks (${why}). Tell the user the work is NOT verified.`));
+    return;
+  }
+  if (check.status === 0 && /^nothing was checked: /m.test(check.stdout)) {
+    // Not a pass. Said once, then again only after a real result, so it doesn't repeat on every turn.
+    const message = check.stdout.trim();
+    if (state.result !== "unchecked") {
+      warn(`${message}. This work is NOT verified by the gate.`);
+      if (tool.gaveUp) print(tool.gaveUp(`Agent Engineering Kit stop-gate: ${message}. This work is NOT verified by the gate.`));
+    }
+    store.write({ fingerprint, result: "unchecked", blocks: 0 });
     return;
   }
   if (check.status === 0) {
@@ -131,11 +147,33 @@ function gate(tool, payload, root, fingerprint, store) {
   print(tool.block(`The project's checks fail (sh .agent-kit/check.sh), so the work isn't done. Fix the cause, not the checks, then finish. (stop-gate block ${blocks} of ${MAX_BLOCKS})${last}\n${summary}`));
 }
 
-/** The git top level of the folder the tool reports, or null when there is none. */
+/**
+ * The folder the kit is installed in: the nearest one with .agent-kit/, from the folder the tool reports up to the git
+ * top level (in a monorepo it can be a package). Null outside git.
+ */
 function projectRoot(start) {
   if (typeof start !== "string" || start === "" || !existsSync(start)) return null;
-  const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: start, encoding: "utf8" });
-  return top.status === 0 ? realpathSync(top.stdout.trim()) : null;
+  const git = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: start, encoding: "utf8" });
+  if (git.status !== 0) return null;
+  const top = realpathSync(git.stdout.trim());
+  let dir = realpathSync(start);
+  while (dir !== top && !existsSync(path.join(dir, ".agent-kit")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  return dir;
+}
+
+function headCommit(root) {
+  const head = spawnSync("git", ["rev-parse", "--verify", "-q", "HEAD"], { cwd: root, encoding: "utf8" });
+  return head.status === 0 ? head.stdout.trim() : undefined;
+}
+
+/**
+ * For a clean tree: a fingerprint when HEAD is a commit made here since the last stop, else null. The reflog tells a
+ * commit from a pull or a branch switch, whose code isn't the agent's to fix.
+ */
+function newCommitFingerprint(root, head, state) {
+  if (!head || !state.head || state.head === head) return null;
+  const last = spawnSync("git", ["reflog", "-1", "--format=%gs"], { cwd: root, encoding: "utf8" });
+  return last.status === 0 && last.stdout.startsWith("commit") ? `commit-${head}` : null;
 }
 
 /**
@@ -144,11 +182,11 @@ function projectRoot(start) {
  */
 function treeFingerprint(root) {
   const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  const status = git("status", "--porcelain", "--untracked-files=all");
+  const status = git("status", "--porcelain", "--untracked-files=all", "--", ".");
   if (status.status !== 0 || status.stdout.trim() === "") return null;
   // Before the first commit there's no HEAD: compare with git's empty tree.
   const head = git("rev-parse", "--verify", "-q", "HEAD");
-  const diff = git("diff", head.status === 0 ? "HEAD" : EMPTY_TREE, "--no-ext-diff", "--binary");
+  const diff = git("diff", head.status === 0 ? "HEAD" : EMPTY_TREE, "--no-ext-diff", "--binary", "--", ".");
   if (diff.status !== 0) return `unknown-${Date.now()}`;
   const hash = createHash("sha256").update(status.stdout).update(diff.stdout);
   for (const file of git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0").filter(Boolean)) {
@@ -205,8 +243,9 @@ function stateStore(root) {
         const data = JSON.parse(readFileSync(file, "utf8"));
         return {
           fingerprint: typeof data.fingerprint === "string" ? data.fingerprint : undefined,
-          result: ["pass", "fail", "gave-up"].includes(data.result) ? data.result : undefined,
+          result: ["pass", "fail", "gave-up", "unchecked"].includes(data.result) ? data.result : undefined,
           blocks: Number.isInteger(data.blocks) && data.blocks >= 0 ? data.blocks : 0,
+          head: typeof data.head === "string" ? data.head : undefined,
         };
       } catch {
         return {};

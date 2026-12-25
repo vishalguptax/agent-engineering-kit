@@ -134,12 +134,15 @@ function detectFrontend(dir) {
         return false;
     }
 }
+/** The test script `npm init` writes: it always fails, so it's not a check anyone chose. */
+const NPM_PLACEHOLDER = /no test specified.*exit 1/;
 export function projectScripts(target) {
     const scripts = new Map();
     const packageJson = readTargetFile(target, "package.json");
     if (packageJson !== null) {
         try {
-            const names = Object.keys(JSON.parse(packageJson).scripts ?? {});
+            const entries = Object.entries(JSON.parse(packageJson).scripts ?? {});
+            const names = entries.filter(([, command]) => !NPM_PLACEHOLDER.test(String(command))).map(([name]) => name);
             const manager = packageManager(target.root) ?? "npm";
             const run = manager === "npm" || manager === "bun" ? `${manager} run` : manager;
             for (const name of names)
@@ -153,6 +156,7 @@ export function projectScripts(target) {
     const makeTargets = makefile === null ? [] : [...new Set([...makefile.matchAll(/^([A-Za-z0-9][\w-]*):(?!=)/gm)].map((m) => m[1]))];
     return { scripts, makeTargets };
 }
+/** The JS package manager, from the lockfile; null if there is none. */
 export function packageManager(dir) {
     return LOCKFILES.find(([file]) => existsSync(path.join(dir, file)))?.[1] ?? null;
 }

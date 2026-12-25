@@ -163,7 +163,6 @@ function detectFrontend(dir: string): boolean {
   }
 }
 
-/** The JS package manager, from the lockfile; null if there is none. */
 /** The project's runnable commands: package.json scripts (with the right package manager) and Makefile targets. */
 export interface ProjectScripts {
   /** Script name → the command that runs it, e.g. "test" → "pnpm test". */
@@ -171,12 +170,16 @@ export interface ProjectScripts {
   makeTargets: string[];
 }
 
+/** The test script `npm init` writes: it always fails, so it's not a check anyone chose. */
+const NPM_PLACEHOLDER = /no test specified.*exit 1/;
+
 export function projectScripts(target: Target): ProjectScripts {
   const scripts = new Map<string, string>();
   const packageJson = readTargetFile(target, "package.json");
   if (packageJson !== null) {
     try {
-      const names = Object.keys((JSON.parse(packageJson) as { scripts?: Record<string, string> }).scripts ?? {});
+      const entries = Object.entries((JSON.parse(packageJson) as { scripts?: Record<string, string> }).scripts ?? {});
+      const names = entries.filter(([, command]) => !NPM_PLACEHOLDER.test(String(command))).map(([name]) => name);
       const manager = packageManager(target.root) ?? "npm";
       const run = manager === "npm" || manager === "bun" ? `${manager} run` : manager;
       for (const name of names) scripts.set(name, `${run} ${name}`);
@@ -189,6 +192,7 @@ export function projectScripts(target: Target): ProjectScripts {
   return { scripts, makeTargets };
 }
 
+/** The JS package manager, from the lockfile; null if there is none. */
 export function packageManager(dir: string): string | null {
   return LOCKFILES.find(([file]) => existsSync(path.join(dir, file)))?.[1] ?? null;
 }

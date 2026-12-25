@@ -2,6 +2,25 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.5.1 — 2026-12-25
+
+### Checks you can trust
+Tested on 23 kinds of project, the checks could pass without checking anything. These are fixed:
+- **No commands set up is no longer a pass.** `check.sh` says "nothing was checked", and the stop-gate tells you once that the work isn't verified. Neither blocks you.
+- **The kit works in a monorepo package.** Installed in a subfolder such as `apps/web`, the checks, anti-cheat, stop-gate and continuous checks now find their own folder, and the suggested pre-commit line has the right path. Before, they looked only at the repository root and did nothing.
+- **Work the agent commits is still checked.** The stop-gate now runs when the agent has committed since its last stop. Pulls and branch switches don't count.
+- **`npm init`'s placeholder test is never suggested as a check.** It always fails, so it blocked the first commit of a new project.
+
+### A gate the agent can't edit
+- **`check.sh --base <ref>`** checks everything a branch changed, committed or not. It takes the commands, the protected list and anti-cheat from the base branch, and fails when the branch changes the gate's own files until a person allows it. If nothing was checked, it fails.
+- **New guide: [Run the gate in CI](docs/ci-gate.md)**, with a GitHub Actions workflow.
+
+### Monorepo checks
+- `checks.conf` sections can be limited to a folder: `[gate apps/web]` runs its commands inside `apps/web`, only when something in it changed. `[gate apps/web packages/ui]` also runs them when `packages/ui` changed. Existing files work as before.
+
+### Docs
+- Corrected statements left over from older versions: the browser installer, a missing `DESIGN.md`, and format-on-edit for Windsurf.
+
 ## 1.5.0 — 2026-12-25
 
 ### The agent remembers how to verify your project

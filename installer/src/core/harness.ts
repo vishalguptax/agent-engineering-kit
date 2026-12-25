@@ -24,7 +24,7 @@ export const HARNESS_DEFAULTS = Object.fromEntries(SETTINGS.map((key) => [key, H
 /** Components that read the Profile; the installer pre-fills it only when one of them is selected. */
 export const PROFILE_READERS = ["harness-setup", "kickoff", "sense-hook"];
 
-/** Validated answers from an untrusted object (the GUI's request), with defaults for the ones left out. */
+/** Validated answers from an untrusted object , with defaults for the ones left out. */
 export function harnessAnswers(value: unknown): HarnessAnswers {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("The Harness Profile must be an object.");
   const answers: Record<string, string> = { ...HARNESS_DEFAULTS };

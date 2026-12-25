@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.5.0</span></li>
+        <li>Edition <span data-bake="version">1.5.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -68,11 +68,33 @@
     <div class="page-head">
       <p class="label">Changelog</p>
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.5.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.5.1</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-5-1">1.5.1 <span class="date">2026-12-25</span></h2>
+<h3>Checks you can trust</h3>
+<p>Tested on 23 kinds of project, the checks could pass without checking anything. These are fixed:</p>
+<ul>
+<li><strong>No commands set up is no longer a pass.</strong> <code>check.sh</code> says &quot;nothing was checked&quot;, and the stop-gate tells you once that the work isn't verified. Neither blocks you.</li>
+<li><strong>The kit works in a monorepo package.</strong> Installed in a subfolder such as <code>apps/web</code>, the checks, anti-cheat, stop-gate and continuous checks now find their own folder, and the suggested pre-commit line has the right path. Before, they looked only at the repository root and did nothing.</li>
+<li><strong>Work the agent commits is still checked.</strong> The stop-gate now runs when the agent has committed since its last stop. Pulls and branch switches don't count.</li>
+<li><strong><code>npm init</code>'s placeholder test is never suggested as a check.</strong> It always fails, so it blocked the first commit of a new project.</li>
+</ul>
+<h3>A gate the agent can't edit</h3>
+<ul>
+<li><strong><code>check.sh --base &lt;ref&gt;</code></strong> checks everything a branch changed, committed or not. It takes the commands, the protected list and anti-cheat from the base branch, and fails when the branch changes the gate's own files until a person allows it. If nothing was checked, it fails.</li>
+<li><strong>New guide: <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/docs/ci-gate.md">Run the gate in CI</a></strong>, with a GitHub Actions workflow.</li>
+</ul>
+<h3>Monorepo checks</h3>
+<ul>
+<li><code>checks.conf</code> sections can be limited to a folder: <code>[gate apps/web]</code> runs its commands inside <code>apps/web</code>, only when something in it changed. <code>[gate apps/web packages/ui]</code> also runs them when <code>packages/ui</code> changed. Existing files work as before.</li>
+</ul>
+<h3>Docs</h3>
+<ul>
+<li>Corrected statements left over from older versions: the browser installer, a missing <code>DESIGN.md</code>, and format-on-edit for Windsurf.</li>
+</ul>
 <h2 id="v1-5-0">1.5.0 <span class="date">2026-12-25</span></h2>
 <h3>The agent remembers how to verify your project</h3>
 <ul>

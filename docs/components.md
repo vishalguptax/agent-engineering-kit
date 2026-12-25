@@ -229,7 +229,7 @@ Dependencies are added automatically; required components are always installed.
 
 `checks` · Runs your project's checks before every commit, whichever AI tool (or person) made the change.
 
-- **What it is:** A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead.
+- **What it is:** A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says "nothing was checked", never "passed". With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).
 - **When it's used:** On every git commit, and whenever the verify skill runs.
 - **Example:** `git commit → "check test: npm test … FAILED" → the commit is stopped until the tests pass.`
 - **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
@@ -250,7 +250,7 @@ Dependencies are added automatically; required components are always installed.
 
 `stop-gate` · Keeps the agent working while the project's checks fail, instead of letting it say "done".
 
-- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, so a question-and-answer turn costs nothing.
+- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.
 - **When it's used:** Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.
 - **Example:** `The agent says it's done → the tests fail → "The project's checks fail … (stop-gate block 1 of 3)" → it fixes the test and finishes.`
 - **Also installs:** Pre-commit checks

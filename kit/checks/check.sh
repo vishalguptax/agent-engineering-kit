@@ -5,29 +5,46 @@
 #
 #   sh .agent-kit/check.sh                    check all uncommitted changes (the verify skill and the stop-gate run this)
 #   sh .agent-kit/check.sh --staged           check what is about to be committed (the pre-commit hook runs this)
-#   sh .agent-kit/check.sh --fast [file ...]  run only the [fast] checks, on these files (paths from the project root)
+#   sh .agent-kit/check.sh --fast [file ...]  run only the [fast] checks, on these files (paths from the kit's folder)
+#   sh .agent-kit/check.sh --base <ref>       check everything since the branch left <ref>, committed or not (for CI)
 #
 # checks.conf has two tiers: [fast] (lint, type-check: seconds) and [gate] (tests, build). Lines before any section
 # header are [gate], so a file without headers runs as it always has. A full run does [fast], then [gate].
+# In a monorepo, [gate apps/web] runs its commands inside apps/web, and only when something in it changed;
+# [gate apps/web packages/ui] also runs them when packages/ui changed. Folder names can't contain spaces.
 # In a command, {files} becomes the files given to --fast, or "." (the whole project) when there are none; each
 # file is passed as its own argument, so quoting it ("{files}") or not makes no difference.
 #
+# --base is the gate the branch can't edit: the commands, the protected list and anti-cheat come from <ref>, and a
+# change to any of the gate's own files fails until a person allows it (--allow-gate-changes).
+#
 # Exits 0 when everything passes, 1 otherwise, 2 on bad arguments. A failure prints its command and output; success
-# is one line, so a passing run costs an agent almost no context.
+# is one line, so a passing run costs an agent almost no context. When no command ran, it says "nothing was checked":
+# that isn't a pass, and with --base it fails.
 set -u
 
 # Options are taken out of the arguments; the files stay in "$@" and reach each command as its own arguments,
 # never as command text, so a file name can't run commands.
 staged=0
 fast=0
+base_ref=""
+want_ref=0
+allow_gate=0
 count=$#
 while [ "$count" -gt 0 ]; do
   arg=$1
   shift
   count=$((count - 1))
+  if [ "$want_ref" -eq 1 ]; then
+    base_ref=$arg
+    want_ref=0
+    continue
+  fi
   case "$arg" in
     --staged) staged=1 ;;
     --fast) fast=1 ;;
+    --base) want_ref=1 ;;
+    --allow-gate-changes) allow_gate=1 ;;
     -*)
       echo "check.sh: unknown option $arg"
       exit 2
@@ -40,27 +57,133 @@ if [ "$#" -gt 0 ] && [ "$fast" -eq 0 ]; then
   exit 2
 fi
 
-root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd)
+if [ "$want_ref" -eq 1 ]; then
+  echo "check.sh: --base needs a branch or commit, e.g. --base origin/main"
+  exit 2
+fi
+case "$base_ref" in
+  -*)
+    echo "check.sh: $base_ref isn't a branch or commit"
+    exit 2
+    ;;
+esac
+if [ -n "$base_ref" ] && [ $((staged + fast)) -gt 0 ]; then
+  echo "check.sh: --base can't be combined with --staged or --fast"
+  exit 2
+fi
+if [ "$allow_gate" -eq 1 ] && [ -z "$base_ref" ]; then
+  echo "check.sh: --allow-gate-changes needs --base"
+  exit 2
+fi
+
+# Git gives hooks paths relative to the folder it started in; keep them valid after the cd below.
+case "${GIT_DIR:-/}" in /* | [A-Za-z]:*) ;; *) GIT_DIR=$(pwd)/$GIT_DIR && export GIT_DIR ;; esac
+case "${GIT_INDEX_FILE:-/}" in /* | [A-Za-z]:*) ;; *) GIT_INDEX_FILE=$(pwd)/$GIT_INDEX_FILE && export GIT_INDEX_FILE ;; esac
+case "${GIT_WORK_TREE:-/}" in /* | [A-Za-z]:*) ;; *) GIT_WORK_TREE=$(pwd)/$GIT_WORK_TREE && export GIT_WORK_TREE ;; esac
+
+# The folder the kit is installed in: this script's own, or (for a copy run from elsewhere, as in CI) the nearest one
+# with .agent-kit/, from here up to the repository root. In a monorepo that can be a package, not the root.
+find_root() {
+  here=$(cd "$(dirname "$0")" && pwd)
+  case "$here" in
+    */.agent-kit)
+      printf '%s\n' "${here%/.agent-kit}"
+      return
+      ;;
+  esac
+  dir=$(pwd -P)
+  top=$(git rev-parse --show-toplevel 2>/dev/null) || top=$dir
+  while [ "$dir" != "$top" ] && [ "$dir" != / ] && [ ! -d "$dir/.agent-kit" ]; do dir=$(dirname "$dir"); done
+  if [ -d "$dir/.agent-kit" ]; then printf '%s\n' "$dir"; else printf '%s\n' "$top"; fi
+}
+root=$(find_root)
 cd "$root" || exit 1
 failed=0
 passed=""
+skipped=""
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
+in_git=0
+git rev-parse --git-dir >/dev/null 2>&1 && in_git=1
+
+conf=.agent-kit/checks.conf
+protected=.agent-kit/protected
+anti_cheat=.agent-kit/anti-cheat.sh
+base=""
+if [ -n "$base_ref" ]; then
+  if ! tip=$(git rev-parse --verify -q "$base_ref^{commit}"); then
+    echo "check.sh: can't find $base_ref (in CI, fetch the full history first, e.g. fetch-depth: 0)"
+    exit 2
+  fi
+  if ! base=$(git merge-base "$tip" HEAD); then
+    echo "check.sh: $base_ref and this branch share no history here (in CI, fetch the full history first, e.g. fetch-depth: 0)"
+    exit 2
+  fi
+fi
+
+# With --base: the file as it is in <ref>, so the branch can't loosen its own gate.
+from_ref() {
+  git show "$tip:./$1" > "$2" 2>/dev/null
+}
 
 changed_files() {
-  if [ "$staged" -eq 1 ]; then
-    git diff --cached --name-only --diff-filter=ACMRD
+  if [ -n "$base" ]; then
+    git -c core.quotePath=false diff --relative --name-only "$base" && git -c core.quotePath=false ls-files --others --exclude-standard
+  elif [ "$staged" -eq 1 ]; then
+    git -c core.quotePath=false diff --relative --cached --name-only --diff-filter=ACMRD
   else
     # Before the first commit there's no HEAD: compare with git's empty tree instead.
-    git diff --name-only "$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)"
-    git ls-files --others --exclude-standard
+    git -c core.quotePath=false diff --relative --name-only "$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)" &&
+      git -c core.quotePath=false ls-files --others --exclude-standard
   fi
 }
 
+changed="$tmp/changed"
+: > "$changed"
+if [ "$fast" -eq 0 ] && [ "$in_git" -eq 1 ]; then
+  if ! changed_files > "$tmp/unsorted" 2> "$tmp/error"; then
+    echo "check.sh: git couldn't list the changes, so protected files weren't checked:"
+    cat "$tmp/error"
+    failed=1
+  fi
+  sort -u "$tmp/unsorted" > "$changed"
+fi
+
+# 0. With --base: report edits to the gate itself, then use the base branch's version of it.
+gate_changed() {
+  if [ "$allow_gate" -eq 1 ]; then return; fi
+  echo "gate file changed: $1 ($2; a person must review it, then allow it with --allow-gate-changes)"
+  failed=1
+}
+if [ -n "$base" ] && from_ref .agent-kit/check.sh "$tmp/ignored"; then
+  for file in check.sh anti-cheat.sh stop-gate.mjs checks.conf anti-cheat.allow; do
+    if from_ref ".agent-kit/$file" "$tmp/theirs"; then
+      cmp -s "$tmp/theirs" ".agent-kit/$file" || gate_changed ".agent-kit/$file" "it differs from $base_ref"
+    elif [ -e ".agent-kit/$file" ] && [ "$file" != anti-cheat.sh ] && [ "$file" != stop-gate.mjs ]; then
+      gate_changed ".agent-kit/$file" "it isn't in $base_ref"
+    fi
+  done
+  # Protecting more files makes the gate stricter, so only removed lines count.
+  if from_ref .agent-kit/protected "$tmp/theirs"; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in '' | '#'*) continue ;; esac
+      if ! grep -qxF -e "$line" .agent-kit/protected 2>/dev/null; then
+        gate_changed .agent-kit/protected "\"$line\" was removed"
+      fi
+    done < "$tmp/theirs"
+  fi
+fi
+if [ -n "$base" ]; then
+  if from_ref "$conf" "$tmp/checks.conf"; then conf="$tmp/checks.conf"; elif [ -f "$conf" ]; then
+    echo "check.sh: $base_ref has no $conf yet, so this branch's is used"
+  fi
+  if from_ref "$protected" "$tmp/protected"; then protected="$tmp/protected"; fi
+  if from_ref "$anti_cheat" "$tmp/anti-cheat.sh"; then anti_cheat="$tmp/anti-cheat.sh"; fi
+  from_ref .agent-kit/anti-cheat.allow "$tmp/anti-cheat.allow" || : > "$tmp/anti-cheat.allow"
+fi
+
 # 1. Protected files: one shell glob per line (* also matches /). Lines starting with # are comments.
-if [ "$fast" -eq 0 ] && [ -f .agent-kit/protected ] && git rev-parse --git-dir >/dev/null 2>&1; then
-  changed="$tmp/changed"
-  changed_files | sort -u > "$changed"
+if [ "$fast" -eq 0 ] && [ -f "$protected" ]; then
   while IFS= read -r file; do
     while IFS= read -r pattern || [ -n "$pattern" ]; do
       case "$pattern" in '' | '#'*) continue ;; esac
@@ -71,16 +194,18 @@ if [ "$fast" -eq 0 ] && [ -f .agent-kit/protected ] && git rev-parse --git-dir >
           failed=1
           ;;
       esac
-    done < .agent-kit/protected
+    done < "$protected"
   done < "$changed"
 fi
 
 # 2. Anti-cheat (an optional component): new suppressions, skipped or deleted tests.
-if [ "$fast" -eq 0 ] && [ -f .agent-kit/anti-cheat.sh ] && git rev-parse --git-dir >/dev/null 2>&1; then
-  if [ "$staged" -eq 1 ]; then
-    sh .agent-kit/anti-cheat.sh --staged || failed=1
+if [ "$fast" -eq 0 ] && [ -f "$anti_cheat" ] && [ "$in_git" -eq 1 ]; then
+  if [ -n "$base" ]; then
+    sh "$anti_cheat" --base "$base" "$tmp/anti-cheat.allow" || failed=1
+  elif [ "$staged" -eq 1 ]; then
+    sh "$anti_cheat" --staged || failed=1
   else
-    sh .agent-kit/anti-cheat.sh || failed=1
+    sh "$anti_cheat" || failed=1
   fi
 fi
 
@@ -103,61 +228,125 @@ with_files() {
   done
 }
 
+# Whether a section limited to these folders applies: something in one of them changed, or nothing changed at all
+# (then the whole project is being checked).
+applies() {
+  if [ ! -s "$changed" ]; then return 0; fi
+  while IFS= read -r file; do
+    for dir in $1; do
+      case "$file" in "$dir"/*) return 0 ;; esac
+    done
+  done < "$changed"
+  return 1
+}
+
+# Runs one command in a folder ("" is the project). In a package's folder it gets only that package's files, by their
+# paths inside it; when files were given and none are in the folder, there's nothing to run.
+run_command() {
+  name=$1
+  command=$2
+  dir=$3
+  shift 3
+  if [ -n "$dir" ] && [ "$#" -gt 0 ]; then
+    count=$#
+    while [ "$count" -gt 0 ]; do
+      arg=$1
+      shift
+      count=$((count - 1))
+      case "$arg" in "$dir"/*) set -- "$@" "${arg#"$dir"/}" ;; esac
+    done
+    if [ "$#" -eq 0 ]; then return; fi
+  fi
+  if [ "$#" -eq 0 ]; then set -- .; fi
+  if (cd "./$dir" && sh -c "$(with_files "$command")" sh "$@") </dev/null >"$tmp/output" 2>&1; then
+    passed="${passed:+$passed, }$name${dir:+ ($dir)}"
+  else
+    echo "check $name FAILED${dir:+ in $dir}: $command"
+    cat "$tmp/output"
+    failed=1
+  fi
+}
+
+conf_problem() {
+  if [ "$report" -eq 1 ]; then
+    echo ".agent-kit/checks.conf line $number$1"
+    failed=1
+  fi
+}
+
 # 3. Commands: one "name: command" per line, in a [fast] or [gate] section. Runs the lines of one tier; the first
 # pass also reports malformed lines. Read on fd 3 so a command can't swallow the rest of the file.
 run_tier() {
   tier=$1
   report=$2
   shift 2
-  if [ "$#" -eq 0 ]; then set -- .; fi
   section=gate
+  folders=""
   number=0
   while IFS= read -r line <&3 || [ -n "$line" ]; do
     number=$((number + 1))
     case "$line" in
       '' | '#'*) continue ;;
-      '[fast]')
-        section=fast
-        continue
-        ;;
-      '[gate]')
-        section=gate
+      '[fast]' | '[gate]' | '[fast '*']' | '[gate '*']')
+        section=${line#?}
+        section=${section%?}
+        folders=${section#????}
+        section=${section%"$folders"}
+        set -f
+        for dir in $folders; do
+          case "/$dir/" in
+            //* | */../* | */./* | *//* | */-*)
+              conf_problem ": $dir isn't a folder inside the project"
+              section=unknown
+              ;;
+            *)
+              if [ ! -d "$dir" ]; then
+                conf_problem ": the folder $dir doesn't exist"
+                section=unknown
+              fi
+              ;;
+          esac
+        done
+        set +f
         continue
         ;;
       '['*)
-        if [ "$report" -eq 1 ]; then
-          echo ".agent-kit/checks.conf line $number: unknown section $line (use [fast] or [gate])"
-          failed=1
-        fi
+        conf_problem ": unknown section $line (use [fast] or [gate])"
         section=unknown
         continue
         ;;
       *:*) ;;
       *)
-        if [ "$report" -eq 1 ]; then
-          echo ".agent-kit/checks.conf line $number isn't \"name: command\": $line"
-          failed=1
-        fi
+        conf_problem " isn't \"name: command\": $line"
         continue
         ;;
     esac
     [ "$section" = "$tier" ] || continue
-    name=${line%%:*}
-    command=$(printf '%s' "${line#*:}" | sed 's/^[[:space:]]*//')
-    if sh -c "$(with_files "$command")" sh "$@" </dev/null >"$tmp/output" 2>&1; then
-      passed="${passed:+$passed, }$name"
-    else
-      echo "check $name FAILED: $command"
-      cat "$tmp/output"
-      failed=1
+    set -f
+    if [ -n "$folders" ] && ! applies "$folders"; then
+      set +f
+      skipped=1
+      continue
     fi
-  done 3< .agent-kit/checks.conf
+    # shellcheck disable=SC2086 # the first folder is where the commands run
+    folder=$(printf '%s\n' $folders | head -n 1)
+    set +f
+    run_command "${line%%:*}" "$(printf '%s' "${line#*:}" | sed 's/^[[:space:]]*//')" "$folder" "$@"
+  done 3< "$conf"
 }
 
-if [ -f .agent-kit/checks.conf ]; then
+if [ -f "$conf" ]; then
   run_tier fast 1 "$@"
   if [ "$fast" -eq 0 ]; then run_tier gate 0; fi
 fi
 
 if [ "$failed" -eq 0 ] && [ -n "$passed" ]; then echo "checks passed: $passed"; fi
+if [ "$failed" -eq 0 ] && [ -z "$passed" ] && [ "$fast" -eq 0 ]; then
+  if [ -n "$skipped" ]; then
+    echo "nothing was checked: no section in .agent-kit/checks.conf covers the changed files"
+  else
+    echo "nothing was checked: .agent-kit/checks.conf has no commands. Add this project's lint and test commands to it"
+  fi
+  if [ -n "$base" ]; then failed=1; fi
+fi
 exit "$failed"

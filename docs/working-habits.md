@@ -24,6 +24,6 @@ Tool-level practices that support the kit's rules. They're for the person settin
 
 ## Enforce with automation, not only prompts
 
-- Pre-commit hooks or CI for format, lint, type-check, tests, and build. The kit's optional pre-commit check (`.agent-kit/check.sh`) does this for any tool, and prints only failures, so a passing run costs the agent almost no context.
+- Pre-commit hooks or CI for format, lint, type-check, tests, and build. The kit's optional pre-commit check (`.agent-kit/check.sh`) does this for any tool, and prints only failures, so a passing run costs the agent almost no context. [Run it in CI](ci-gate.md) too, where an agent can't skip it.
 - Branch protection, with human review required before merge.
 - Small PRs, so people actually read them.
