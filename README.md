@@ -1,47 +1,50 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/.github/assets/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/.github/assets/banner-light.png" alt="Agent Engineering Kit: the complete setup for AI coding agents" width="100%">
+</picture>
+
 # Agent Engineering Kit
 
-**Make your AI coding agents ship clean, maintainable code instead of AI slop.** It works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, Windsurf, Kiro, opencode and [more](docs/supported-tools.md), with any tech stack, in new and existing projects.
+**The complete setup for AI coding agents.** Give your agent the workflow of a careful senior engineer: rules, skills, sub-agents and real checks, from plan to ship. It works with [Claude Code](https://agentengineeringkit.vishalg.in/setup/claude-code/), [Codex](https://agentengineeringkit.vishalg.in/setup/codex/), [Cursor](https://agentengineeringkit.vishalg.in/setup/cursor/), [Copilot](https://agentengineeringkit.vishalg.in/setup/copilot/), [Gemini CLI](https://agentengineeringkit.vishalg.in/setup/gemini/) and [13 more tools](https://agentengineeringkit.vishalg.in/setup/), with any language, in new and existing projects.
 
-Left alone, coding agents guess APIs, sprawl across files and call untested work "done". This kit gives them the habits of a careful senior engineer, and a safe installer puts it into your project in a couple of minutes, in each tool's own format:
-- **Plan first.** Align before coding, and make small, surgical changes.
-- **Verify with evidence.** Real checks, not "should work".
-- **Clean up and review.** A simplify pass and focused reviewers for tests, silent failures, security and UI, plus a rule file that learns from your corrections.
-- **Enforce it (optional).** A git pre-commit check runs your project's own lint and tests, whichever agent made the change. Hooks can also run quick checks after each edit and keep the agent working while the checks fail.
-- **Asks you how, once.** Before non-trivial work the agent asks at most 3 questions (mode, sub-agents or a fresh session, when checks run), each with a recommended answer, and remembers your answers per project in a Harness Profile.
+- **Plan first.** The agent writes a plan, and builds only after you approve it.
+- **Small steps, test first.** Every changed line traces to your request.
+- **Proof, not "should work".** It runs your project's real checks and shows the output.
+- **A second look.** Separate agents simplify the code and review it for weak tests, hidden errors and security.
+- **It learns.** Correct a mistake once, and the lesson becomes a rule.
 
-Website: **[agentengineeringkit.vishalg.in](https://agentengineeringkit.vishalg.in)**
-
-Built on the workflows of Boris Cherny and Matt Pocock, and on principles from the Karpathy guidelines, Superpowers and Addy Osmani's agent-skills (see [Credits](#credits)).
+**[Website](https://agentengineeringkit.vishalg.in)** · **[Start here](https://agentengineeringkit.vishalg.in/start/)** · **[Guides](https://agentengineeringkit.vishalg.in/guides/)**
 
 ## Quick start
 
-**Let your AI agent install it.** Paste this into your coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI…) in your project:
+**Ask your agent.** Paste this into your coding agent, in your project:
 
 ```text
 Install the Agent Engineering Kit in this project. Read and follow https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/install-with-an-agent.md. Ask me before anything that changes my files.
 ```
 
-The agent reads your project to work out its stack, commands, folders and conventions, shows you what it found and where it found it, asks only what the code can't tell it, and then runs the installer with your approval. It never guesses, and it never copies kit files by hand, so backups, update and uninstall all work.
+It reads your project to learn its stack and commands, asks only what the code can't tell it, shows you every change, and installs after you say yes.
 
-**Or run the installer yourself.** You need [Node.js](https://nodejs.org) 18 or newer. In your terminal, run:
+**Or run it yourself.** You need [Node.js](https://nodejs.org) 18 or newer. In your project's folder:
 
 ```sh
 npx agent-engineering-kit
 ```
 
-There's nothing to clone or install first. Run it inside your project folder. It shows what it found and what it will install, then asks one question:
+It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.7.0
+┌   Agent Engineering Kit  1.7.1
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
-│  Stack:        TypeScript (pnpm)
+│  Stack:        TypeScript, JavaScript/Node.js (pnpm)
 │  Checks:       lint, typecheck, test (from your project's files)
 │
 ◇  Will install the Recommended set
-│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 9 skills, Auto-format hook, Secret guard
-│  → 26 file(s) created, 1 merged or updated, nothing of yours overwritten
+│  Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), 7 agents, 9
+│  skills, Auto-format hook, Secret guard
+│  → 33 file(s) created, 1 merged or updated, nothing of yours overwritten
 │
 ◆  What next?
 │  ● Install  (Enter)
@@ -51,17 +54,19 @@ There's nothing to clone or install first. Run it inside your project folder. It
 │  ↑↓ move · enter select
 ```
 
-Press Enter and you're done (↑↓ and Enter pick another option; Esc cancels without writing anything). Files that change are backed up first; `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten. Run it again later to **update** or **uninstall**.
+Nothing is written before you answer. Files that change are backed up first, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten.
 
-| Want every choice? | Scripting or CI? |
+Run it again at any time to **update**, **add or remove parts**, or **uninstall**. Uninstall removes only what the kit added and keeps your own edits.
+
+| Every choice, step by step | Scripts and CI |
 |---|---|
-| **Customize…**, or `npx agent-engineering-kit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, the Harness Profile, and a decision per conflicting file. | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes` |
+| **Customize…**, or `npx agent-engineering-kit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, and a decision for each conflicting file | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes`. `--list-tools` prints the tool ids |
 
-`--list-tools` prints the tool ids. Without `--tools`, the installer uses the tools it finds in the project (or the ones from the last install).
+You can also [install by hand](docs/manual-install.md).
 
 ## What are you starting?
 
-Prefer a nicer page than Markdown? The same guide is on the website: **[Start here](https://agentengineeringkit.vishalg.in/start/)**. New to AI coding tools? Do [Your first 10 minutes](docs/start-here.md#your-first-10-minutes).
+New to AI coding tools? Do [Your first 10 minutes](docs/start-here.md#your-first-10-minutes).
 
 | Situation | Guide |
 |---|---|
@@ -69,8 +74,14 @@ Prefer a nicer page than Markdown? The same guide is on the website: **[Start he
 | A feature, module or fix in an existing project | [Existing project](docs/start-here.md#existing-project) |
 | One repository with several apps or teams | [Monorepo and teams](docs/start-here.md#monorepo-and-teams) |
 | Work across several repositories | [Several repositories](docs/start-here.md#several-repositories) |
-| Handing over a whole task (software factory, black box) | [How much to hand over](docs/start-here.md#how-much-to-hand-over) |
+| Handing over a whole task (optional) | [How much to hand over](docs/start-here.md#how-much-to-hand-over) |
 | Checks nobody can skip | [Run the gate in CI](docs/ci-gate.md) |
+
+Guides that help with or without the kit:
+- [How to use AI coding agents properly](https://agentengineeringkit.vishalg.in/guides/how-to-use-ai-coding-agents/)
+- [One real change, from plan to commit](https://agentengineeringkit.vishalg.in/guides/ai-coding-agent-workflow/)
+- [What an AI software factory is](https://agentengineeringkit.vishalg.in/guides/ai-software-factory/), and how to start small
+- [Boris Cherny's Claude Code setup](https://agentengineeringkit.vishalg.in/guides/boris-cherny-claude-code-setup/), from their own posts
 
 ## Supported tools
 
@@ -92,8 +103,6 @@ Prefer a nicer page than Markdown? The same guide is on the website: **[Start he
 
 "As reference" means the tool has no sub-agents, so the skills tell it to read the agent's instructions and do that review itself. "Note" means it can't be set safely from the project, so the installer tells you the exact steps. The full, generated matrix with reasons and doc links is in [docs/supported-tools.md](docs/supported-tools.md).
 
-Run it again at any time to **update**, **add or remove parts**, or **uninstall**. Uninstall removes only what the kit added and keeps your own edits. Removing one tool keeps the files your other tools still use. Running it twice with the same choices changes nothing. You can also [install by hand](docs/manual-install.md). From a clone of this repo, `node installer/dist/index.js` does the same as `npx agent-engineering-kit`.
-
 ## What's inside
 
 | Part | What it does |
@@ -101,10 +110,11 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 | **Engineering rules** | The rulebook (`.agent-kit/RULES.md`): stack, workflow, principles, code quality, testing, security, UI, a review checklist, debugging and git. Reference only: skills and agents open the section they need |
 | **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
-| **Skills** | `feature` (plan file + full pipeline), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
+| **Skills** | `feature` (plan to review, for bigger work), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
 | **Approach skills** | `new-project` (from an empty folder to a running app with one test), `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
 | **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
+| **Review policy** | `REVIEW.md`, and `.cursor/BUGBOT.md` for Cursor: what an automatic code reviewer should look for |
 | **Secret guard** | Stops agents from reading `.env` files and `secrets/` |
 | **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
 | **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `agent-kit: allow` |
