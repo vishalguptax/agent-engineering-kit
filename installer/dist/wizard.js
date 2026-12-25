@@ -302,11 +302,10 @@ const HARNESS_QUESTIONS = {
     mode: ["Default mode?", ["Standard (feature workflow)", "Quick (quick-fix)", "Strict (all reviewers, checks after every edit)"]],
     execution: ["Execution default?", ["Single session (cheapest)", "Sub-agents for independent slices (faster, more tokens)", "Fresh session per plan (handoff file and prompt)"]],
     verification: ["When do checks run?", ["Final gate only (saves tokens)", "Continuous: quick checks after every edit"]],
-    cost: ["Cost posture?", ["Balanced", "Save tokens", "Max quality"]],
 };
 /** The optional Harness Profile step: the same answers the harness-setup skill would ask for, pre-filled now. */
 async function askHarness(ui) {
-    if (!(await ui.confirm("Set up your Harness Profile now (5 quick questions)? Skip it and the agent asks at the first non-trivial task.", false)))
+    if (!(await ui.confirm("Set up your Harness Profile now (4 quick questions)? Skip it and the agent asks at the first non-trivial task.", false)))
         return undefined;
     const answers = {};
     for (const [key, [question, labels]] of Object.entries(HARNESS_QUESTIONS)) {

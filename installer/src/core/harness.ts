@@ -11,7 +11,6 @@ export const HARNESS_SETTINGS = {
   mode: { values: ["standard", "quick", "strict"], comment: ["quick", "standard", "strict"] },
   execution: { values: ["single", "parallel", "fresh"], comment: ["single", "parallel", "fresh"] },
   verification: { values: ["final", "continuous"], comment: ["final", "continuous"] },
-  cost: { values: ["balanced", "save", "max"], comment: ["save", "balanced", "max"] },
 } as const;
 
 export type HarnessSetting = keyof typeof HARNESS_SETTINGS;

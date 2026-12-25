@@ -21,7 +21,7 @@ Stop and ask before touching any of these, even if the plan needs them:
 - sign-in, permissions, payments, personal data, secrets;
 - deleting data, or database migrations;
 - dependencies;
-- CI, `CODEOWNERS`, `.agent-kit/`, and the plan's acceptance tests;
+- CI, `CODEOWNERS`, `.agent-kit/` (except the plan's Build log), and the plan's acceptance tests;
 - anything on the Profile's "always ask before" list.
 
 If the approved plan names the exact change, that is the decision: go on, and list it in the report.

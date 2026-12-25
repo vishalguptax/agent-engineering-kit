@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.7.0</span></li>
+        <li>Edition <span data-bake="version">1.7.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -104,7 +104,7 @@
             <div><dt>When it’s used</dt><dd>Before the agent says a task is done. /verify-change and /feature use it automatically.</dd></div>
             <div><dt>Example</dt><dd><code>Use the verifier subagent to check this change.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="code-simplifier">
@@ -115,7 +115,7 @@
             <div><dt>When it’s used</dt><dd>After an implementation works and before review. /feature uses it (Claude Code's built-in /simplify is an alternative).</dd></div>
             <div><dt>Example</dt><dd><code>Run the code-simplifier on what we just built.</code></dd></div>
             <div><dt>Access</dt><dd>Edits code</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="security-reviewer">
@@ -126,7 +126,7 @@
             <div><dt>When it’s used</dt><dd>For changes that touch auth, user input, APIs, files, secrets, payments or dependencies. /feature and /ship-change call it when relevant.</dd></div>
             <div><dt>Example</dt><dd><code>Have the security-reviewer look at this diff.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="code-explorer">
@@ -137,7 +137,7 @@
             <div><dt>When it’s used</dt><dd>At the start of a feature or change in unfamiliar code. /feature runs it first.</dd></div>
             <div><dt>Example</dt><dd><code>Use the code-explorer subagent to map how checkout works.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="code-architect">
@@ -148,7 +148,7 @@
             <div><dt>When it’s used</dt><dd>After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.</dd></div>
             <div><dt>Example</dt><dd><code>Have the code-architect design the CSV export.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="silent-failure-hunter">
@@ -159,7 +159,7 @@
             <div><dt>When it’s used</dt><dd>When reviewing changes with error handling, I/O, network, parsing, or async code. /feature and /ship-change call it when relevant.</dd></div>
             <div><dt>Example</dt><dd><code>Run the silent-failure-hunter on this diff.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="test-analyzer">
@@ -170,7 +170,7 @@
             <div><dt>When it’s used</dt><dd>Before declaring a change done or opening a PR. /feature and /ship-change call it on every change.</dd></div>
             <div><dt>Example</dt><dd><code>Have the test-analyzer check coverage for this change.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="frontend-reviewer">
@@ -181,7 +181,7 @@
             <div><dt>When it’s used</dt><dd>When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.</dd></div>
             <div><dt>Example</dt><dd><code>Have the frontend-reviewer check the new settings page.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
-            <div><dt>Presets</dt><dd>everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
           </dl>
         </article>
       </div>

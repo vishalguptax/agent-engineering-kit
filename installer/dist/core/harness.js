@@ -10,7 +10,6 @@ export const HARNESS_SETTINGS = {
     mode: { values: ["standard", "quick", "strict"], comment: ["quick", "standard", "strict"] },
     execution: { values: ["single", "parallel", "fresh"], comment: ["single", "parallel", "fresh"] },
     verification: { values: ["final", "continuous"], comment: ["final", "continuous"] },
-    cost: { values: ["balanced", "save", "max"], comment: ["save", "balanced", "max"] },
 };
 const SETTINGS = Object.keys(HARNESS_SETTINGS);
 export const HARNESS_DEFAULTS = Object.fromEntries(SETTINGS.map((key) => [key, HARNESS_SETTINGS[key].values[0]]));

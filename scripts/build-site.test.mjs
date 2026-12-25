@@ -333,9 +333,9 @@ test("site/CNAME names the custom domain", () => {
 });
 
 test("a component's card names the presets that really install it", () => {
-  const manifest = { presets: { recommended: ["a"], everything: ["a", "b"], "harness-full": ["b", "c"] } };
-  assert.equal(presetNames(manifest, "a"), "recommended, everything");
-  assert.equal(presetNames(manifest, "c"), "harness-full");
+  const manifest = { presets: { recommended: ["a"], full: ["a", "c"] } };
+  assert.equal(presetNames(manifest, "a"), "recommended, full");
+  assert.equal(presetNames(manifest, "c"), "full");
   assert.match(presetNames(manifest, "d"), /^none/);
 });
 

@@ -20,7 +20,7 @@ All of them use the same core logic, so they behave identically.
 ```
 --target <path>          Install into this project folder
 --global                 Install into ~/.claude, or $CLAUDE_CONFIG_DIR when set (Claude Code only; applies to all your projects)
---preset <name>          recommended | minimal | everything | harness-lite | harness-full
+--preset <name>          recommended | minimal | full
                          (default: recommended, or what is already installed when updating)
 --components a,b,c       Exact components (dependencies are added automatically)
 --tools a,b,c            AI tools to install for (default: the ones the project uses,
@@ -55,9 +55,9 @@ If the kit is already installed, the choice is **Update** (Enter), **Customizeâ€
 1. **Where it goes:** a project folder (type a path; Enter keeps the current one), or `~/.claude` for all your projects (Claude Code only).
 2. **What's already there:** a scan of `.claude/`, `settings.json`, skills, agents, `CLAUDE.md`, `AGENTS.md`, the glossary, git status, the stack, the AI tools and Matt Pocock's skills. If the kit is installed: update, add or remove parts or tools, or uninstall.
 3. **AI tools** (project installs): toggle by number; `?8` shows what tool 8 gets.
-4. **Preset:** the presets from the manifest (Recommended, Minimal, Everything, Harness lite, Harness full).
+4. **Preset:** the presets from the manifest (Recommended, Minimal, Full). The older names `everything`, `harness-lite` and `harness-full` still work with `--preset`.
 5. **Components:** toggle by number; `?6` explains component 6. Dependencies are added for you, and you can't remove one another selected part needs.
-6. **About your project** (optional): what it does, stack, commands, key folders, conventions, do/don't, workflow preferences and notes, pre-filled from `package.json`, lockfiles and `Makefile`. Then the pre-commit check commands (sorted into `[fast]` and `[gate]`) if you chose them, and the Harness Profile (5 questions, optional) if you chose a part that reads it.
+6. **About your project** (optional): what it does, stack, commands, key folders, conventions, do/don't, workflow preferences and notes, pre-filled from `package.json`, lockfiles and `Makefile`. Then the pre-commit check commands (sorted into `[fast]` and `[gate]`) if you chose them, and the Harness Profile (4 questions, optional) if you chose a part that reads it.
 7. **Preview:** every file with its stamp (CREATE, MERGE, APPEND, UPDATE, SKIP, CONFLICT, REMOVE) and diff; for each conflict, `k` keep mine, `u` use the kit's (yours is backed up), or `s` save the kit's as `<name>.kit-new`.
 8. **Confirm, then done.**
 

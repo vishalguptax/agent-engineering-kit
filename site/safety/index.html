@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.7.0</span></li>
+        <li>Edition <span data-bake="version">1.7.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -88,7 +88,7 @@
             <div><dt>What it does</dt><dd>A small Node script plus an after-edit hook for the tools that document one (Claude Code, Cursor, Windsurf). After each edit it runs the formatter your project already has (Prettier, Biome, ruff, gofmt, rustfmt, …). It never blocks the agent and does nothing if no formatter is found.</dd></div>
             <div><dt>When it’s used</dt><dd>Automatically, after every file edit in those tools. For other tools, use the optional pre-commit check.</dd></div>
             <div><dt>Example</dt><dd>Nothing to trigger. Edited files simply come out formatted.</dd></div>
-            <div><dt>Presets</dt><dd>recommended, minimal, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, minimal, full</dd></div>
             <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); Your project's formatter (optional)</dd></div>
           </dl>
         </article>
@@ -99,7 +99,7 @@
             <div><dt>What it does</dt><dd>Keeps agents out of .env files and a secrets/ folder in each tool's own way: deny rules in Claude Code's settings, and ignore files for Cursor, Gemini CLI, Windsurf, Kiro, Junie, Augment and Aider. For tools that can't be configured from the repo, the installer tells you what to set.</dd></div>
             <div><dt>When it’s used</dt><dd>Always active once installed.</dd></div>
             <div><dt>Example</dt><dd>If an agent tries to read .env, the read is refused.</dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="checks">
@@ -109,7 +109,7 @@
             <div><dt>What it does</dt><dd>A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says &quot;nothing was checked&quot;, never &quot;passed&quot;. With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).</dd></div>
             <div><dt>When it’s used</dt><dd>On every git commit, and whenever the verify skill runs.</dd></div>
             <div><dt>Example</dt><dd><code>git commit → &quot;check test: npm test … FAILED&quot; → the commit is stopped until the tests pass.</code></dd></div>
-            <div><dt>Presets</dt><dd>everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Needs</dt><dd>git; A POSIX shell (Git for Windows includes one)</dd></div>
           </dl>
         </article>
@@ -120,7 +120,7 @@
             <div><dt>What it does</dt><dd>A small script, .agent-kit/anti-cheat.sh, that the pre-commit checks run. It looks only at the lines a change adds and fails on new suppression comments (such as @ts-ignore, @ts-expect-error, eslint-disable, # noqa, # type: ignore, nolint, @SuppressWarnings), newly skipped tests (such as it.skip, xit, pytest.skip, @Disabled, @Ignore, t.Skip) and deleted test files. When one is intended, add &quot;agent-kit: allow&quot; and the reason to that line, or list a deleted test in .agent-kit/anti-cheat.allow, so a reviewer sees it. It's a tripwire, not a guarantee: renamed tests, emptied tests or edited test-runner config aren't caught, so the reviewer agents still matter.</dd></div>
             <div><dt>When it’s used</dt><dd>Whenever the checks run: on every commit, when the verify skill runs, and at the stop-gate if it's installed.</dd></div>
             <div><dt>Example</dt><dd>An agent adds // @ts-ignore → &quot;anti-cheat: new suppression: src/api.ts:42&quot; → the commit is stopped until the error is really fixed.</dd></div>
-            <div><dt>Presets</dt><dd>harness-lite, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
             <div><dt>Needs</dt><dd>git; A POSIX shell (Git for Windows includes one)</dd></div>
           </dl>
@@ -132,7 +132,7 @@
             <div><dt>What it does</dt><dd>A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.</dd></div>
             <div><dt>When it’s used</dt><dd>Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.</dd></div>
             <div><dt>Example</dt><dd>The agent says it's done → the tests fail → &quot;The project's checks fail … (stop-gate block 1 of 3)&quot; → it fixes the test and finishes.</dd></div>
-            <div><dt>Presets</dt><dd>harness-lite, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
             <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); git</dd></div>
           </dl>
@@ -144,7 +144,7 @@
             <div><dt>What it does</dt><dd>A small Node script plus an after-edit hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Augment). After each edit it runs the [fast] checks in .agent-kit/checks.conf (lint, type-check), on just the edited file where the tool says which file it was, and sends back only the failures, trimmed to 40 lines. A passing check costs nothing. It runs only when your Harness Profile asks for continuous checking (or in Strict mode), so the default stays a single final check that saves tokens.</dd></div>
             <div><dt>When it’s used</dt><dd>After every file edit, when .agent-kit/harness.conf says &quot;verification: continuous&quot; or &quot;mode: strict&quot;.</dd></div>
             <div><dt>Example</dt><dd>The agent edits api.ts → &quot;check lint FAILED: npx eslint src/api.ts … 'user' is never used&quot; → it fixes it right away instead of at the end.</dd></div>
-            <div><dt>Presets</dt><dd>harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
             <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script)</dd></div>
           </dl>

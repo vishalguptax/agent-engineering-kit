@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "1.7.0",
+  "kitVersion": "1.7.1",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-25T12:15:16.692Z",
+  "updatedAt": "2026-12-25T12:44:35.338Z",
   "components": [
     "rules",
     "instructions",
@@ -35,7 +35,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "96e6e0f8a00924c634dd965c358d0cee4238e52dfa7f63e9b6c6c1759cdd3b03",
+      "installedHash": "221eefcecd06ce57426d2470228ca9e256f46e6d521e2de312a0d3b0193aac62",
       "block": "html",
       "userContent": true
     },
@@ -242,7 +242,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "e81f5db7edfcb62af92e4fa36a95805ec51549b8c3f86c54e80de92e6eae6c52"
+      "installedHash": "193eb69e6ee994bd70584ae51c351124766b624e5f95c16a7226d7005c95faaa"
     },
     {
       "path": ".agent-kit/plan-template.md",
@@ -388,6 +388,11 @@
     ".agent-kit/backup/2026-12-22T05-14-52Z",
     ".agent-kit/backup/2026-12-25T05-40-40Z",
     ".agent-kit/backup/2026-12-25T12-12-08Z",
-    ".agent-kit/backup/2026-12-25T12-15-16Z"
+    ".agent-kit/backup/2026-12-25T12-15-16Z",
+    ".agent-kit/backup/2026-12-25T12-35-11Z",
+    ".agent-kit/backup/2026-12-25T12-37-33Z",
+    ".agent-kit/backup/2026-12-25T12-40-19Z",
+    ".agent-kit/backup/2026-12-25T12-42-53Z",
+    ".agent-kit/backup/2026-12-25T12-44-35Z"
   ]
 }

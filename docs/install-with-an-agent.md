@@ -88,9 +88,9 @@ Then **show the user your draft** with the source of each item, and ask only wha
 
 ## 5. Choose the parts
 
-The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](components.md), and adjust with the user: `--preset minimal`, `--preset everything`, `--preset harness-lite` (kickoff, harness-setup, stop-gate, anti-cheat), `--preset harness-full`, or `--components a,b,c` (dependencies are added automatically). `KIT --list-components` lists them all.
+The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](components.md), and adjust with the user: `--preset minimal`, `--preset full` (every part), or `--components a,b,c` (dependencies are added automatically). `KIT --list-components` lists them all.
 
-**Pre-commit checks** (the `checks` component, in Everything) run commands before each commit. If the user wants them, take the commands from step 4 (format check, lint, type-check, tests: the fast, reliable ones). With the user's OK, run each once to confirm it passes today; a check that already fails would block every commit. Write the confirmed ones to another temporary file, one per line as `name: command`: quick ones (lint, type-check) under a `[fast]` line and slow ones (tests, build) under `[gate]`.
+**Pre-commit checks** (the `checks` component, in Full) run commands before each commit. If the user wants them, take the commands from step 4 (format check, lint, type-check, tests: the fast, reliable ones). With the user's OK, run each once to confirm it passes today; a check that already fails would block every commit. Write the confirmed ones to another temporary file, one per line as `name: command`: quick ones (lint, type-check) under a `[fast]` line and slow ones (tests, build) under `[gate]`.
 
 **Harness Profile.** If the user chose kickoff, harness-setup or the continuous checks hook, don't fill in the Profile yourself: after the install, offer to run the **harness-setup** skill, which asks the user once.
 

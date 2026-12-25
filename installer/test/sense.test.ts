@@ -153,3 +153,10 @@ test("sense says so when the [fast] checks can't run", { skip: !isPosix }, () =>
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /couldn't run the \[fast\] checks/);
 });
+
+test("sense ignores a cost line from an older Profile", { skip: !isPosix }, () => {
+  const dir = project("[fast]\nlint: echo bad; exit 1\n", "verification: continuous\ncost: save\n");
+  const { stderr, json } = sense(dir, "claude", claudeEdit(dir));
+  assert.equal(stderr, "");
+  assert.ok(json, "the failing check is reported");
+});
