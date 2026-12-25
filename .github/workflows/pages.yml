@@ -45,6 +45,8 @@ jobs:
         run: node scripts/build-site.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Check the built site
+        run: node scripts/check-site.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

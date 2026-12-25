@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const SITE_URL = "https://agentengineeringkit.vishalg.in";
 
 // Wording and styling of the old design, and mistakes that were on the old site.
-const LEFTOVERS = [/newsreader/i, /jetbrains-mono/i, /#d1401f|#b5341a|#f2a33a/i, /§0\d/, /six skills/i, /the best your/i];
+const LEFTOVERS = [/newsreader/i, /jetbrains-mono/i, /#d1401f|#b5341a|#f2a33a/i, /§0\d/, /class="label"/, /six skills/i, /the best your/i];
 
 const filesIn = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(path.join(dir, entry.name)) : [path.join(dir, entry.name)]));
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -46,8 +46,8 @@ export function checkSite(dir) {
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     for (const id of new Set(ids.filter((value, i) => ids.indexOf(value) !== i))) problems.push(`${url}: id "${id}" is used twice`);
 
-    for (const [, raw] of html.matchAll(/ (?:href|src)="([^"]*)"/g)) {
-      const link = decode(raw).replace(SITE_URL, "") || "/";
+    for (const [, attribute, image] of html.matchAll(/ (?:href|src)="([^"]*)"|<meta property="og:image" content="([^"]*)"/g)) {
+      const link = decode(attribute ?? image).replace(SITE_URL, "") || "/";
       if (/^(https?:|mailto:|data:)/.test(link)) continue;
       const [target, id] = link.split("#");
       const page = target || url;
@@ -60,6 +60,13 @@ export function checkSite(dir) {
       if (!llms.includes(`](${SITE_URL}${url})`)) problems.push(`${url}: not in llms.txt`);
     }
   }
+
+  const manifest = path.join(dir, "site.webmanifest");
+  const loaded = [
+    ...files.filter((f) => f.endsWith(".css")).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/url\(["']?(\/[^"')]+)/g)].map((m) => [path.basename(f), m[1]])),
+    ...(existsSync(manifest) ? JSON.parse(readFileSync(manifest, "utf8")).icons.map((icon) => ["site.webmanifest", icon.src]) : []),
+  ];
+  for (const [from, url] of loaded) if (!isServed(url)) problems.push(`${from}: ${url} doesn't exist`);
 
   for (const file of files.filter((f) => /\.(html|css|js|svg|md|txt|webmanifest)$/.test(f))) {
     const name = path.relative(dir, file).split(path.sep).join("/");

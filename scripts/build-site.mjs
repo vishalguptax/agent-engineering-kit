@@ -87,8 +87,8 @@ const SETUP_PAGES = TOOL_PROFILES.map((tool) => ({
   article: { published: "2026-10-11" },
   title: SETUP_KEYWORDS[tool.id].title,
   description: setupDescription(tool),
-  ogTitle: `The ${setupName(tool)} setup that ships clean code.`,
-  llms: `What the kit sets up for ${setupName(tool)}: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.`,
+  ogTitle: `The ${tool.id === "generic" ? "AGENTS.md" : setupName(tool)} setup that ships clean code.`,
+  llms: `What the kit sets up for ${tool.id === "generic" ? "any other coding agent" : setupName(tool)}: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.`,
   faq: () => setupFaq(tool),
 }));
 
@@ -456,7 +456,7 @@ export function renderHead(page, data) {
     `<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>`,
     `<style>${data.css}</style>`,
     `<script>document.documentElement.classList.add("js")</script>`,
-    `<script type="module" src="/app.js"></script>`,
+    `<script type="module" src="/app.js" onerror="document.documentElement.classList.remove('js')"></script>`,
   );
   if (page.path === "/") lines.push(`<link rel="modulepreload" href="/squares.js">`, `<script type="module" src="/home.js"></script>`);
   if (page.og) lines.push(jsonLd(structuredData(page, data)));
@@ -577,7 +577,7 @@ const SUMMARIES = {
 
 /** A prompt to paste ("…") or a command (/feature, git …) is set as code; a description stays prose. */
 function example(text) {
-  return /^["/]|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"|"$/g, ""))}</code>` : escapeHtml(text);
+  return /^"[^"]*"$|^\/|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"(.*)"$/, "$1"))}</code>` : escapeHtml(text);
 }
 
 /** "recommended, full": the presets that install a component, as typed after --preset. */
@@ -685,7 +685,9 @@ function installOutput(toolId) {
     const run = spawnSync(process.execPath, [path.join(ROOT, "installer", "dist", "index.js"), "--target", dir, "--tools", toolId, "--yes"], { encoding: "utf8", env: { ...process.env, HOME: dir, USERPROFILE: dir } });
     if (run.status !== 0) throw new Error(`${toolId}: the installer failed: ${run.stderr}`);
     const lines = run.stdout.split(/\r?\n/);
-    const plan = lines.slice(lines.indexOf("Plan:"), lines.findIndex((line) => line.startsWith("Done:")) + 1);
+    const [from, to] = [lines.indexOf("Plan:"), lines.findIndex((line) => line.startsWith("Done:"))];
+    if (from < 0 || to < from) throw new Error(`${toolId}: no "Plan:" to "Done:" in the installer's output`);
+    const plan = lines.slice(from, to + 1);
     const isFile = (line) => /^  [A-Z]+ /.test(line);
     const files = plan.filter(isFile);
     const shown = 6;
@@ -772,7 +774,7 @@ function setupBody(id, data, page) {
     </section>
 
     <section class="section">
-      <h2 id="use">Use it</h2>${use ? `
+      <h2 id="workflow">Use it</h2>${use ? `
       <ol class="steps-list">${use.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
       <p>${usageNote(id, Boolean(use))}</p>
       <p class="quiet-text">Checked against ${escapeHtml(name)}’s docs on ${escapeHtml(tool.checked)}: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(", ")}</p>
@@ -789,7 +791,7 @@ function linkList(items) {
 }
 
 function setupList() {
-  return linkList(PAGES.filter((p) => p.setup).map((p) => [p.path, setupName(TOOL_PROFILES.find((t) => t.id === p.setup)), p.title.replace(/^Best .*? Setup: |^Best AGENTS\.md Setup for /, "")]));
+  return linkList(PAGES.filter((p) => p.setup).map((p) => [p.path, p.setup === "generic" ? "Any other agent" : setupName(TOOL_PROFILES.find((t) => t.id === p.setup)), p.title.replace(/^Best .*? Setup: |^Best AGENTS\.md Setup for /, "")]));
 }
 
 function guideList() {
@@ -925,9 +927,13 @@ const HERO_TOOLS = 5;
 
 const fillIcons = (html) => html.replace(/<svg data-icon="(\w+)"[^>]*>[\s\S]*?<\/svg>/g, (_, name) => iconSvg(name));
 
+const BAKED_VALUES = ["version", "stars", "downloads", "tool-count", "more-tools", "agent-count", "skill-count"];
+
 export function renderPage(html, page, data) {
   const unknown = [...html.matchAll(/<!-- bake:([\w-]+) -->/g)].map((m) => m[1]).filter((name) => !LAYOUT_BLOCKS.includes(name) && !(name in BLOCKS));
   if (unknown.length) throw new Error(`${page.file}: unknown bake block(s): ${unknown.join(", ")}`);
+  const names = [...html.matchAll(/ data-bake="([^"]*)"/g)].map((m) => m[1]).filter((name) => !BAKED_VALUES.includes(name));
+  if (names.length) throw new Error(`${page.file}: unknown data-bake name(s): ${names.join(", ")}`);
   let out = replaceBlock(html, "head", renderHead(page, data));
   out = replaceBlock(out, "header", renderHeader(page));
   out = replaceBlock(out, "footer", renderFooter(page));
@@ -970,7 +976,7 @@ export function renderLlms(pages, data) {
     "",
     `> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (\`npx ${PACKAGE}\`) puts it into any project in the format of each of ${data.toolCount} AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.`,
     "",
-    "The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
+    "The installer writes nothing until you confirm, can show every change first, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.",
     "",
     "## Pages",
     "",
@@ -1106,8 +1112,10 @@ function render(chrome, outDir, report, jobs) {
 
 async function main() {
   const offline = process.argv.includes("--offline");
+  const token = process.env.GITHUB_TOKEN;
+  delete process.env.GITHUB_TOKEN; // the installer and Chrome run below, and don't need it
   const stored = existsSync(LIVE_FILE) ? JSON.parse(readFileSync(LIVE_FILE, "utf8")) : {};
-  const fetched = offline ? { stars: null, downloads: null, version: null } : await fetchLive();
+  const fetched = offline ? { stars: null, downloads: null, version: null } : await fetchLive({ token });
   const live = mergeLive(fetched, stored, JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version);
   if (fetched.stars !== null || fetched.downloads !== null) writeFileSync(LIVE_FILE, `${JSON.stringify({ stars: live.stars, downloads: live.downloads }, null, 2)}\n`);
 

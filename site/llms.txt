@@ -2,13 +2,13 @@
 
 > An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (`npx agent-engineering-kit`) puts it into any project in the format of each of 18 AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.
 
-The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.
+The installer writes nothing until you confirm, can show every change first, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.
 
 ## Pages
 
 - [Home](https://agentengineeringkit.vishalg.in/): What the kit is, the six-step workflow, the optional software factory, the parts, how to install it, and an FAQ.
 - [Get started](https://agentengineeringkit.vishalg.in/start/): A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5).
-- [Rules](https://agentengineeringkit.vishalg.in/rules/): The always-on rules block in AGENTS.md, word for word, and the ten sections of the rulebook.
+- [Rules](https://agentengineeringkit.vishalg.in/rules/): The always-on rules block in AGENTS.md, word for word, and the eleven sections of the rulebook.
 - [Agents](https://agentengineeringkit.vishalg.in/agents/): Each sub-agent: what it does, when it's used, an example, and whether it can edit code.
 - [Skills](https://agentengineeringkit.vishalg.in/skills/): Each skill (feature, quick-fix, verify-change, ship-change, learn, new-project, kickoff, factory and more): what it does, when to use it, and what it needs.
 - [Safety](https://agentengineeringkit.vishalg.in/safety/): The format-on-edit hook, the secret guard and the pre-commit checks, with what each AI tool supports.
@@ -46,7 +46,7 @@ The installer previews every change as a diff before writing, merges AGENTS.md, 
 - [The Amp setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/amp/): What the kit sets up for Amp: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The Warp setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/warp/): What the kit sets up for Warp: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The Aider setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/aider/): What the kit sets up for Aider: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
-- [The your coding agent setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/generic/): What the kit sets up for your coding agent: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
+- [The AGENTS.md setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/generic/): What the kit sets up for any other coding agent: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [A CI gate your AI agent can't edit](https://agentengineeringkit.vishalg.in/guides/ci-gate/): A GitHub Actions workflow that checks a whole pull request with the base branch's settings, what it catches, how to change it on purpose, and what it can't catch.
 - [Changelog](https://agentengineeringkit.vishalg.in/changelog/): Every release, newest first.
 

@@ -254,6 +254,7 @@ test("/install.md says exactly what docs/install-with-an-agent.md says, with lin
   const targets = [...served.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
   assert.ok(targets.length > 0, "the source has links to check");
   for (const target of targets) assert.match(target, /^(https:\/\/|#)/);
+  for (const target of targets.filter((t) => t.includes("/agent-engineering-kit/main/"))) assert.ok(existsSync(path.join(ROOT, target.split("/agent-engineering-kit/main/")[1])), target);
 });
 
 test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
@@ -297,14 +298,21 @@ for (const id of ["claude-code", "codex", "cursor"]) {
 
       const output = unescape(html.match(/<pre data-output>([\s\S]*?)<\/pre>/)[1]).split("\n");
       const printed = run.stdout.split(/\r?\n/);
-      for (const line of output.filter((l) => l && !/^ *… \d+ more$/.test(l))) assert.ok(printed.includes(line), `the installer didn't print: ${line}`);
+      const isMore = (line) => /^ *… \d+ more$/.test(line);
+      const places = output.filter((line) => line && !isMore(line)).map((line) => printed.indexOf(line));
+      assert.ok(places.every((place, i) => place > (places[i - 1] ?? -1)), "every line is one the installer printed, in the same order");
+      const fileLines = (lines) => lines.filter((line) => /^  [A-Z]+ /.test(line)).length;
+      assert.equal(Number(output.find(isMore).match(/\d+/)[0]), fileLines(printed.slice(printed.indexOf("Plan:"))) - fileLines(output));
       assert.ok(output.some((l) => /^Done: \d+ file/.test(l)));
 
       const excerpts = [...html.matchAll(/<pre data-file="([^"]+)">([\s\S]*?)<\/pre>/g)];
       assert.ok(excerpts.length >= 3, "at least three file excerpts");
       for (const [, file, text] of excerpts) {
         const real = readFileSync(path.join(target, file), "utf8").replaceAll("\r\n", "\n");
-        assert.ok(real.startsWith(unescape(text).replace(/\n…$/, "")), `${file} differs from what the installer writes`);
+        const shown = unescape(text);
+        const start = shown.replace(/\n…$/, "");
+        assert.ok(start.length > 20 && real.startsWith(start), `${file} differs from what the installer writes`);
+        assert.equal(shown !== start, start !== real.trimEnd(), `${file}: a shortened excerpt ends in "…"`);
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -312,18 +320,98 @@ for (const id of ["claude-code", "codex", "cursor"]) {
   });
 }
 
+// People and search engines have these addresses. To retire one, add a redirect first.
+const PUBLIC_PATHS = [
+  "/",
+  "/agents/",
+  "/changelog/",
+  "/guides/",
+  "/guides/agents-md-vs-claude-md/",
+  "/guides/ai-code-review-agents/",
+  "/guides/ai-coding-agent-workflow/",
+  "/guides/ai-software-factory/",
+  "/guides/boris-cherny-claude-code-setup/",
+  "/guides/ci-gate/",
+  "/guides/format-on-edit-hooks/",
+  "/guides/how-to-use-ai-coding-agents/",
+  "/guides/stop-ai-agents-reading-env/",
+  "/guides/stop-ai-slop/",
+  "/guides/stop-ai-weakening-tests/",
+  "/guides/verify-ai-generated-code/",
+  "/how-it-works/",
+  "/install/",
+  "/rules/",
+  "/safety/",
+  "/setup/",
+  "/setup/aider/",
+  "/setup/amp/",
+  "/setup/antigravity/",
+  "/setup/augment/",
+  "/setup/claude-code/",
+  "/setup/cline/",
+  "/setup/codex/",
+  "/setup/copilot/",
+  "/setup/cursor/",
+  "/setup/gemini/",
+  "/setup/generic/",
+  "/setup/grok/",
+  "/setup/junie/",
+  "/setup/kilo/",
+  "/setup/kiro/",
+  "/setup/opencode/",
+  "/setup/warp/",
+  "/setup/windsurf/",
+  "/setup/zed/",
+  "/skills/",
+  "/start/",
+  "/tools/",
+];
+
+test("every published address still exists", () => {
+  assert.deepEqual(PUBLIC_PATHS.filter((address) => !PAGES.some((page) => page.path === address)), []);
+});
+
+test("the generic setup page reads as a sentence in its share title", () => {
+  const page = PAGES.find((p) => p.path === "/setup/generic/");
+  assert.doesNotMatch(page.ogTitle + page.llms, /The your/);
+  assert.doesNotMatch(read("site/llms.txt"), /The your/);
+});
+
+test("the home page's description counts the same tools as the page", () => {
+  const { description } = PAGES.find((p) => p.path === "/");
+  const [, named, more] = description.match(/^Set up (.+?) and (\d+) more/);
+  assert.equal(named.split(", ").length + Number(more), siteData().toolCount);
+});
+
+test("renderPage throws on a data-bake name it doesn't know, so a misspelled one can't keep an old number", () => {
+  const page = PAGES.find((p) => p.path === "/404.html");
+  const html = read(page.file).replace("</main>", '<b data-bake="skills-count">7</b></main>');
+  assert.throws(() => renderPage(html, page, siteData()), /skills-count/);
+});
+
+test("without app.js, a page falls back to its no-script layout, so the install panel can't get stuck", () => {
+  assert.match(read("site/install/index.html"), /<script type="module" src="\/app\.js" onerror="[^"]*classList\.remove\('js'\)">/);
+  for (const script of ["app.js", "home.js", "squares.js"]) assert.equal(spawnSync(process.execPath, ["--check", path.join(ROOT, "site", script)]).status, 0, script);
+});
+
 test("the built site has no broken links, duplicate titles, missing entries or leftovers of the old design", () => {
   assert.deepEqual(checkSite(path.join(ROOT, "site")), []);
 });
 
-test("checkSite reports a broken link, a missing anchor, a second h1 and a page missing from the sitemap", () => {
+test("checkSite reports each kind of problem", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "aek-check-"));
   try {
     writeFileSync(path.join(dir, "index.html"), '<title>T</title><meta name="description" content="D"><h1>a</h1><h1>b</h1><a href="/gone/">x</a><a href="#nope">y</a><img src="/gone.png">');
+    writeFileSync(path.join(dir, "two.html"), `<title>T</title><meta name="description" content="${"D".repeat(156)}"><meta property="og:image" content="https://agentengineeringkit.vishalg.in/og/gone.png"><h1 id="a">a</h1><p id="a">Six skills</p><a href="/#elsewhere">z</a>`);
+    writeFileSync(path.join(dir, "style.css"), "a{src:url(/fonts/gone.woff2)}");
+    writeFileSync(path.join(dir, "site.webmanifest"), '{"icons":[{"src":"/icon-gone.png"}]}');
+    mkdirSync(path.join(dir, "changelog"));
+    writeFileSync(path.join(dir, "changelog", "index.html"), "six skills");
     writeFileSync(path.join(dir, "sitemap.xml"), "");
     writeFileSync(path.join(dir, "llms.txt"), "");
     const problems = checkSite(dir).join("\n");
-    for (const expected of [/2 h1/, /\/gone\/ doesn't exist/, /#nope doesn't exist/, /\/gone\.png doesn't exist/, /sitemap\.xml/, /llms\.txt/]) assert.match(problems, expected);
+    for (const expected of [/2 h1/, /\/gone\/ doesn't exist/, /#nope doesn't exist/, /\/gone\.png doesn't exist/, /sitemap\.xml/, /llms\.txt/, /same title/, /156 characters/, /"a" is used twice/, /\/#elsewhere doesn't exist/, /two\.html: still has .*six skills/, /og\/gone\.png doesn't exist/, /fonts\/gone\.woff2 doesn't exist/, /icon-gone\.png doesn't exist/]) assert.match(problems, expected);
+    assert.doesNotMatch(problems, /changelog\/index\.html: still has/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

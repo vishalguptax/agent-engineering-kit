@@ -56,7 +56,7 @@ It shows what it found and what it will install, then asks one question:
 
 Nothing is written before you answer. Files that change are backed up first, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten.
 
-Run it again at any time to **update**, **add or remove parts**, or **uninstall**. Uninstall removes only what the kit added and keeps your own edits.
+Run it again at any time to **update**, **add or remove parts**, or **uninstall**. Running it twice with the same choices changes nothing, and uninstall removes only what the kit added.
 
 | Every choice, step by step | Scripts and CI |
 |---|---|
@@ -115,7 +115,7 @@ Guides that help with or without the kit:
 | **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
 | **Review policy** | `REVIEW.md`, and `.cursor/BUGBOT.md` for Cursor: what an automatic code reviewer should look for |
-| **Secret guard** | Stops agents from reading `.env` files and `secrets/` |
+| **Secret guard** | Keeps agents' file tools away from `.env` files and `secrets/`, in the tools that support it |
 | **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
 | **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `agent-kit: allow` |
 | **Stop-gate hook** (optional) | Keeps the agent working while the checks fail (at most 3 times in a row), in the tools whose docs confirm a blocking stop hook |

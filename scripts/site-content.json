@@ -119,7 +119,7 @@
       "lead": "Grok Build reads AGENTS.md and runs the skills. Its custom agent format isn’t documented yet, so it does each review itself, as a separate pass."
     },
     "windsurf": {
-      "title": "Best Windsurf Setup: Windsurf Rules, Skills and Hooks",
+      "title": "Best Windsurf Setup: Rules, Skills and .env Guard",
       "rules": "AGENTS.md rules for Windsurf",
       "name": "Windsurf",
       "lead": "Windsurf is now Devin Desktop. It reads AGENTS.md and the shared skills, and .codeiumignore keeps your .env files out. Cascade has no file-based sub-agents, so it does each review itself."
@@ -213,7 +213,7 @@
       "title": "AGENTS.md Template: Rules That Stop AI Coding Agent Slop",
       "description": "A short, always-on AGENTS.md rules block that stops AI coding agents guessing APIs, over-engineering and weakening tests. Works with CLAUDE.md too.",
       "ogTitle": "An AGENTS.md rules block your agent reads every session.",
-      "llms": "The always-on rules block in AGENTS.md, word for word, and the ten sections of the rulebook."
+      "llms": "The always-on rules block in AGENTS.md, word for word, and the eleven sections of the rulebook."
     },
     {
       "path": "/agents/",
@@ -267,7 +267,7 @@
       "faq": [
         {
           "q": "Does the installer change my files without asking?",
-          "a": "No. It shows every change as a diff first, and nothing is written until you confirm. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
+          "a": "No. Nothing is written until you confirm, and you can see every change first. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
         },
         {
           "q": "Which AI coding tools does it work with?",
@@ -346,7 +346,7 @@
         "published": "2026-12-25"
       },
       "title": "Boris Cherny's Claude Code Setup, From Their Own Posts",
-      "description": "How Claude Code's creator uses it as of December 2026, what changed since the January thread everyone copies, and how to do it in any AI coding tool.",
+      "description": "How Claude Code's creator uses it as of December 2026, what changed since the January thread, and how to do it in any AI coding tool.",
       "ogTitle": "Boris Cherny's Claude Code setup, from their own posts.",
       "llms": "Boris Cherny's Claude Code setup as of 23 December 2026, linked to their own posts, compared with the January 2026 thread, with steps for any tool. Not affiliated."
     },
