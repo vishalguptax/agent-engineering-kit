@@ -8,7 +8,7 @@ Update this table and the Build log after every slice. A new session starts at t
 
 | # | Slice | Status | Commit | Evidence |
 |---|---|---|---|---|
-| 0 | Baseline | To do | | |
+| 0 | Baseline | Done | this commit | Site 42/42, typecheck clean, installer 291/427 with 133 skipped and 3 failing on Windows only; the same commit passes on Linux (CI run 51787319897) |
 | 1 | Foundation and homepage | To do | | |
 | 2 | Existing pages | To do | | |
 | 3 | Deep setup pages | To do | | |
@@ -176,3 +176,5 @@ None blocking.
 
 ## Build log
 - 2026-12-25: planned and approved, with four rounds of homepage mockups. Nothing built yet.
+- 2026-12-25, slice 0: built on Windows 11 this time. A fresh clone there turned line endings into CRLF and failed tests that compare files, so this clone uses `core.autocrlf=false`. Three installer tests can't pass on Windows and are unrelated (they need `dash`, a line break in a folder name, and POSIX symlink paths), and 133 skip themselves there. CI on Linux covers all of them: https://github.com/vishalguptax/agent-engineering-kit/actions/runs/51787319897. From here on, "tests pass" locally means everything except those three; CI has the final word.
+- `check-site.mjs`, named in Done When 3, doesn't exist in the repository. It's added in slice 2.
