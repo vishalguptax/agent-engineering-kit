@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.4.0</span></li>
+        <li>Edition <span data-bake="version">1.5.0</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -130,7 +130,7 @@
           <h3><code>verify-change</code></h3>
           <p class="summary">Prove a change works, fixing and retrying until it passes.</p>
           <dl>
-            <div><dt>What it does</dt><dd>Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass.</dd></div>
+            <div><dt>What it does</dt><dd>Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.</dd></div>
             <div><dt>When it’s used</dt><dd>Before saying anything is done, or whenever you want proof.</dd></div>
             <div><dt>Example</dt><dd><code>/verify-change</code></dd></div>
             <div><dt>Preset</dt><dd>Recommended and Everything</dd></div>

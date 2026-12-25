@@ -147,7 +147,7 @@ Dependencies are added automatically; required components are always installed.
 
 `verify-change` · Prove a change works, fixing and retrying until it passes.
 
-- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass.
+- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.
 - **When it's used:** Before saying anything is done, or whenever you want proof.
 - **Example:** `/verify-change`
 - **Also installs:** verifier agent
