@@ -25,17 +25,78 @@
     "claude-code": {
       "title": "Best Claude Code Setup: CLAUDE.md, Subagents, Skills, Hooks",
       "rules": "CLAUDE.md and AGENTS.md rules",
-      "lead": "Claude Code supports every part of the kit, so nothing is left for you to set by hand: rules through CLAUDE.md, skills, sub-agents, a format hook and a guard on your .env files."
+      "lead": "Claude Code supports every part of the kit, so nothing is left for you to set by hand: rules through CLAUDE.md, skills, sub-agents, a format hook and a guard on your .env files.",
+      "excerpts": [
+        {
+          "file": "CLAUDE.md",
+          "what": "Claude Code reads CLAUDE.md, so the kit adds one import there. Your rules stay in AGENTS.md, where every other tool finds them too."
+        },
+        {
+          "file": ".claude/settings.json",
+          "what": "The hook formats each file after Claude edits it, with the formatter your project already uses. The deny rules keep Claude’s file tools away from your secrets."
+        },
+        {
+          "file": ".claude/agents/verifier.md",
+          "lines": 8,
+          "what": "Each sub-agent is a Markdown file. The verifier can run your checks, but has no edit tools, so it reports problems instead of quietly patching them."
+        }
+      ],
+      "use": [
+        "Restart Claude Code in the project, so it loads the new files.",
+        "Ask it to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Fix something small with /quick-fix, then build something bigger with /feature and a one-line description. It shows you a plan before it edits code."
+      ]
     },
     "codex": {
       "title": "Best Codex Setup: AGENTS.md, Subagents and Skills",
       "rules": "AGENTS.md rules",
-      "lead": "Codex reads AGENTS.md by itself and gets its sub-agents as TOML files. Its hooks don’t say which file was edited, so formatting happens in the optional pre-commit check instead."
+      "lead": "Codex reads AGENTS.md by itself and gets its sub-agents as TOML files. Its hooks don’t say which file was edited, so formatting happens in the optional pre-commit check instead.",
+      "excerpts": [
+        {
+          "file": ".codex/agents/verifier.toml",
+          "lines": 4,
+          "what": "Codex keeps sub-agents in TOML files, so the kit writes the same seven agents in that format."
+        },
+        {
+          "file": ".agents/skills/ship-change/agents/openai.yaml",
+          "what": "This stops Codex from starting the commit skill by itself. It runs only when you ask for it."
+        },
+        {
+          "file": "AGENTS.md",
+          "lines": 13,
+          "what": "Codex reads AGENTS.md by itself. The top is yours to fill in; the kit’s rules follow in a marked block."
+        }
+      ],
+      "use": [
+        "Restart Codex in the project, so it loads the new files.",
+        "Ask it to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Name a skill in your request: “Use the quick-fix skill” for something small, “Use the feature skill” for something bigger. The feature skill shows you a plan before it edits code."
+      ]
     },
     "cursor": {
       "title": "Best Cursor Setup: Cursor Rules, Subagents, Skills, Hooks",
       "rules": "AGENTS.md rules for Cursor",
-      "lead": "Cursor reads AGENTS.md by itself, and gets sub-agents, a format hook and a .cursorignore guard for your secrets. Bugbot gets the review rules too."
+      "lead": "Cursor reads AGENTS.md by itself, and gets sub-agents, a format hook and a .cursorignore guard for your secrets. Bugbot gets the review rules too.",
+      "excerpts": [
+        {
+          "file": ".cursor/hooks.json",
+          "what": "After each edit, Cursor runs the kit’s format script, which uses the formatter your project already has."
+        },
+        {
+          "file": ".cursorignore",
+          "what": "Cursor’s own ignore file keeps your secrets out of what the agent reads. If you have one already, these lines are added to it."
+        },
+        {
+          "file": ".cursor/agents/verifier.md",
+          "lines": 7,
+          "what": "Reviewer agents are marked read-only, so they report problems instead of quietly patching them."
+        }
+      ],
+      "use": [
+        "Restart Cursor, so it loads the new files.",
+        "Ask the agent to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Name a skill in your request: “Use the quick-fix skill” for something small, “Use the feature skill” for something bigger. The feature skill shows you a plan before it edits code."
+      ]
     },
     "copilot": {
       "title": "Best GitHub Copilot Setup: Instructions, Agents, Skills",
@@ -137,7 +198,7 @@
       "file": "site/start/index.html",
       "doc": "docs/start-here.md",
       "og": "start",
-      "nav": "Start",
+      "nav": "Get started",
       "title": "How to Set Up AI Coding Agents in Your Project",
       "description": "What to do in your situation: a first walkthrough, new projects, features and fixes, monorepos and teams, any language, and handing over whole tasks.",
       "ogTitle": "How to set up AI coding agents in your project.",

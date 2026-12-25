@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -271,6 +272,45 @@ test("setup pages name each tool properly and count the skills the Recommended p
     assert.equal(listed, page.setup === "aider" ? undefined : String(skills), page.path);
   }
 });
+
+for (const id of ["claude-code", "codex", "cursor"]) {
+  test(`/setup/${id}/ lists the files, output and contents of a real install`, () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "aek-setup-"));
+    const target = path.join(dir, "project");
+    const home = path.join(dir, "home");
+    mkdirSync(target);
+    mkdirSync(home);
+    try {
+      const run = spawnSync(process.execPath, [path.join(ROOT, "installer/dist/index.js"), "--target", target, "--tools", id, "--yes"], {
+        encoding: "utf8",
+        env: { ...process.env, HOME: home, USERPROFILE: home },
+      });
+      assert.equal(run.status, 0, run.stderr);
+      const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+      const html = read(`site/setup/${id}/index.html`);
+
+      const written = readdirSync(target, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => path.relative(target, path.join(entry.parentPath ?? entry.path, entry.name)).replaceAll("\\", "/"));
+      const listed = [...html.match(/<ul class="files">([\s\S]*?)<\/ul>/)[1].matchAll(/<code>(.*?)<\/code>/g)].map((m) => unescape(m[1]));
+      assert.deepEqual(listed.sort(), written.sort());
+
+      const output = unescape(html.match(/<pre data-output>([\s\S]*?)<\/pre>/)[1]).split("\n");
+      const printed = run.stdout.split(/\r?\n/);
+      for (const line of output.filter((l) => l && !/^ *… \d+ more$/.test(l))) assert.ok(printed.includes(line), `the installer didn't print: ${line}`);
+      assert.ok(output.some((l) => /^Done: \d+ file/.test(l)));
+
+      const excerpts = [...html.matchAll(/<pre data-file="([^"]+)">([\s\S]*?)<\/pre>/g)];
+      assert.ok(excerpts.length >= 3, "at least three file excerpts");
+      for (const [, file, text] of excerpts) {
+        const real = readFileSync(path.join(target, file), "utf8").replaceAll("\r\n", "\n");
+        assert.ok(real.startsWith(unescape(text).replace(/\n…$/, "")), `${file} differs from what the installer writes`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 test("the built site has no broken links, duplicate titles, missing entries or leftovers of the old design", () => {
   assert.deepEqual(checkSite(path.join(ROOT, "site")), []);

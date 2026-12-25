@@ -11,7 +11,7 @@ Update this table and the Build log after every slice. A new session starts at t
 | 0 | Baseline | Done | this commit | Site 42/42, typecheck clean, installer 291/427 with 133 skipped and 3 failing on Windows only; the same commit passes on Linux (CI run 51787319897) |
 | 1 | Foundation and homepage | Done | "Site: new design" | Home matches the mockup at 375, 1024 and 1440px, light and dark; Lighthouse mobile 100 in all four; keyboard, no-JS and reduced motion checked |
 | 2 | Existing pages | Done | "Site: new design" | 47 of 47 site tests; `check-site.mjs` finds no problems; no sideways overflow on 40 pages at 375, 1024 and 1440px |
-| 3 | Deep setup pages | To do | | |
+| 3 | Deep setup pages | Done | "Site: real installer output on three setup pages" | New test runs the installer for each of the three tools and compares every file, printed line and excerpt; 50 of 50 site tests |
 | 4 | Guides | To do | | |
 | 5 | README and banner | To do | | |
 | 6 | Full check, owner's preview | To do | | |
@@ -187,3 +187,4 @@ None blocking.
   - Outdated facts corrected: `/ship` is `/ship-change`, "How it works" described the old browser wizard, and the format guide showed a Windsurf hook that no longer works.
   - Tests changed only where the plan changes behavior: sitemap dates, `/install/` has an FAQ, `renderImages` lost an unused argument.
   - `build-site.mjs` finds Chrome on Windows too.
+- 2026-12-25, slice 3: the Claude Code, Codex and Cursor pages show every file, the installer's output and file excerpts, all taken from a real install at build time, so they can't go out of date. The docs list says "Get started", because Lighthouse marks "Start" as an unclear link (SEO 92 on two pages).

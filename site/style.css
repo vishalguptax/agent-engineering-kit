@@ -109,6 +109,7 @@ html:not(.js) .copy { display: none; }
 .prose li .code-block, .prose .code-block { margin-block: 16px; }
 .file-name { margin-top: 28px; color: var(--soft); font: 400 14px var(--mono); }
 .file-name + .code-block { margin-top: 8px; }
+.files { margin: 0; padding: 0; list-style: none; line-height: 2; }
 .quote { margin: 22px 0 0; padding: 2px 0 2px 22px; border-left: 3px solid var(--pen); }
 .quote p + p { margin-top: 10px; }
 .quote cite { color: var(--soft); font-style: normal; }

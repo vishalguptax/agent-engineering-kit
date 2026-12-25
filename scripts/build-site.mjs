@@ -683,11 +683,62 @@ function fileSummary(tool) {
   return rows;
 }
 
+const INSTALL_RECORD = ".agent-kit/install.json";
+
+/** What the installer prints for a real install in an empty project, from its plan to "Done", with the middle of the file list left out. */
+function installOutput(toolId) {
+  const dir = mkdtempSync(path.join(tmpdir(), "aek-run-"));
+  try {
+    const run = spawnSync(process.execPath, [path.join(ROOT, "installer", "dist", "index.js"), "--target", dir, "--tools", toolId, "--yes"], { encoding: "utf8", env: { ...process.env, HOME: dir, USERPROFILE: dir } });
+    if (run.status !== 0) throw new Error(`${toolId}: the installer failed: ${run.stderr}`);
+    const lines = run.stdout.split(/\r?\n/);
+    const plan = lines.slice(lines.indexOf("Plan:"), lines.findIndex((line) => line.startsWith("Done:")) + 1);
+    const isFile = (line) => /^  [A-Z]+ /.test(line);
+    const files = plan.filter(isFile);
+    const shown = 6;
+    return plan.filter((line) => !isFile(line) || files.indexOf(line) < shown).flatMap((line) => (line === files[shown - 1] ? [line, `  … ${files.length - shown} more`] : [line])).join("\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The start of an installed file, as the installer writes it. */
+function excerpt(toolId, { file, lines, what }) {
+  const text = installedFiles(toolId).find((f) => f.path === file)?.after;
+  if (!text) throw new Error(`${toolId}: the installer doesn't write ${file}`);
+  const all = text.trimEnd().split("\n");
+  const shown = lines && lines < all.length ? [...all.slice(0, lines), "…"] : all;
+  return `
+      <p class="file-name">${escapeHtml(file)}</p>
+      <div class="code-block"><pre data-file="${escapeHtml(file)}">${escapeHtml(shown.join("\n"))}</pre></div>
+      <p>${escapeHtml(what)}</p>`;
+}
+
+/** The parts only the most-used tools' pages have: every file, the installer's output, and what's inside the files. */
+function realInstall(id, excerpts) {
+  const files = [...installedFiles(id).map((f) => f.path), INSTALL_RECORD].sort();
+  return `
+      <details>
+        <summary>All ${files.length} files, with the install record</summary>
+        <ul class="files">${files.map((file) => `<li><code>${escapeHtml(file)}</code></li>`).join("")}</ul>
+      </details>
+    </section>
+
+    <section class="section">
+      <h2 id="output">What the installer prints</h2>
+      <p>From a real install in an empty project. Each file is listed before it’s written.</p>
+      <div class="code-block"><pre data-output>${escapeHtml(installOutput(id))}</pre></div>
+    </section>
+
+    <section class="section">
+      <h2 id="inside">What’s inside the files</h2>${excerpts.map((e) => excerpt(id, e)).join("")}`;
+}
+
 function setupBody(id, data, page) {
   const tool = TOOL_PROFILES.find((t) => t.id === id);
   const caps = data.tools.find((t) => t.id === id).caps;
   const name = setupName(tool);
-  const { lead, heading } = SETUP_KEYWORDS[id];
+  const { lead, heading, excerpts, use } = SETUP_KEYWORDS[id];
   const notes = [...(tool.warnings ?? []).map((w) => `If your project has ${w.ifExists.join(" or ")}, the installer warns you: “${w.message}”`), ...(tool.nextSteps ?? [])];
   const command = id === "generic" ? "npx agent-engineering-kit" : `npx agent-engineering-kit --target . --tools ${id} --dry-run`;
   return `
@@ -716,12 +767,13 @@ function setupBody(id, data, page) {
       <p>This is what the Recommended preset writes in an empty project. Files you already have are backed up and merged, never overwritten.</p>
       <div class="rows compact">${fileSummary(tool).map(([file, what]) => `
         <div><code>${escapeHtml(file)}</code><p>${escapeHtml(what)}</p></div>`).join("")}
-      </div>
+      </div>${excerpts ? realInstall(id, excerpts) : ""}
     </section>
 
     <section class="section">
-      <h2 id="use">Use it</h2>
-      <p>${id === "aider" ? "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks." : `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`}</p>
+      <h2 id="use">Use it</h2>${use ? `
+      <ol class="steps-list">${use.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
+      <p>${use ? `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>` : id === "aider" ? "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks." : `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`}</p>
       <p class="quiet-text">Checked against ${escapeHtml(name)}’s docs on ${escapeHtml(tool.checked)}: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(", ")}</p>
     </section>
     `;
