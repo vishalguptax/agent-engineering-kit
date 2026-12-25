@@ -76,6 +76,8 @@ CLAUDE.md                              Claude Code only: a marked block containi
 .agent-kit/plan-template.md
 .agent-kit/agents/*.md                 each agent's instructions, for tools without sub-agents
 .agent-kit/plans/                      your plans, written by the feature skill (yours to keep)
+.agent-kit/verify.md                   how to start and exercise your project, saved by verify-change
+                                       once you approve it (yours to keep)
 .agent-kit/                            also install.json, backup/, format.mjs, .gitignore (keeps
                                        backup/ out of git), and (optional) check.sh, checks.conf,
                                        protected

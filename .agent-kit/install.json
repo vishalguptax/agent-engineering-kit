@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "1.4.0",
+  "kitVersion": "1.5.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-22T05:14:52.555Z",
+  "updatedAt": "2026-12-25T05:40:40.519Z",
   "components": [
     "rules",
     "instructions",
@@ -58,7 +58,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "5c365c059e5378d395eb12200babde9e3f11aeb0915ae58428d823bba6d0bc3b"
+      "installedHash": "daaf4684b86645f81e73831fbe4c23c3ddf88fd9c8545fd59dc06ab4c0cbb088"
     },
     {
       "path": ".claude/agents/code-simplifier.md",
@@ -148,7 +148,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "9aab2daa51b5abf407884fba41d285b4637e33d6cef9640d7ed9fd34e3825a1b"
+      "installedHash": "b1f5b1e8f177bb6977870378cc05a1d82cf0fde258c00fa575972fe11451ff31"
     },
     {
       "path": ".claude/skills/learn/SKILL.md",
@@ -168,7 +168,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "1541f8c37becd7bb39f49b7b8e2aff29ec8e606595cb6b1b1f75d2076e7b7357"
+      "installedHash": "3ffbf4f59573a212332924dc4ad5a2b3f0cb6c98008023721e9bdb6fad451ab9"
     },
     {
       "path": ".agent-kit/format.mjs",
@@ -262,7 +262,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "eead4d8b6e75c5868514ea873867930f38946948cddb0348cf5d1965f4b54930"
+      "installedHash": "824b7b29f77d69bce3dc7306d65f74e5991d6cec81afc9a3cb5d1bbb5585fa87"
     },
     {
       "path": ".agent-kit/agents/code-simplifier.md",
@@ -385,6 +385,7 @@
     ".agent-kit/backup/2026-12-22T04-37-15Z",
     ".agent-kit/backup/2026-12-22T05-09-07Z",
     ".agent-kit/backup/2026-12-22T05-09-52Z",
-    ".agent-kit/backup/2026-12-22T05-14-52Z"
+    ".agent-kit/backup/2026-12-22T05-14-52Z",
+    ".agent-kit/backup/2026-12-25T05-40-40Z"
   ]
 }

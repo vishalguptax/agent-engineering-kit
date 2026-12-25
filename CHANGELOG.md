@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.5.0 — 2026-12-25
+
+### The agent remembers how to verify your project
+- **`verify-change` offers to save how your project is run and checked.** When it had to work out how to start or exercise the project, it ends with a short note for `.agent-kit/verify.md`: how to start it, how to exercise it, and what can't be tested here. It writes the file only after you approve, and never with secrets.
+- **The verifier starts from that note** instead of working it out each time, and reports any note that no longer works. A note can't excuse a failed or skipped check.
+- The file is yours: the installer never creates, updates or removes it. Commit it to share it with your team. Nothing changes for projects without one.
+
 ## 1.4.0 — 2026-12-22
 
 ### New component: review policy (in the Recommended preset)

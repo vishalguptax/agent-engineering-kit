@@ -150,7 +150,8 @@ test("every kit doc path that installed skills, agents and instructions mention 
     const actions = plan(makeFixture("empty"), tools, presetSelection(manifest, preset)).actions;
     const installed = new Set(actions.map((a) => a.path));
     const mentioned = actions.flatMap((a) => a.after?.match(/\.agent-kit\/[\w./-]+\.md/g) ?? []).filter((p) => !p.endsWith("/X.md") && !p.endsWith("/NNN-handoff.md"));
-    const missing = [...new Set(mentioned)].filter((p) => !installed.has(p));
+    // .agent-kit/verify.md is the project's own, saved by the agent after approval, so the installer never writes it.
+    const missing = [...new Set(mentioned)].filter((p) => !installed.has(p) && p !== ".agent-kit/verify.md");
     assert.deepEqual(missing, [], `${tools.join("+")} (${preset}): mentioned but not installed`);
   }
 });
