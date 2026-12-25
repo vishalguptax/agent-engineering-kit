@@ -106,13 +106,12 @@ html:not(.js) .copy { display: none; }
 .cmd code { padding: 6px 0; background: none; font-size: 15px; line-height: 1.7; }
 .code-block { margin-top: 22px; padding: 20px 22px; overflow-x: auto; border-radius: 16px; background: var(--fill); font-size: 14px; }
 .code-block code { font-size: inherit; overflow-wrap: normal; }
-.prose li .code-block, .prose .code-block { margin-block: 16px; }
-.file-name { margin-top: 28px; color: var(--soft); font: 400 14px var(--mono); }
-.file-name + .code-block { margin-top: 8px; }
-.files { margin: 0; padding: 0; list-style: none; line-height: 2; }
+.prose .code-block { margin-block: 16px; }
+.section > .file-name { margin-top: 28px; color: var(--soft); font: 400 14px var(--mono); }
+.section > .file-name + .code-block { margin-top: 8px; }
+.files { padding: 0; list-style: none; line-height: 2; }
 .quote { margin: 22px 0 0; padding: 2px 0 2px 22px; border-left: 3px solid var(--pen); }
 .quote p + p { margin-top: 10px; }
-.quote cite { color: var(--soft); font-style: normal; }
 .sheet { margin-top: 24px; padding: clamp(18px, 3vw, 30px); border-radius: 18px; background: var(--fill); }
 nav.sheet ol { margin-top: 10px; }
 .sheet :not(pre) > code { background: var(--bg); }
@@ -134,7 +133,7 @@ tbody th a:hover { text-decoration: underline; }
 .mark-none { height: 1.5px; vertical-align: 5px; background: var(--soft); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 20px; padding: 0; color: var(--soft); font-size: 16px; list-style: none; }
 
-.rows { margin-top: 28px; padding: 0; list-style: none; }
+.rows { margin-top: 28px; }
 .rows > * { padding-block: 24px; border-top: 1px solid var(--dot); }
 .rows h2, .rows h3 { margin: 0; font-size: 20px; line-height: 1.4; letter-spacing: 0; }
 .rows h3 code { padding: 0; background: none; font-size: 18px; font-weight: 500; }

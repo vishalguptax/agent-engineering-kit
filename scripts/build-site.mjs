@@ -2,7 +2,7 @@
 // Builds the static site in site/ in place. The committed HTML is always complete; this script rewrites the
 // regions marked <!-- bake:NAME --> and the [data-bake] numbers from the repo's own files (tool profiles, kit
 // manifest, CHANGELOG, rules) and from live numbers (GitHub stars, npm downloads and version). A failed fetch
-// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt, llms.txt and,
+// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt, llms.txt and
 // (with Chrome) the Open Graph images and icon PNGs. No dependencies.
 //
 // node scripts/build-site.mjs            full build
@@ -98,7 +98,6 @@ export const PAGES = CONTENT.pages.flatMap((entry) => {
   const page = entry.faq === "home" ? { ...entry, faq: FAQ } : entry;
   return entry.path === "/setup/" ? [page, ...SETUP_PAGES] : [page];
 });
-
 
 // ---------- markers and numbers ----------
 
@@ -352,7 +351,8 @@ export function siteData(live = {}) {
 
 const faqAnswer = (item, data) => item.a.replace(/\{toolCount\}/g, String(data.toolCount));
 const faqOf = (page) => (typeof page.faq === "function" ? page.faq() : page.faq) ?? [];
-const crumbName = (page) => page.nav ?? page.ogTitle.replace(/\.$/, "");
+const headline = (page) => page.ogTitle.replace(/\.$/, "");
+const crumbName = (page) => page.nav ?? headline(page);
 const plain = (md) => md.replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1");
 
 // ---------- head, header, footer ----------
@@ -405,7 +405,7 @@ function structuredData(page, data) {
   if (article) {
     graph.push({
       "@type": "TechArticle",
-      headline: page.ogTitle.replace(/\.$/, ""),
+      headline: headline(page),
       description: page.description,
       url: SITE_URL + page.path,
       image: `${SITE_URL}/og/${page.og}.png`,
@@ -529,15 +529,14 @@ const CAP_KINDS = Object.keys(CAP_LABELS);
 
 const mark = (state) => `<span class="mark mark-${state}"></span>`;
 
-function capTable(tools, kinds, caption) {
-  const head = kinds.map((k) => `<th scope="col">${SHORT_LABELS[k]}</th>`).join("");
-  const cells = (t) => kinds.map((k) => `<td>${mark(t.caps[k].state)}<span class="sr-only">${MARK[t.caps[k].state]}</span></td>`).join("");
-  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th>${cells(t)}</tr>`).join("\n        ");
+/** A table with one row per tool, under a legend of the marks it uses for these kinds of support. */
+function toolTable({ tools, kinds, caption, className = "", head, cells }) {
   const states = Object.keys(MARK).filter((state) => tools.some((t) => kinds.some((k) => t.caps[k].state === state)));
+  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th>${cells(t)}</tr>`).join("\n        ");
   return `
       <ul class="legend">${states.map((state) => `<li>${mark(state)}${MARK[state]}</li>`).join("")}</ul>
       <div class="table-wrap">
-      <table class="caps">
+      <table${className && ` class="${className}"`}>
         <caption class="sr-only">${escapeHtml(caption)}</caption>
         <thead><tr><th scope="col">Tool</th>${head}</tr></thead>
         <tbody>
@@ -546,6 +545,18 @@ function capTable(tools, kinds, caption) {
       </table>
       </div>
       `;
+}
+
+function capTable(tools, kinds, caption) {
+  const head = kinds.map((k) => `<th scope="col">${SHORT_LABELS[k]}</th>`).join("");
+  const cells = (t) => kinds.map((k) => `<td>${mark(t.caps[k].state)}<span class="sr-only">${MARK[t.caps[k].state]}</span></td>`).join("");
+  return toolTable({ tools, kinds, caption, className: "caps", head, cells });
+}
+
+/** One row per tool with the installer's own explanation for one capability. */
+function detailTable(tools, kind, caption) {
+  const cells = (t) => `<td>${mark(t.caps[kind].state)}<span class="sr-only">${MARK[t.caps[kind].state]}: </span>${escapeHtml(t.caps[kind].detail)}</td>`;
+  return toolTable({ tools, kinds: [kind], caption, head: '<th scope="col">How</th>', cells });
 }
 
 function toolList(data) {
@@ -619,28 +630,10 @@ function toolsDetail(data) {
   );
 }
 
-/** One row per tool with the installer's own explanation for one capability. */
-function detailTable(tools, kind, caption) {
-  const rows = tools.map((t) => `<tr><th scope="row"><a href="/setup/${t.id}/">${escapeHtml(t.name)}</a></th><td>${mark(t.caps[kind].state)}<span class="sr-only">${MARK[t.caps[kind].state]}: </span>${escapeHtml(t.caps[kind].detail)}</td></tr>`).join("\n        ");
-  const states = Object.keys(MARK).filter((state) => tools.some((t) => t.caps[kind].state === state));
-  return `
-      <ul class="legend">${states.map((state) => `<li>${mark(state)}${MARK[state]}</li>`).join("")}</ul>
-      <div class="table-wrap">
-      <table>
-        <caption class="sr-only">${escapeHtml(caption)}</caption>
-        <thead><tr><th scope="col">Tool</th><th scope="col">How</th></tr></thead>
-        <tbody>
-        ${rows}
-        </tbody>
-      </table>
-      </div>
-      `;
-}
-
 const installs = new Map();
 
 /** What the installer writes for one tool in an empty project with the Recommended preset, from its own plan: [{ path, after }]. */
-export function installedFiles(toolId) {
+function installedFiles(toolId) {
   if (!installs.has(toolId)) {
     const empty = mkdtempSync(path.join(tmpdir(), "aek-plan-"));
     try {
@@ -734,6 +727,14 @@ function realInstall(id, excerpts) {
       <h2 id="inside">What’s inside the files</h2>${excerpts.map((e) => excerpt(id, e)).join("")}`;
 }
 
+/** The paragraph under "Use it"; pages with numbered steps get the one that follows them. */
+function usageNote(id, hasSteps) {
+  if (id === "aider") return "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks.";
+  if (!hasSteps) return `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`;
+  const creator = id === "claude-code" ? ` Or see <a href="/guides/boris-cherny-claude-code-setup/">how Claude Code’s creator uses it</a>.` : "";
+  return `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a> New to this? See <a href="/guides/how-to-use-ai-coding-agents/">how to work with an agent</a> and <a href="/guides/ai-coding-agent-workflow/">one change from plan to commit</a>.${creator}`;
+}
+
 function setupBody(id, data, page) {
   const tool = TOOL_PROFILES.find((t) => t.id === id);
   const caps = data.tools.find((t) => t.id === id).caps;
@@ -773,7 +774,7 @@ function setupBody(id, data, page) {
     <section class="section">
       <h2 id="use">Use it</h2>${use ? `
       <ol class="steps-list">${use.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>` : ""}
-      <p>${use ? `The feature skill plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a> New to this? See <a href="/guides/how-to-use-ai-coding-agents/">how to work with an agent</a> and <a href="/guides/ai-coding-agent-workflow/">one change from plan to commit</a>.${id === "claude-code" ? ` Or see <a href="/guides/boris-cherny-claude-code-setup/">how Claude Code’s creator uses it</a>.` : ""}` : id === "aider" ? "Aider has no skills, so describe the task as usual. The rules tell it to plan, make small changes and show its checks." : `For anything beyond a small fix, ask for the <code>feature</code> skill: it plans, builds test-first, runs your checks and reviews. <a href="/skills/">All the skills.</a>`}</p>
+      <p>${usageNote(id, Boolean(use))}</p>
       <p class="quiet-text">Checked against ${escapeHtml(name)}’s docs on ${escapeHtml(tool.checked)}: ${tool.docs.map((d) => `<a href="${escapeHtml(d)}">${escapeHtml(d.replace(/^https:\/\//, ""))}</a>`).join(", ")}</p>
     </section>
     `;
@@ -793,7 +794,7 @@ function setupList() {
 
 function guideList() {
   const items = PAGES.filter((p) => p.guide).map((p) => `
-        <article><h2><a href="${p.path}">${escapeHtml(p.ogTitle.replace(/\.$/, ""))}</a></h2><p>${escapeHtml(p.description)}</p></article>`);
+        <article><h2><a href="${p.path}">${escapeHtml(headline(p))}</a></h2><p>${escapeHtml(p.description)}</p></article>`);
   return `
       <div class="rows">${items.join("")}
       </div>
@@ -973,7 +974,7 @@ export function renderLlms(pages, data) {
     "",
     "## Pages",
     "",
-    ...pages.filter((p) => p.og).map((p) => `- [${p.nav ?? (p.path === "/" ? "Home" : p.ogTitle.replace(/\.$/, ""))}](${SITE_URL}${p.path}): ${p.llms}`),
+    ...pages.filter((p) => p.og).map((p) => `- [${p.path === "/" ? "Home" : crumbName(p)}](${SITE_URL}${p.path}): ${p.llms}`),
     "",
     "## Links",
     "",
@@ -1082,9 +1083,10 @@ export function renderImages(chrome, { outDir = SITE, report = warn } = {}) {
   ]);
 }
 
-export function renderBanners(chrome, { outDir = path.join(ROOT, ".github", "assets"), report = warn } = {}) {
+function renderBanners(chrome) {
+  const outDir = path.join(ROOT, ".github", "assets");
   mkdirSync(outDir, { recursive: true });
-  render(chrome, outDir, report, [
+  render(chrome, outDir, warn, [
     [bannerHtml(false), "banner-light.png", 2560, 800],
     [bannerHtml(true), "banner-dark.png", 2560, 800],
   ]);

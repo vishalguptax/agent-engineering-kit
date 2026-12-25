@@ -27,7 +27,7 @@ export function iconSvg(name) {
 export const FIELD = { width: 1440, height: 336 };
 
 /** The closing picture: loose squares on the left fall into order on the right. Always the same squares. */
-export function fieldSquares() {
+function fieldSquares() {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const squares = [];

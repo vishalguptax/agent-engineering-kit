@@ -96,19 +96,32 @@ function readColors() {
   probe.remove();
 }
 
-function paint() {
+/** The dots behind the squares never move, so they are drawn once and copied into each frame. */
+const dots = document.createElement("canvas");
+function drawDots() {
   const unit = size / GRID;
-  ctx.clearRect(-size, -size, size * 3, size * 3);
-  ctx.fillStyle = `rgb(${colors.dot})`;
+  dots.width = canvas.width;
+  dots.height = canvas.height;
+  const g = dots.getContext("2d");
+  g.setTransform(ctx.getTransform());
+  g.fillStyle = `rgb(${colors.dot})`;
   for (let y = -5; y < GRID + 5; y++) {
     for (let x = -5; x < GRID + 5; x++) {
       const fade = 1 - (Math.hypot(x - 12, y - 12) - 5) / 11;
       if (fade <= 0) continue;
-      ctx.globalAlpha = Math.min(1, fade);
-      ctx.fillRect((x + 0.5) * unit - 1, (y + 0.5) * unit - 1, 2, 2);
+      g.globalAlpha = Math.min(1, fade);
+      g.fillRect((x + 0.5) * unit - 1, (y + 0.5) * unit - 1, 2, 2);
     }
   }
-  ctx.globalAlpha = 1;
+}
+
+function paint() {
+  const unit = size / GRID;
+  ctx.save();
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (dots.width && dots.height) ctx.drawImage(dots, 0, 0);
+  ctx.restore();
   ctx.fillStyle = `rgb(${colors.ink.map((c, i) => Math.round(c + (colors.pen[i] - c) * heat))})`;
   const side = unit * 0.74;
   for (const s of squares) {
@@ -169,12 +182,10 @@ function show(name, delay = 0) {
     s.wait = delay + Math.floor(Math.random() * 12);
     if (still) Object.assign(s, { x: s.toX, y: s.toY, angle: 0, wait: 0 });
   });
-  if (!still) {
-    wake();
-    return;
-  }
-  heat = isGreen(name) ? 1 : 0;
-  if (size) paint();
+  if (still) {
+    heat = isGreen(name) ? 1 : 0;
+    if (size) paint();
+  } else wake();
 }
 
 let onScreen = true;
@@ -186,7 +197,9 @@ new IntersectionObserver(([entry]) => {
 readColors();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   readColors();
-  if (size) paint();
+  if (!size) return;
+  drawDots();
+  paint();
 });
 new ResizeObserver(() => {
   const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -195,6 +208,7 @@ new ResizeObserver(() => {
   canvas.width = width * ratio;
   canvas.height = height * ratio;
   ctx.setTransform(ratio, 0, 0, ratio, ((width - size) / 2) * ratio, ((height - size) / 2) * ratio);
+  drawDots();
   paint();
   wake();
 }).observe(canvas);

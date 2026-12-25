@@ -279,7 +279,7 @@
         },
         {
           "q": "Does it need dependencies or make network calls?",
-          "a": "`npx` downloads only the installer and the kit, about 100 kB with no dependencies. Once running, the installer makes no network calls."
+          "a": "`npx` downloads only the installer and the kit, about 120 kB with no dependencies. Once running, the installer makes no network calls."
         },
         {
           "q": "How do I update or uninstall it?",

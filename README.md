@@ -194,7 +194,7 @@ agent-engineering-kit/
 
 ## Notes
 
-- **`npx` downloads only the installer and the kit** (about 100 kB, no dependencies).
+- **`npx` downloads only the installer and the kit** (about 120 kB, no dependencies).
 - **The installer needs nothing extra.** It doesn't install Matt Pocock's skills or run any plugin command; the final screen gives you the commands to paste. Once running, it makes no network calls.
 - **Renamed Matt Pocock skills:** Matt's repo changes often. If a skill used by `/feature` gets renamed, update [`kit/skills/feature/SKILL.md`](kit/skills/feature/SKILL.md). `/feature` falls back to §2 of the rulebook if a skill is missing.
 - **Windows:** the installer and the format hook run on Node, so they work as is. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides.
