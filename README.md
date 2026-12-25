@@ -1,6 +1,6 @@
 # Agent Engineering Kit
 
-**Make your AI coding agents ship clean, maintainable code instead of AI slop.** It works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, Windsurf, Kiro, opencode and [more](docs/supported-tools.md), with any tech stack, in any existing project.
+**Make your AI coding agents ship clean, maintainable code instead of AI slop.** It works with Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, Windsurf, Kiro, opencode and [more](docs/supported-tools.md), with any tech stack, in new and existing projects.
 
 Left alone, coding agents guess APIs, sprawl across files and call untested work "done". This kit gives them the habits of a careful senior engineer, and a safe installer puts it into your project in a couple of minutes, in each tool's own format:
 - **Plan first.** Align before coding, and make small, surgical changes.
@@ -32,15 +32,15 @@ npx agent-engineering-kit
 There's nothing to clone or install first. Run it inside your project folder. It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.5.0
+┌   Agent Engineering Kit  1.7.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
 │  Stack:        TypeScript (pnpm)
-│  Checks:       lint, typecheck, test (from your project's scripts)
+│  Checks:       lint, typecheck, test (from your project's files)
 │
 ◇  Will install the Recommended set
-│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 6 skills, Auto-format hook, Secret guard
+│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 9 skills, Auto-format hook, Secret guard
 │  → 26 file(s) created, 1 merged or updated, nothing of yours overwritten
 │
 ◆  What next?
@@ -59,6 +59,19 @@ Press Enter and you're done (↑↓ and Enter pick another option; Esc cancels w
 
 `--list-tools` prints the tool ids. Without `--tools`, the installer uses the tools it finds in the project (or the ones from the last install).
 
+## What are you starting?
+
+Prefer a nicer page than Markdown? The same guide is on the website: **[Start here](https://agentengineeringkit.vishalg.in/start/)**. New to AI coding tools? Do [Your first 10 minutes](docs/start-here.md#your-first-10-minutes).
+
+| Situation | Guide |
+|---|---|
+| A project from scratch | [New project](docs/start-here.md#new-project) |
+| A feature, module or fix in an existing project | [Existing project](docs/start-here.md#existing-project) |
+| One repository with several apps or teams | [Monorepo and teams](docs/start-here.md#monorepo-and-teams) |
+| Work across several repositories | [Several repositories](docs/start-here.md#several-repositories) |
+| Handing over a whole task (software factory, black box) | [How much to hand over](docs/start-here.md#how-much-to-hand-over) |
+| Checks nobody can skip | [Run the gate in CI](docs/ci-gate.md) |
+
 ## Supported tools
 
 `AGENTS.md` holds the rules for every tool, and shared folders like `.agents/skills/` are written once. Each tool gets what it supports:
@@ -71,7 +84,7 @@ Press Enter and you're done (↑↓ and Enter pick another option; Esc cancels w
 | GitHub Copilot | ✓ | ✓ | ✓ | note | note |
 | Gemini CLI, Kiro | ✓ | ✓ | ✓ | note | ✓ |
 | Antigravity, opencode | ✓ | ✓ | ✓ | note | note |
-| Windsurf / Devin Desktop | ✓ | ✓ | as reference | ✓ | ✓ |
+| Windsurf / Devin Desktop | ✓ | ✓ | as reference | note | ✓ |
 | Junie, Augment, Kilo Code | ✓ | ✓ | ✓ | varies | varies |
 | Grok Build, Cline, Zed, Amp, Warp | ✓ | ✓ | as reference | — | note |
 | Aider | note | — | — | — | ✓ |
@@ -89,7 +102,8 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 | **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
 | **Skills** | `feature` (plan file + full pipeline), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
-| **Harness skills** (optional) | `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
+| **Approach skills** | `new-project` (from an empty folder to a running app with one test), `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
+| **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
 | **Secret guard** | Stops agents from reading `.env` files and `secrets/` |
 | **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
@@ -125,7 +139,9 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 
 | Situation | Do this |
 |---|---|
+| New project | "Start a new project: …" (the `new-project` skill) |
 | New feature / multi-file change | `/feature <description>` (or "use the feature skill" in tools without slash commands) |
+| Hand over a whole task | "Use the factory skill for plan 012" |
 | Small, contained fix | `/quick-fix <description>` |
 | Before saying it's done | `/verify-change` |
 | Just want to think it through | `/grill-with-docs` |
@@ -148,10 +164,9 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 ```
 agent-engineering-kit/
 ├── kit/          what gets installed: rules, AGENTS.md block, agents, skills, hook, checks
-├── installer/    the installer (GUI, terminal wizard, CLI); built code in installer/dist
+├── installer/    the installer (terminal setup and CLI); built code in installer/dist
 ├── docs/         documentation about the kit and the installer
-├── site/         the website, built by scripts/build-site.mjs and deployed to GitHub Pages
-└── DESIGN.md     design system for the installer UI
+└── site/         the website, built by scripts/build-site.mjs and deployed to GitHub Pages
 ```
 
 | Document | For |
@@ -160,9 +175,10 @@ agent-engineering-kit/
 | [docs/supported-tools.md](docs/supported-tools.md) | What each AI tool gets, and why |
 | [docs/how-it-works.md](docs/how-it-works.md) | How the installer merges, backs up, updates, uninstalls, and stays safe |
 | [docs/install-with-an-agent.md](docs/install-with-an-agent.md) | What your AI agent follows when you paste the install prompt |
+| [docs/start-here.md](docs/start-here.md) | What to do in your situation: new project, existing project, monorepo, several repositories, handing over a task |
+| [docs/ci-gate.md](docs/ci-gate.md) | Running the checks in CI, where an agent can't skip or edit them |
 | [docs/manual-install.md](docs/manual-install.md) | Installing without the installer |
 | [docs/working-habits.md](docs/working-habits.md) | Habits and plugins for the people using the agent (from Boris Cherny and others) |
-| [DESIGN.md](DESIGN.md) | Design system for the installer's UI ([DESIGN.md format](https://github.com/google-labs-code/design.md)) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Developing the installer, adding a component or a tool, running tests |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
@@ -172,7 +188,7 @@ agent-engineering-kit/
 - **The installer needs nothing extra.** It doesn't install Matt Pocock's skills or run any plugin command; the final screen gives you the commands to paste. Once running, it makes no network calls.
 - **Renamed Matt Pocock skills:** Matt's repo changes often. If a skill used by `/feature` gets renamed, update [`kit/skills/feature/SKILL.md`](kit/skills/feature/SKILL.md). `/feature` falls back to §2 of the rulebook if a skill is missing.
 - **Windows:** the installer and the format hook run on Node, so they work as is. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides.
-- **Pre-commit checks have limits:** `.git/hooks` isn't shared by clones (each developer installs it), `git commit --no-verify` skips it, and `checks.conf` runs on every commit, so review changes to it like code.
+- **Pre-commit checks have limits:** `.git/hooks` isn't shared by clones (each developer installs it), `git commit --no-verify` skips it, and `checks.conf` runs on every commit, so review changes to it like code. [Run the gate in CI](docs/ci-gate.md) to close those gaps.
 
 ## Credits
 

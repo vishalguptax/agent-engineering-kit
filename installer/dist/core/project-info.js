@@ -41,11 +41,11 @@ function checked(section) {
     return section;
 }
 /** Pre-fills the form from the project's own files, so users only correct instead of typing. */
-export function suggestProjectInfo(target, stack) {
-    return { stack: stack.join(", "), commands: suggestCommands(target).join("\n") };
+export function suggestProjectInfo(target, stack, repository = target.root) {
+    return { stack: stack.join(", "), commands: suggestCommands(target, repository).join("\n") };
 }
-function suggestCommands(target) {
-    const { scripts, makeTargets } = projectScripts(target);
+function suggestCommands(target, repository) {
+    const { scripts, makeTargets } = projectScripts(target, repository);
     return [...[...scripts].map(([name, command]) => `- ${name}: \`${command}\``), ...makeTargets.map((name) => `- ${name}: \`make ${name}\``)].slice(0, MAX_SUGGESTED_COMMANDS);
 }
 /** The "Project-Specific Section Template" code block from Appendix A of the rules file. */

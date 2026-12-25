@@ -6,11 +6,11 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, harness-setup skill, kickoff skill, new-project skill |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| everything | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
+| everything | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, harness-setup skill, kickoff skill, new-project skill |
 | harness-lite | kickoff skill, harness-setup skill, Stop-gate hook, Anti-cheat checks |
-| harness-full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill |
+| harness-full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill, new-project skill, factory skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -169,7 +169,7 @@ Dependencies are added automatically; required components are always installed.
 
 `learn` · Turn a correction into a permanent project rule.
 
-- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in CLAUDE.md. It applies the rule only after you approve.
+- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.
 - **When it's used:** Right after the agent makes a mistake you don't want repeated.
 - **Example:** `/learn always use the apiClient wrapper, never fetch directly`
 - **Installs:** the `learn` skill in each selected tool's skills folder
@@ -180,7 +180,7 @@ Dependencies are added automatically; required components are always installed.
 
 - **What it is:** A read-only skill that looks at your manifests, scripts, CI and a few existing files to learn how your project is built and written, so new code matches it.
 - **When it's used:** The agent uses it automatically in new projects or unfamiliar areas. /feature runs it first.
-- **Example:** `"Use the project-conventions skill and fill in the project section of CLAUDE.md."`
+- **Example:** `"Use the project-conventions skill and fill in the project section of AGENTS.md."`
 - **Also installs:** Engineering rules
 - **Installs:** the `project-conventions` skill in each selected tool's skills folder
 
@@ -203,6 +203,27 @@ Dependencies are added automatically; required components are always installed.
 - **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
 - **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
 - **Installs:** the `kickoff` skill in each selected tool's skills folder
+
+### new-project skill
+
+`new-project` · Starts a project from scratch: a running skeleton with one passing test before any feature.
+
+- **What it is:** A skill for an empty folder, or a new package in an existing repository. It asks up to 3 questions (what comes first, which stack, where it runs), builds the smallest version that runs, adds one test, and fills in AGENTS.md and the check commands, so the next task starts from a project that works.
+- **When it's used:** When you start a new app, service, library or package.
+- **Example:** `"Start a new project: a booking page for my salon."`
+- **Also installs:** Engineering rules
+- **Installs:** the `new-project` skill in each selected tool's skills folder
+
+### factory skill
+
+`factory` · Hand over an approved spec and get back a finished branch with proof (level 4, or level 5 in folders you open).
+
+- **What it is:** A skill for handing over a whole task. It refuses to start unless every Done When item has a check. Then it builds on its own branch without questions, stops at anything a person must decide (sign-in, payments, deleting data, dependencies), and ends with evidence for every item. Level 5, the black box, lets the result merge without a person reading the code, only in folders you opened in CODEOWNERS and only when GitHub enforces the CI gate.
+- **When it's used:** Only when you ask for it, or choose "Hand it over" at kickoff.
+- **Example:** `"Use the factory skill for plan 012, and open a pull request."`
+- **Also installs:** /feature workflow, Pre-commit checks, Anti-cheat checks
+- **Needs (not installed by the tool):** git
+- **Installs:** the `factory` skill in each selected tool's skills folder
 
 ## Hooks & Safety
 
@@ -229,7 +250,7 @@ Dependencies are added automatically; required components are always installed.
 
 `checks` · Runs your project's checks before every commit, whichever AI tool (or person) made the change.
 
-- **What it is:** A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead.
+- **What it is:** A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says "nothing was checked", never "passed". With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).
 - **When it's used:** On every git commit, and whenever the verify skill runs.
 - **Example:** `git commit → "check test: npm test … FAILED" → the commit is stopped until the tests pass.`
 - **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
@@ -250,7 +271,7 @@ Dependencies are added automatically; required components are always installed.
 
 `stop-gate` · Keeps the agent working while the project's checks fail, instead of letting it say "done".
 
-- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, so a question-and-answer turn costs nothing.
+- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.
 - **When it's used:** Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.
 - **Example:** `The agent says it's done → the tests fail → "The project's checks fail … (stop-gate block 1 of 3)" → it fixes the test and finishes.`
 - **Also installs:** Pre-commit checks

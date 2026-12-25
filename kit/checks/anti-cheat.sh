@@ -5,6 +5,8 @@
 #
 #   sh .agent-kit/anti-cheat.sh            look at all uncommitted changes
 #   sh .agent-kit/anti-cheat.sh --staged   look at what is about to be committed
+#   sh .agent-kit/anti-cheat.sh --base <commit> <allow file> <0|1>   look at everything since that commit (check.sh --base);
+#       1 when a person allowed it, so "agent-kit: allow" counts: an agent could have written that itself
 #
 # When one is intended, say so where a reviewer will see it:
 #   - a line: add "agent-kit: allow" and the reason to it, e.g. // @ts-ignore agent-kit: allow (the library's types are wrong)
@@ -12,60 +14,85 @@
 set -u
 
 staged=0
-[ "${1:-}" = "--staged" ] && staged=1
-root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-cd "$root" || exit 1
+since=""
+allow=.agent-kit/anti-cheat.allow
+markers=1
+case "${1:-}" in
+  --staged) staged=1 ;;
+  --base)
+    since=$2
+    allow=$3
+    markers=$4
+    ;;
+esac
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+# check.sh starts this in the kit's folder, which in a monorepo can be a package; otherwise use the repository root.
+if [ ! -d .agent-kit ]; then cd "$(git rev-parse --show-toplevel)" || exit 1; fi
 failed=0
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
 # Compare with the last commit, or with git's empty tree before the first one.
-base=$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)
+base=${since:-$(git rev-parse --verify -q HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904)}
 changes() {
-  if [ "$staged" -eq 1 ]; then git diff --cached "$@"; else git diff "$base" "$@"; fi
+  if [ "$staged" -eq 1 ]; then set -- --cached "$@"; else set -- "$base" "$@"; fi
+  git -c core.quotePath=false diff --relative "$@"
 }
 
-# Collect what git reports first: a listing git can't produce must not pass as "nothing added".
-if ! changes -U0 --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=ACMR > "$tmp/diff" 2> "$tmp/error" ||
-  ! changes --name-only -z -M --diff-filter=D > "$tmp/deleted-z" 2>> "$tmp/error" ||
+# Collect what git reports first: a listing git can't produce must not pass as "nothing added". --text, because a
+# .gitattributes can mark source files as binary, which hides their lines.
+if ! changes -U0 --text --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ --diff-filter=ACMRT > "$tmp/raw" 2> "$tmp/error" ||
+  ! changes --name-only -z --no-renames --diff-filter=DT > "$tmp/deleted-z" 2>> "$tmp/error" ||
+  ! changes --name-status -M --diff-filter=R > "$tmp/renamed" 2>> "$tmp/error" ||
   { [ "$staged" -eq 0 ] && ! git ls-files -z --others --exclude-standard > "$tmp/untracked-z" 2>> "$tmp/error"; }; then
   echo "anti-cheat: git couldn't list the changes, so nothing was checked:"
   cat "$tmp/error"
   exit 1
 fi
 
-# Every added line as "file<TAB>line<TAB>text".
+# awk can stop reading a line at a NUL byte, which would hide the rest of it.
+tr -d '\0' < "$tmp/raw" > "$tmp/diff"
+
+# Every added line as "file<TAB>line<TAB>text". Headers only count outside a hunk (its @@ line says how long it is), so
+# added text that looks like one can't change the file name.
 added_lines() {
-  awk '
+  LC_ALL=C awk '
+    left > 0 && /^\+/ { if (file != "") print file "\t" line "\t" substr($0, 2); line++; left--; next }
+    left > 0 && /^-/ { left--; next }
+    /^\\/ { next }
     # Git quotes unusual paths ("b/a\\b.ts"); undo that so the name matches the file.
     /^\+\+\+ "/ {
       file = substr($0, 8, length($0) - 8)
-      gsub(/\\"/, "\"", file); gsub(/\\t/, "\t", file); gsub(/\\\\/, "\\", file)
+      gsub(/\\"/, "\"", file); gsub(/\\\\/, "\\", file) # a tab stays "\\t": tabs separate the fields below
       next
     }
     /^\+\+\+ / { file = substr($0, 7); sub(/\t$/, "", file); if ($0 == "+++ /dev/null") file = ""; next }
-    /^@@ / { split($3, start, ","); line = substr(start[1], 2) + 0; next }
-    /^\+/ { if (file != "") print file "\t" line "\t" substr($0, 2); line++ }
+    /^@@ / {
+      removed = split($2, old, ",") > 1 ? old[2] : 1
+      added = split($3, start, ",") > 1 ? start[2] : 1
+      line = substr(start[1], 2) + 0
+      left = removed + added
+    }
   ' "$tmp/diff"
   if [ "$staged" -eq 0 ]; then
     tr '\0' '\n' < "$tmp/untracked-z" | while IFS= read -r file; do
       # grep -I treats binary files as not matching, so they are skipped.
-      grep -Iq . "$file" 2>/dev/null || continue
-      FILE=$file awk '{ print ENVIRON["FILE"] "\t" FNR "\t" $0 }' "$file"
+      grep -Iq . -- "$file" 2>/dev/null || continue
+      FILE=$(printf '%s' "$file" | tr '\t' ' ') awk '{ print ENVIRON["FILE"] "\t" FNR "\t" $0 }' < "$file"
     done
   fi
 }
 
-added_lines | awk -F '\t' '
+added_lines | LC_ALL=C awk -F '\t' -v markers="$markers" '
   {
     file = $1
     text = substr($0, length($1) + length($2) + 3)
-    if (file ~ /^\.agent-kit\// || file ~ /\.(md|mdx)$/ || text ~ /agent-kit: allow/) next
+    if (file ~ /^\.agent-kit\// || file ~ /\.(md|mdx)$/ || (markers && text ~ /agent-kit: allow/)) next
     if (text ~ /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|type:[ \t]*ignore|noqa|pylint:[ \t]*disable|rubocop:disable|nolint|@SuppressWarnings/) {
       print "anti-cheat: new suppression: " file ":" $2 ": " text
       found = 1
     }
-    if (text ~ /(^|[^A-Za-z0-9_])(it|test|describe|context|suite)\.skip[ \t]*\(|(^|[^A-Za-z0-9_])x(it|test|describe)[ \t]*\(|@Disabled|pytest\.(mark\.)?skip|@unittest\.skip|(^|[^A-Za-z0-9_])t\.Skip(Now|f)?\(|#\[ignore\]|@Ignore([^A-Za-z0-9_]|$)/) {
+    if (text ~ /(^|[^A-Za-z0-9_])(it|test|describe|context|suite)\.(skip|only|fixme)(\.each)?[ \t]*[(`]|(^|[^A-Za-z0-9_])x(it|test|describe)[ \t]*\(|@Disabled|pytest\.(mark\.)?skip|@unittest\.skip|(^|[^A-Za-z0-9_])t\.Skip(Now|f)?\(|#\[ignore\]|@Ignore([^A-Za-z0-9_]|$)/) {
       print "anti-cheat: newly skipped test: " file ":" $2 ": " text
       found = 1
     }
@@ -74,20 +101,39 @@ added_lines | awk -F '\t' '
 ' > "$tmp/lines" || failed=1
 cat "$tmp/lines"
 
-# Deleted test files (a staged move is a rename, not a deletion).
+is_test() {
+  case "$1" in
+    *.test.* | *.spec.* | *_test.* | test_*.py | */test_*.py | *Test.java | *Tests.java | *Test.kt | *Tests.kt) return 0 ;;
+  esac
+  return 1
+}
+
+# The kind of file, so a test renamed to a.test.ts.bak doesn't count as moved. JavaScript and TypeScript are one kind.
+kind() {
+  case "${1##*.}" in
+    js | jsx | mjs | cjs | ts | tsx | mts | cts) echo js ;;
+    *) echo "${1##*.}" ;;
+  esac
+}
+
+# Tests that moved and are still tests aren't deleted.
+tab=$(printf '\t')
+: > "$tmp/moved"
+while IFS="$tab" read -r _ from to; do
+  if is_test "$to" && [ "$(kind "$from")" = "$(kind "$to")" ]; then printf '%s\n' "$from" >> "$tmp/moved"; fi
+done < "$tmp/renamed"
+
+# Deleted test files, including ones renamed to something that isn't a test or replaced by a link.
 tr '\0' '\n' < "$tmp/deleted-z" > "$tmp/deleted"
 while IFS= read -r file; do
-  case "$file" in
-    *.test.* | *.spec.* | *_test.* | test_*.py | */test_*.py | *Test.java | *Tests.java | *Test.kt | *Tests.kt) ;;
-    *) continue ;;
-  esac
+  if ! is_test "$file" || grep -qxF -e "$file" "$tmp/moved"; then continue; fi
   allowed=0
-  if [ -f .agent-kit/anti-cheat.allow ]; then
+  if [ -f "$allow" ]; then
     while IFS= read -r pattern || [ -n "$pattern" ]; do
       case "$pattern" in '' | '#'*) continue ;; esac
       # shellcheck disable=SC2254 # the pattern is meant to be a glob
       case "$file" in $pattern) allowed=1 ;; esac
-    done < .agent-kit/anti-cheat.allow
+    done < "$allow"
   fi
   if [ "$allowed" -eq 0 ]; then
     echo "anti-cheat: deleted test file: $file (if it moved, git add both paths)"
@@ -97,5 +143,6 @@ done < "$tmp/deleted"
 
 if [ "$failed" -eq 1 ]; then
   echo "anti-cheat: fix the cause instead. If one is intended, add \"agent-kit: allow\" and the reason to that line, or list the deleted test in .agent-kit/anti-cheat.allow."
+  if [ "$markers" -eq 0 ]; then echo "anti-cheat: on a branch, a person must also allow it (check.sh --allow-gate-changes)."; fi
 fi
 exit "$failed"

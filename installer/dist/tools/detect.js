@@ -1,12 +1,14 @@
 import { accessSync, constants, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { findPackages } from "../core/packages.js";
 import { TOOL_PROFILES } from "./profiles.js";
 export function detectTools(projectDir, options = {}) {
     const homeDir = options.homeDir ?? os.homedir();
     const searchPath = (options.pathEnv ?? process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
     const appsDir = options.appsDir !== undefined ? options.appsDir : process.platform === "darwin" ? "/Applications" : null;
-    const inProject = TOOL_PROFILES.filter((t) => t.detect.project.some((marker) => existsSync(path.join(projectDir, marker)))).map((t) => t.id);
+    const folders = ["", ...findPackages(projectDir)];
+    const inProject = TOOL_PROFILES.filter((t) => t.detect.project.some((marker) => folders.some((folder) => existsSync(path.join(projectDir, folder, marker))))).map((t) => t.id);
     const onMachine = TOOL_PROFILES.filter((t) => (t.detect.home ?? []).some((marker) => existsSync(path.join(homeDir, marker))) ||
         (t.detect.commands ?? []).some((command) => isOnPath(command, searchPath)) ||
         (appsDir !== null && (t.detect.macApps ?? []).some((app) => existsSync(path.join(appsDir, app))))).map((t) => t.id);

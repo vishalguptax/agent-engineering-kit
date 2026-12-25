@@ -1,5 +1,5 @@
 {
-  "kitVersion": "1.5.0",
+  "kitVersion": "1.7.0",
   "ignore": ["**/.DS_Store"],
   "globalRewrites": [
     {
@@ -23,11 +23,11 @@
   },
   "retiredSkills": ["simplify", "fix", "verify", "ship"],
   "presets": {
-    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"],
+    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "harness-setup", "kickoff", "new-project"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks"],
+    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "harness-setup", "kickoff", "new-project"],
     "harness-lite": ["kickoff", "harness-setup", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"]
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
   },
   "components": [
     {
@@ -293,7 +293,7 @@
       "category": "Workflows/Skills",
       "summary": "Turn a correction into a permanent project rule.",
       "explanation": {
-        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in CLAUDE.md. It applies the rule only after you approve.",
+        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.",
         "when": "Right after the agent makes a mistake you don't want repeated.",
         "example": "/learn always use the apiClient wrapper, never fetch directly"
       },
@@ -312,7 +312,7 @@
       "explanation": {
         "what": "A read-only skill that looks at your manifests, scripts, CI and a few existing files to learn how your project is built and written, so new code matches it.",
         "when": "The agent uses it automatically in new projects or unfamiliar areas. /feature runs it first.",
-        "example": "\"Use the project-conventions skill and fill in the project section of CLAUDE.md.\""
+        "example": "\"Use the project-conventions skill and fill in the project section of AGENTS.md.\""
       },
       "artifacts": [
         { "kind": "skill", "name": "project-conventions" }
@@ -361,7 +361,7 @@
       "category": "Hooks & Safety",
       "summary": "Runs your project's checks before every commit, whichever AI tool (or person) made the change.",
       "explanation": {
-        "what": "A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead.",
+        "what": "A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says \"nothing was checked\", never \"passed\". With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).",
         "when": "On every git commit, and whenever the verify skill runs.",
         "example": "git commit → \"check test: npm test … FAILED\" → the commit is stopped until the tests pass."
       },
@@ -395,7 +395,7 @@
       "category": "Hooks & Safety",
       "summary": "Keeps the agent working while the project's checks fail, instead of letting it say \"done\".",
       "explanation": {
-        "what": "A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, so a question-and-answer turn costs nothing.",
+        "what": "A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.",
         "when": "Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.",
         "example": "The agent says it's done → the tests fail → \"The project's checks fail … (stop-gate block 1 of 3)\" → it fixes the test and finishes."
       },
@@ -455,6 +455,40 @@
       ],
       "dependsOn": ["instructions", "harness-setup"],
       "external": [],
+      "required": false
+    },
+    {
+      "id": "new-project",
+      "name": "new-project skill",
+      "category": "Workflows/Skills",
+      "summary": "Starts a project from scratch: a running skeleton with one passing test before any feature.",
+      "explanation": {
+        "what": "A skill for an empty folder, or a new package in an existing repository. It asks up to 3 questions (what comes first, which stack, where it runs), builds the smallest version that runs, adds one test, and fills in AGENTS.md and the check commands, so the next task starts from a project that works.",
+        "when": "When you start a new app, service, library or package.",
+        "example": "\"Start a new project: a booking page for my salon.\""
+      },
+      "artifacts": [
+        { "kind": "skill", "name": "new-project" }
+      ],
+      "dependsOn": ["rules"],
+      "external": [],
+      "required": false
+    },
+    {
+      "id": "factory",
+      "name": "factory skill",
+      "category": "Workflows/Skills",
+      "summary": "Hand over an approved spec and get back a finished branch with proof (level 4, or level 5 in folders you open).",
+      "explanation": {
+        "what": "A skill for handing over a whole task. It refuses to start unless every Done When item has a check. Then it builds on its own branch without questions, stops at anything a person must decide (sign-in, payments, deleting data, dependencies), and ends with evidence for every item. Level 5, the black box, lets the result merge without a person reading the code, only in folders you opened in CODEOWNERS and only when GitHub enforces the CI gate.",
+        "when": "Only when you ask for it, or choose \"Hand it over\" at kickoff.",
+        "example": "\"Use the factory skill for plan 012, and open a pull request.\""
+      },
+      "artifacts": [
+        { "kind": "skill", "name": "factory" }
+      ],
+      "dependsOn": ["feature", "checks", "anti-cheat"],
+      "external": ["git"],
       "required": false
     }
   ]

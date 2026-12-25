@@ -4,7 +4,7 @@ import { findCollisions } from "../tools/collisions.js";
 import { toolById } from "../tools/profiles.js";
 import { unifiedDiff } from "./diff.js";
 import { combineAdded, isEmptyAdded, mergeJson, staleAdded, subtractAdded, unmergeJson } from "./json-merge.js";
-import { CHECKS_CONF, hookPlacement, renderChecksConf, suggestChecks } from "./checks.js";
+import { CHECKS_CONF, hasCommands, hookPlacement, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { desiredLayout } from "./layout.js";
@@ -13,6 +13,7 @@ import { extractProjectTemplate, hasProjectSection, renderProjectSection } from 
 import { findEntry, hasLegacyRecord, hashText, readRecord } from "./record.js";
 import { hasBlock, insertBeforeBlock, upsertBlock } from "./text-block.js";
 import { absolute, readTargetFile } from "./target.js";
+import { suggestChecks } from "./suggest-checks.js";
 import { planRemovals } from "./uninstall.js";
 export const CONFLICT_CHOICES = ["keep", "kit", "kit-new"];
 /**
@@ -43,8 +44,13 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
     };
     attempt(() => {
         const checksArtifact = target.mode === "project" ? components.flatMap((c) => c.artifacts).find((a) => a.kind === "checks") : undefined;
-        const currentConf = checksArtifact && checks !== undefined ? readTargetFile(target, CHECKS_CONF) : null;
-        if (currentConf !== null && currentConf !== renderChecksConf(checks)) {
+        const suggested = checksArtifact ? suggestChecks(target) : "";
+        const currentConf = checksArtifact ? readTargetFile(target, CHECKS_CONF) : null;
+        const needsCommands = currentConf !== null && !hasCommands(currentConf);
+        if (needsCommands && checks === undefined && suggested !== "") {
+            plan.notes.push(`Checks: ${CHECKS_CONF} has no commands, so nothing is checked. Found in this project (add the ones you want):\n${suggested.trimEnd()}`);
+        }
+        else if (currentConf !== null && !needsCommands && checks !== undefined && currentConf !== renderChecksConf(checks)) {
             plan.notes.push(`Checks: ${CHECKS_CONF} already exists, so it was kept and the commands you entered weren't written. Edit it to change the checks.`);
         }
         const layout = desiredLayout({
@@ -52,7 +58,7 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
             target,
             components,
             tools,
-            checks: checks ?? (checksArtifact ? suggestChecks(target) : ""),
+            checks: checks ?? suggested,
             hookPlacement: checksArtifact ? hookPlacement(target, readKitFile(manifest, checksArtifact.source, target), antiCheatScript(manifest, components, target)) : undefined,
             harness,
         });
@@ -64,6 +70,11 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
         plan.notes.push(...layout.notes);
         for (const file of layout.files)
             attempt(() => plan.actions.push(planFile(file, { manifest, target, record, projectInfo, notes: plan.notes })));
+        const confAction = plan.actions.find((a) => a.path === CHECKS_CONF && a.kind === "SKIP");
+        if (confAction && needsCommands && checks && hasCommands(checks)) {
+            const after = `${currentConf.trimEnd()}\n\n${checks.trim()}\n`;
+            Object.assign(confAction, fileAction({ ...confAction, kind: "APPEND", after, summary: "It has no commands yet, so yours are added at the end." }));
+        }
         if (record)
             attempt(() => plan.actions.push(...planRemovals(target, record, new Set(layout.files.map((f) => f.path)))));
     });

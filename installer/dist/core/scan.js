@@ -3,34 +3,12 @@ import { accessSync, constants, existsSync, readdirSync, readFileSync, statSync 
 import os from "node:os";
 import path from "node:path";
 import { detectTools } from "../tools/detect.js";
+import { detectStack, findPackages, packageManager } from "./packages.js";
 import { readRecord } from "./record.js";
 import { parseJsonObject } from "./json-merge.js";
 import { claudeDirRel, readTargetFile } from "./target.js";
 /** Skills that ship with Matt Pocock's skills; finding any of them means the plugin is probably installed. */
 const MATT_SKILL_NAMES = ["tdd", "grill-me", "grill-with-docs", "grilling", "diagnosing-bugs", "domain-modeling", "codebase-design", "handoff"];
-const STACK_MARKERS = [
-    ["package.json", "JavaScript/Node.js"],
-    ["tsconfig.json", "TypeScript"],
-    ["pyproject.toml", "Python"],
-    ["requirements.txt", "Python"],
-    ["go.mod", "Go"],
-    ["Cargo.toml", "Rust"],
-    ["pom.xml", "Java (Maven)"],
-    [/^build\.gradle(\.kts)?$/, "Java/Kotlin (Gradle)"],
-    [/\.(csproj|sln)$/, ".NET"],
-    ["Gemfile", "Ruby"],
-    ["composer.json", "PHP"],
-    ["pubspec.yaml", "Dart/Flutter"],
-    ["Package.swift", "Swift"],
-    ["mix.exs", "Elixir"],
-];
-const LOCKFILES = [
-    ["pnpm-lock.yaml", "pnpm"],
-    ["yarn.lock", "yarn"],
-    ["bun.lockb", "bun"],
-    ["bun.lock", "bun"],
-    ["package-lock.json", "npm"],
-];
 function checkFolder(target) {
     const folder = target.mode === "global" && !existsSync(target.root) ? path.dirname(target.root) : target.root;
     if (!existsSync(folder))
@@ -45,8 +23,9 @@ function checkFolder(target) {
     }
     return null;
 }
-export function scan(manifest, target, homeDir = os.homedir()) {
+export function scan(manifest, target, homeDir = os.homedir(), machine = {}) {
     const folderProblem = checkFolder(target);
+    const packages = target.mode === "project" && !folderProblem ? findPackages(target.root) : [];
     const rel = (p) => path.posix.join(claudeDirRel(target), p);
     const has = (p) => existsSync(path.join(target.root, p));
     const settingsRel = rel("settings.json");
@@ -83,8 +62,9 @@ export function scan(manifest, target, homeDir = os.homedir()) {
         settingsProblem,
         git: target.mode === "project" && !folderProblem ? gitStatus(target.root) : null,
         stack: target.mode === "project" && !folderProblem ? detectStack(target.root) : [],
-        hasFrontend: target.mode === "project" && !folderProblem && detectFrontend(target.root),
-        tools: target.mode === "project" && !folderProblem ? detectTools(target.root, { homeDir }) : { inProject: ["claude-code"], onMachine: [] },
+        packages: packages.map((rel) => ({ path: rel, stack: detectStack(path.join(target.root, rel), target.root) })),
+        hasFrontend: target.mode === "project" && !folderProblem && ["", ...packages].some((rel) => detectFrontend(path.join(target.root, rel))),
+        tools: target.mode === "project" && !folderProblem ? detectTools(target.root, { ...machine, homeDir }) : { inProject: ["claude-code"], onMachine: [] },
         mattSkills: detectMattSkills(target, homeDir),
         record,
         recordProblem,
@@ -100,20 +80,6 @@ function gitStatus(dir) {
     if (result.status !== 0)
         return { isRepo: false, uncommittedChanges: 0 };
     return { isRepo: true, uncommittedChanges: result.stdout.split("\n").filter(Boolean).length };
-}
-function detectStack(dir) {
-    const files = readdirSync(dir);
-    const labels = new Set();
-    for (const [marker, label] of STACK_MARKERS) {
-        if (files.some((f) => (typeof marker === "string" ? f === marker : marker.test(f))))
-            labels.add(label);
-    }
-    const manager = packageManager(dir);
-    if (manager && labels.has("JavaScript/Node.js")) {
-        labels.delete("JavaScript/Node.js");
-        labels.add(`JavaScript/Node.js (${manager})`);
-    }
-    return [...labels];
 }
 const FRONTEND_PACKAGES = ["react", "react-dom", "vue", "svelte", "@angular/core", "next", "nuxt", "solid-js", "preact", "astro", "@remix-run/react", "lit", "react-native", "expo"];
 function detectFrontend(dir) {
@@ -134,13 +100,16 @@ function detectFrontend(dir) {
         return false;
     }
 }
-export function projectScripts(target) {
+/** The test script `npm init` writes: it always fails, so it's not a check anyone chose. */
+const NPM_PLACEHOLDER = /no test specified.*exit 1/;
+export function projectScripts(target, repository = target.root) {
     const scripts = new Map();
     const packageJson = readTargetFile(target, "package.json");
     if (packageJson !== null) {
         try {
-            const names = Object.keys(JSON.parse(packageJson).scripts ?? {});
-            const manager = packageManager(target.root) ?? "npm";
+            const entries = Object.entries(JSON.parse(packageJson).scripts ?? {});
+            const names = entries.filter(([, command]) => !NPM_PLACEHOLDER.test(String(command))).map(([name]) => name);
+            const manager = packageManager(target.root) ?? packageManager(repository) ?? "npm";
             const run = manager === "npm" || manager === "bun" ? `${manager} run` : manager;
             for (const name of names)
                 scripts.set(name, `${run} ${name}`);
@@ -152,9 +121,6 @@ export function projectScripts(target) {
     const makefile = readTargetFile(target, "Makefile");
     const makeTargets = makefile === null ? [] : [...new Set([...makefile.matchAll(/^([A-Za-z0-9][\w-]*):(?!=)/gm)].map((m) => m[1]))];
     return { scripts, makeTargets };
-}
-export function packageManager(dir) {
-    return LOCKFILES.find(([file]) => existsSync(path.join(dir, file)))?.[1] ?? null;
 }
 function detectMattSkills(target, homeDir) {
     const evidence = [];

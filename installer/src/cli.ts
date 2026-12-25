@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { CliOptions } from "./args.js";
 import { applyPlan } from "./core/apply.js";
 import type { Manifest } from "./core/manifest.js";
+import { findParentInstall, planPackage } from "./core/package-install.js";
 import { hasChanges, planInstall, type Plan } from "./core/plan.js";
 import { presetSelection, resolveSelection, suggestedComponents } from "./core/resolve.js";
 import { scan, type ScanResult } from "./core/scan.js";
@@ -18,9 +19,15 @@ export async function runCli(manifest: Manifest, options: CliOptions): Promise<n
   if (scanned.recordProblem) return fail(scanned.recordProblem);
   print(describeScan(scanned));
 
+  const wantsOwnInstall = scanned.record || options.components || options.preset || options.tools || options.checksFile;
+  const parent = target.mode === "project" && !wantsOwnInstall ? findParentInstall(manifest, target) : null;
+
   let plan: Plan;
   if (options.isUninstall) {
     plan = planUninstall(manifest, target);
+  } else if (parent) {
+    console.log(`\nThe kit is already installed for the whole repository, in ${parent.root}, so only this package's project section is added. For a separate install here, name what you want with --preset or --components.`);
+    plan = planPackage(target, parent, options.projectInfoFile ? { markdown: readFileSync(options.projectInfoFile, "utf8") } : undefined);
   } else {
     const { selected, reasons } = resolveSelection(manifest, chooseComponents(manifest, options, scanned));
     for (const [id, why] of Object.entries(reasons)) {

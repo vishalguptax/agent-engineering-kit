@@ -17,7 +17,7 @@ You are installing the Agent Engineering Kit into the project in the current wor
 
 ## 1. Check you can run it
 
-Run `node --version`; it must be 18 or newer. If Node is missing, or you can't run terminal commands at all, stop and tell the user. Offer two options: they install Node.js and you continue, or they run `npx agent-engineering-kit` themselves (a guided installer opens in the browser). Don't fall back to copying files.
+Run `node --version`; it must be 18 or newer. If Node is missing, or you can't run terminal commands at all, stop and tell the user. Offer two options: they install Node.js and you continue, or they run `npx agent-engineering-kit` themselves (a short setup in the terminal). Don't fall back to copying files.
 
 ## 2. Look at the starting point
 

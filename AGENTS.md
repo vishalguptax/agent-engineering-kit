@@ -51,7 +51,7 @@ These rules apply to every task; this file's other instructions and the project'
 - Write down what "done" means as checks that pass or fail: a test, a command and its output, an observable result.
 
 **When to ask** (§11)
-- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill: one message, only what the Profile doesn't decide.
+- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill, if installed: one message, only what the Profile doesn't decide.
 - Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.
 - Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.
 

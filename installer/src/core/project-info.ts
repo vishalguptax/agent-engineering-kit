@@ -61,12 +61,12 @@ function checked(section: string): string {
 }
 
 /** Pre-fills the form from the project's own files, so users only correct instead of typing. */
-export function suggestProjectInfo(target: Target, stack: string[]): ProjectInfo {
-  return { stack: stack.join(", "), commands: suggestCommands(target).join("\n") };
+export function suggestProjectInfo(target: Target, stack: string[], repository = target.root): ProjectInfo {
+  return { stack: stack.join(", "), commands: suggestCommands(target, repository).join("\n") };
 }
 
-function suggestCommands(target: Target): string[] {
-  const { scripts, makeTargets } = projectScripts(target);
+function suggestCommands(target: Target, repository: string): string[] {
+  const { scripts, makeTargets } = projectScripts(target, repository);
   return [...[...scripts].map(([name, command]) => `- ${name}: \`${command}\``), ...makeTargets.map((name) => `- ${name}: \`make ${name}\``)].slice(0, MAX_SUGGESTED_COMMANDS);
 }
 

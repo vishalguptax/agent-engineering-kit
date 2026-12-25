@@ -6,7 +6,7 @@ import { secretGuardAddition, secretGuardIgnoreLines } from "../render/secret-gu
 import { codexSkillPolicy, isManualOnlySkill, renderSkill } from "../render/skill.js";
 import { agentFileName, chooseLocations } from "../tools/locations.js";
 import { TOOL_PROFILES, toolById, type HarnessHookFormat, type HarnessHookSpec, type ToolId, type ToolProfile } from "../tools/profiles.js";
-import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, HOOK_LINE, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf, type HookPlacement } from "./checks.js";
+import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf, type HookPlacement } from "./checks.js";
 import { HARNESS_CONF, PROFILE_READERS, renderHarnessConf, type HarnessAnswers } from "./harness.js";
 import type { ArrayAddition, JsonObject } from "./json-merge.js";
 import { readKitFile } from "./kit.js";
@@ -176,7 +176,7 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
           if (hookPlacement?.kind === "write") {
             add({ kind: "copy", path: PRE_COMMIT_HOOK, content: PRE_COMMIT_SCRIPT, createOnly: true, executable: true, componentIds: [component.id], toolIds: allToolIds });
           } else if (hookPlacement?.kind === "manual") {
-            notes.push(`Checks: ${hookPlacement.reason}, so the installer didn't touch your git hooks. Add this line to your pre-commit hook: ${HOOK_LINE}`);
+            notes.push(`Checks: ${hookPlacement.reason}, so the installer didn't touch your git hooks. Add this line to your pre-commit hook: ${hookPlacement.line}`);
           } else {
             notes.push(`Checks: this folder is not a git repository, so there's no pre-commit hook. Run them with: sh ${CHECK_SCRIPT}`);
           }

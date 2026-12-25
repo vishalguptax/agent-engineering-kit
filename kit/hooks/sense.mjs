@@ -101,11 +101,18 @@ function wantsContinuousChecks(root) {
   return settings.get("verification") === "continuous" || settings.get("mode") === "strict";
 }
 
-/** The folder's git top level, or the folder itself outside git; null when it doesn't exist. */
+/**
+ * The folder the kit is installed in: the nearest one with .agent-kit/check.sh, up to the git top level (in a monorepo it can
+ * be a package). Outside git, the folder itself; null when it doesn't exist.
+ */
 function projectRoot(start) {
   if (typeof start !== "string" || start === "" || !existsSync(start)) return null;
   const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: start, encoding: "utf8" });
-  return realpathSync(top.status === 0 ? top.stdout.trim() : start);
+  if (top.status !== 0) return realpathSync(start);
+  const stop = realpathSync(top.stdout.trim());
+  let dir = realpathSync(start);
+  while (dir !== stop && !existsSync(path.join(dir, ".agent-kit/check.sh")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  return dir;
 }
 
 /** The edited file relative to the root (POSIX separators), or null if it's outside the project or missing. */

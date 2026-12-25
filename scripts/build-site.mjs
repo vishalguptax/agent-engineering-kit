@@ -234,10 +234,37 @@ export function renderMarkdown(md, { heading = (level, text) => `<h${level}>${re
     para = [];
   };
   const flushList = () => {
-    if (list) out.push(`<${list.tag}>\n${list.items.map((i) => `<li>${renderInline(i)}</li>`).join("\n")}\n</${list.tag}>`);
+    if (list) out.push(`<${list.tag}>\n${list.items.map((i) => `<li>${renderInline(i.text)}${i.after}</li>`).join("\n")}\n</${list.tag}>`);
     list = null;
   };
-  for (const line of md.split("\n")) {
+  const lines = md.split("\n");
+  for (let n = 0; n < lines.length; n++) {
+    const line = lines[n];
+    // A fenced code block, on its own or indented inside a list item.
+    const fence = line.match(/^(\s*)```/);
+    if (fence) {
+      const body = [];
+      for (n++; n < lines.length && !lines[n].trim().startsWith("```"); n++) body.push(lines[n].slice(fence[1].length));
+      const block = `<pre class="code-block"><code>${escapeHtml(body.join("\n"))}</code></pre>`;
+      flushPara();
+      if (fence[1] && list) {
+        list.items.at(-1).after += `\n${block}\n`;
+      } else {
+        flushList();
+        out.push(block);
+      }
+      continue;
+    }
+    if (line.startsWith("|")) {
+      flushPara();
+      flushList();
+      const rows = [];
+      for (; lines[n]?.startsWith("|"); n++) rows.push(lines[n].split("|").slice(1, -1).map((cell) => renderInline(cell.trim())));
+      n--;
+      const row = (cells, tag) => `<tr>${cells.map((cell) => `<${tag}>${cell}</${tag}>`).join("")}</tr>`;
+      out.push(`<div class="table-wrap"><table><thead>${row(rows[0], "th")}</thead><tbody>${rows.slice(2).map((cells) => row(cells, "td")).join("")}</tbody></table></div>`);
+      continue;
+    }
     const h = line.match(/^(#{1,6}) (.*)$/);
     const ul = line.match(/^[-*] (.*)$/);
     const ol = line.match(/^\d+\. (.*)$/);
@@ -252,9 +279,11 @@ export function renderMarkdown(md, { heading = (level, text) => `<h${level}>${re
         flushList();
         list = { tag, items: [] };
       }
-      list.items.push((ul ?? ol)[1]);
+      list.items.push({ text: (ul ?? ol)[1], after: "" });
     } else if (/^\s+\S/.test(line) && list) {
-      list.items[list.items.length - 1] += ` ${line.trim()}`;
+      const item = list.items.at(-1);
+      if (item.after) item.after += `<p>${renderInline(line.trim())}</p>`;
+      else item.text += ` ${line.trim()}`;
     } else if (!line.trim()) {
       flushPara();
       flushList();
@@ -300,9 +329,8 @@ export function siteData(live = {}) {
   const pkg = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
   const tools = TOOL_PROFILES.map((tool) => ({ id: tool.id, name: tool.name, docs: tool.docs, checked: tool.checked, detect: tool.detect?.project ?? [], caps: capabilitiesOf(tool) }));
   const byCategory = (category) => manifest.components.filter((c) => c.category === category);
-  const recommended = new Set(manifest.presets.recommended);
   const nameOf = (id) => manifest.components.find((c) => c.id === id)?.name ?? id;
-  const component = (c) => ({ ...c, preset: recommended.has(c.id) ? "Recommended" : "Everything", alsoInstalls: (c.dependsOn ?? []).map(nameOf) });
+  const component = (c) => ({ ...c, presets: presetNames(manifest, c.id), alsoInstalls: (c.dependsOn ?? []).map(nameOf) });
   const agents = byCategory("Agents").map((c) => {
     const access = frontmatter(path.join(ROOT, "kit/agents", `${c.id}.md`)).access;
     if (access !== "read-only" && access !== "edit") throw new Error(`kit/agents/${c.id}.md: access must be read-only or edit, not "${access}"`);
@@ -528,13 +556,18 @@ function example(text) {
   return /^["/]|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"|"$/g, ""))}</code>` : escapeHtml(text);
 }
 
+/** "recommended, everything, harness-full": the presets that install a component, as typed after --preset. */
+export function presetNames(manifest, id) {
+  return Object.keys(manifest.presets).filter((name) => manifest.presets[name].includes(id)).join(", ") || "none: choose it yourself";
+}
+
 function componentCard(c, extra = []) {
   const rows = [
     ["What it does", escapeHtml(c.explanation.what)],
     ["When it’s used", escapeHtml(c.explanation.when)],
     ["Example", example(c.explanation.example)],
     ...extra,
-    ["Preset", c.preset === "Recommended" ? "Recommended and Everything" : "Everything (opt-in)"],
+    ["Presets", c.presets],
   ];
   if (c.alsoInstalls.length) rows.push(["Also installs", escapeHtml(c.alsoInstalls.join(", "))]);
   if (c.external?.length) rows.push(["Needs", escapeHtml(c.external.join("; "))]);
@@ -732,7 +765,38 @@ function faqBlock(data, page) {
   );
 }
 
+const slugOf = (heading) => heading.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s/g, "-");
+
+/** A page made from a file in docs/, so GitHub and the website always say the same. */
+export function docBody(page, md = readFileSync(path.join(ROOT, page.doc), "utf8")) {
+  const onSite = (href) => {
+    const [file, anchor] = href.split("#");
+    if (!file || /^https?:/.test(href)) return href;
+    const source = path.posix.join(path.posix.dirname(page.doc), file);
+    const target = PAGES.find((p) => p.doc === source);
+    return target ? `${SITE_URL}${target.path}${anchor ? `#${anchor}` : ""}` : source;
+  };
+  const [, title, rest] = md.match(/^# (.+)\n([\s\S]*)$/);
+  const text = rest.replace(/\]\(([^)\s]+)\)/g, (_, href) => `](${onSite(href)})`);
+  const firstSection = text.indexOf("\n## ");
+  const contents = [...text.matchAll(/^## (.+)$/gm)].map(([, heading]) => `<li><a href="#${slugOf(heading)}">${renderInline(heading)}</a></li>`);
+  const heading = (level, name) => `<h${level} id="${slugOf(name)}">${renderInline(name)}</h${level}>`;
+  return `
+    <div class="page-head">
+      <p class="label">${page.parent ? `<a href="${page.parent}">Guides</a>` : "Guide"}</p>
+      <h1>${renderInline(title)}</h1>
+    </div>
+    <div class="doc prose">
+${renderMarkdown(text.slice(0, firstSection), { heading })}
+<nav class="doc-contents" aria-label="On this page"><p class="label">On this page</p><ol>${contents.join("")}</ol></nav>
+${renderMarkdown(text.slice(firstSection), { heading })}
+<p class="doc-source"><a href="${GITHUB}/blob/main/${page.doc}">Read or edit this page on GitHub</a></p>
+    </div>
+  `;
+}
+
 const BLOCKS = {
+  doc: (_, page) => docBody(page),
   "tool-index": toolIndex,
   faq: faqBlock,
   "always-on": (d) => `\n${renderMarkdown(d.rulesBlock.replace(/^## .*\n/, ""))}\n      `,
@@ -754,15 +818,15 @@ const BLOCKS = {
 
 const LAYOUT_BLOCKS = ["head", "header", "footer"];
 
-// Per-tool setup pages are generated whole: this shell, filled by the blocks above.
-const SETUP_STUB = `<!doctype html>
+// Per-tool setup pages and pages from docs/ are generated whole: this shell, filled by one of the blocks above.
+const pageShell = (block) => `<!doctype html>
 <html lang="en">
 <head><!-- bake:head --><!-- /bake:head --></head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <!-- bake:header --><!-- /bake:header -->
 
-  <main id="main" class="sheet"><!-- bake:setup --><!-- /bake:setup --></main>
+  <main id="main" class="sheet"><!-- bake:${block} --><!-- /bake:${block} --></main>
 
   <!-- bake:footer --><!-- /bake:footer -->
 </body>
@@ -921,10 +985,10 @@ async function main() {
   if (fetched.stars !== null || fetched.downloads !== null) writeFileSync(LIVE_FILE, `${JSON.stringify({ stars: live.stars, downloads: live.downloads }, null, 2)}\n`);
 
   const data = siteData(live);
-  for (const page of PAGES.filter((p) => p.setup)) {
+  for (const page of PAGES.filter((p) => p.setup || p.doc)) {
     const file = path.join(ROOT, page.file);
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, SETUP_STUB);
+    writeFileSync(file, pageShell(page.doc ? "doc" : "setup"));
   }
   for (const page of PAGES) {
     const file = path.join(ROOT, page.file);

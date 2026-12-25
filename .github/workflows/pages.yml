@@ -12,6 +12,8 @@ on:
       - ".github/workflows/pages.yml"
       # The build reads these, so a change to them changes the site too.
       - "CHANGELOG.md"
+      - "docs/start-here.md"
+      - "docs/ci-gate.md"
       - "kit/**"
       - "installer/kit.manifest.json"
       - "installer/dist/**"

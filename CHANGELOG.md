@@ -2,6 +2,50 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.7.0 — 2026-12-25
+
+This release also brings everything in 1.6.0 and 1.5.1, which weren't published on their own: support for any project, and checks you can trust. See the [changelog](https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md).
+
+### Hand over a whole task (levels 4 and 5)
+- **New `factory` skill, optional.** You approve a spec and get back a finished branch with evidence. It refuses to start if a "Done When" item has no check, and stops at anything a person must decide.
+- **Level 5, the black box,** lets work merge without a person reading the code, only in folders you open. GitHub enforces it through `CODEOWNERS` and a required CI gate, so the agent can't open a folder itself. It's off until you set it up.
+- **The verifier starts from the spec.** It decides how to prove each item before it reads the author's tests, and tries one combination of features.
+
+## 1.6.0 — 2026-12-25
+
+### Works with any project
+- **[Start here](docs/start-here.md):** one page with what to do for a new project, an existing one, a monorepo with teams, or several repositories. It has a walkthrough for beginners, a guide by role and examples for each language. The website has it as a [page](https://agentengineeringkit.vishalg.in/start/) too, made from the same file.
+- **New `new-project` skill:** from an empty folder to a running app with one passing test.
+- **Setup understands monorepos.** It lists each package and suggests its checks in its own section.
+- **Check suggestions for Python, Go, Rust, Java and .NET,** only for tools your files show you use.
+- **Run setup inside a package** of a repository that has the kit, and it adds only that package's own section, not a second copy of the rules.
+- **Update looks again.** It offers AI tools you started using since, and check commands if you have none. It never changes a `checks.conf` that has commands.
+- **No AI tool in the project yet?** Setup offers the ones on your computer.
+
+### Changed
+- `kickoff`, `harness-setup` and `new-project` are now in Recommended, so the agent asks how you want to work before bigger tasks. Existing installs keep the parts they have.
+- `kickoff` asks what you're starting when that isn't clear, and offers checks after every edit only when they're installed.
+
+## 1.5.1 — 2026-12-25
+
+### Checks you can trust
+Tested on 23 kinds of project, the checks could pass without checking anything. These are fixed:
+- **No commands set up is no longer a pass.** `check.sh` says "nothing was checked", and the stop-gate tells you once that the work isn't verified. Neither blocks you.
+- **The kit works in a monorepo package.** Installed in a subfolder such as `apps/web`, the checks, anti-cheat, stop-gate and continuous checks now find their own folder, and the suggested pre-commit line has the right path. Before, they looked only at the repository root and did nothing.
+- **Work the agent commits is still checked.** The stop-gate now runs when the agent has committed since its last stop. Pulls and branch switches don't count.
+- **`npm init`'s placeholder test is never suggested as a check.** It always fails, so it blocked the first commit of a new project.
+
+### A gate the agent can't edit
+- **`check.sh --base <ref>`** checks everything a branch changed, committed or not. It takes the commands, the protected list and anti-cheat from the base branch, and fails when the branch changes the gate's own files until a person allows it. If nothing was checked, it fails.
+- **New guide: [Run the gate in CI](docs/ci-gate.md)**, with a GitHub Actions workflow. It compares files before running any code from the pull request.
+- **Fewer ways around the checks:** moving or linking a protected file, hiding code with `.gitattributes`, renaming a test so it no longer runs, and `it.only` are now caught. With `--base`, `agent-kit: allow` also needs a person's approval.
+
+### Monorepo checks
+- `checks.conf` sections can be limited to a folder: `[gate apps/web]` runs its commands inside `apps/web`, only when something in it changed. `[gate apps/web packages/ui]` also runs them when `packages/ui` changed. Existing files work as before.
+
+### Docs
+- Corrected statements left over from older versions: the browser installer, a missing `DESIGN.md`, and format-on-edit for Windsurf.
+
 ## 1.5.0 — 2026-12-25
 
 ### The agent remembers how to verify your project

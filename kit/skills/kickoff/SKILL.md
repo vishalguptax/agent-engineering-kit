@@ -21,12 +21,13 @@ The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow 
 3. **A last option:** "Use my Profile defaults and go."
 
 The questions to choose from (at most 3):
-- **Mode:** Quick (the quick-fix skill: fastest, fewest tokens) · Standard (the feature skill) · Strict (the feature skill, every reviewer, and continuous checks: slowest, most tokens, safest for risky code).
+- **What are you starting?** Only when the request doesn't show it: New project (the **new-project** skill) · New module or package (the feature skill, copying its neighbours) · Feature (the feature skill) · Fix (the quick-fix skill).
+- **Mode:** Quick (the quick-fix skill: fastest, fewest tokens) · Standard (the feature skill) · Strict (the feature skill, every reviewer, and continuous checks: slowest, most tokens, safest for risky code) · Hand it over (the **factory** skill, if installed: you approve the spec, the agent does the rest and brings proof). Never recommend Hand it over; the user chooses it.
 - **Execution:**
   - Single session: cheapest; slowest on big tasks.
   - Sub-agents in parallel: faster wall-clock, more tokens. Offer it only when the slices touch different files.
   - Fresh session: best when this context is already heavy or the task is long. You write a handoff file and a ready-to-paste prompt (step 4).
-- **Verification:** Final gate only (fewest tokens) · Continuous: quick checks after every edit (catches mistakes early; costs tokens on every edit).
+- **Verification:** Final gate only (fewest tokens) · Continuous: quick checks after every edit (catches mistakes early; costs tokens on every edit). Offer Continuous only if `.agent-kit/sense.mjs` exists; without it, Strict means every reviewer, and checks run at the end.
 - **Scope:** only when the request is ambiguous: one focused question.
 
 If the user answers "remember this for this project", update both Profile files (`## Harness Profile` in `AGENTS.md` and `.agent-kit/harness.conf`) with their OK.
