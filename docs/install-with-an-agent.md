@@ -2,7 +2,7 @@
 
 > **Human:** paste this into your coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI, …) in your project:
 >
-> *Install the Agent Engineering Kit in this project. Read and follow https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/install-with-an-agent.md. Ask me before anything that changes my files.*
+> *Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md. Ask me before anything that changes my files.*
 
 You are installing the Agent Engineering Kit into the project in the current working directory. Your job is to do what a careful person would do in the installer's form, but better informed: work out the project's details from the project itself, confirm them with the user, and run the kit's installer with those answers.
 

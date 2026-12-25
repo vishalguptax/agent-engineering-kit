@@ -20,7 +20,7 @@
 **Ask your agent.** Paste this into your coding agent, in your project:
 
 ```text
-Install the Agent Engineering Kit in this project. Read and follow https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/install-with-an-agent.md. Ask me before anything that changes my files.
+Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md. Ask me before anything that changes my files.
 ```
 
 It reads your project to learn its stack and commands, asks only what the code can't tell it, shows you every change, and installs after you say yes.

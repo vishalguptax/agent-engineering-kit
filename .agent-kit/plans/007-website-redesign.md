@@ -1,6 +1,6 @@
 # Plan 007: Website redesign, README and release
 
-> Status: Approved by the owner on 2026-12-25 ("build it and release the website"), including the homepage design (`mockups/website/motion.html`), green and the square tick logo. Not started.
+> Status: Done on 2026-12-26. Approved by the owner on 2026-12-25 ("build it and release the website"), including the homepage design (`mockups/website/motion.html`), green and the square tick logo. The mockup was removed before the merge.
 > Replaces the look from plan 001 ("The Review Copy").
 
 ## Progress
@@ -14,8 +14,8 @@ Update this table and the Build log after every slice. A new session starts at t
 | 3 | Deep setup pages | Done | "Site: real installer output on three setup pages" | New test runs the installer for each of the three tools and compares every file, printed line and excerpt; 50 of 50 site tests |
 | 4 | Guides | Done | "Site: four new guides" | All 28 outside links answer 200, and each quote was found on its source page; 44 pages, `check-site.mjs` finds no problems, no sideways overflow at 375 and 1024px |
 | 5 | README and banner | Done | "README: new opening and banner" | Banner tests seen failing first, then passing; both images under 200 kB; GitHub rendering previewed in light and dark; sample output taken from the real 1.7.1 quick setup |
-| 6 | Full check, owner's preview | Waiting for the owner | #7 | 57 of 57 site tests; Lighthouse mobile 100 in all four on five pages; four reviewers done and findings fixed. Needs the owner's yes |
-| 7 | Release and live check | To do | | |
+| 6 | Full check, owner's preview | Done | #7 | 57 of 57 site tests; Lighthouse mobile 100 in all four on five pages; four reviewers done and findings fixed. The owner said yes |
+| 7 | Release and live check | Done | #7 and a follow-up commit | Both workflows passed; 43 of 43 live pages answer 200 with the new design and a share image; the live `/install.md` matches the repository |
 
 Status is one of: To do, Building, Done, Blocked (say why in the Build log).
 
@@ -201,3 +201,4 @@ None blocking.
   - **Tests added:** the 43 published addresses, each kind of problem `check-site.mjs` reports, unknown `data-bake` names, and stricter checks of the installer output. The Pages workflow now runs `check-site.mjs` before it deploys.
   - **Left for the owner:** `installer/kit.manifest.json` says Windsurf gets the format hook and mentions "the verify skill". Both show on `/safety/`. The kit doesn't change in this plan.
   - Three installer tests fail on Windows only (a missing `dash`, a line break in a folder name, a symlinked path). They failed before this branch too.
+- 2026-12-26, slice 7: merged as #7 after the owner's yes and checked live. The prompt in the README and in `docs/install-with-an-agent.md` now uses `/install.md`. No version bump and no npm release.
