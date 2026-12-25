@@ -111,7 +111,7 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 | **Stop-gate hook** (optional) | Keeps the agent working while the checks fail (at most 3 times in a row), in the tools whose docs confirm a blocking stop hook |
 | **Continuous checks hook** (optional) | After each edit, runs the `[fast]` checks and sends only the failures back to the agent, when your Harness Profile asks for it |
 
-Full details for each part are in [docs/components.md](docs/components.md). The presets are `recommended` (the default), `minimal`, `everything`, `harness-lite` (kickoff, harness-setup, stop-gate and anti-cheat) and `harness-full` (all of it); `--list-components` lists every part.
+Full details for each part are in [docs/components.md](docs/components.md). The presets are `recommended` (the default), `minimal` and `full` (every part); `--list-components` lists every part.
 
 ## Who does what
 

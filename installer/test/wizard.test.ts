@@ -114,7 +114,7 @@ test("the presets come from the manifest, and the optional Profile step pre-fill
     "1", // a project folder
     dir,
     "", // keep the detected tools
-    "4", // Harness lite preset
+    "3", // Full preset
     "", // accept the list
     "n", // no project section
     "", // no check commands
@@ -123,12 +123,11 @@ test("the presets come from the manifest, and the optional Profile step pre-fill
     "3", // mode: strict
     "", // execution: single (default)
     "2", // verification: continuous
-    "", // cost: balanced (default)
     "y", // apply
   ]);
   assert.equal(code, 0, printed);
-  assert.match(printed, /4\) Harness lite \(kickoff skill, harness-setup skill, Stop-gate hook, Anti-cheat checks\)/);
-  assert.match(printed, /5\) Harness full/);
+  assert.match(printed, /3\) Full/);
+  assert.doesNotMatch(printed, /Everything|Harness lite|Harness full/);
   const conf = read(dir, ".agent-kit/harness.conf");
   assert.match(conf, /^mode: strict /m);
   assert.match(conf, /^verification: continuous /m);
@@ -138,7 +137,7 @@ test("the presets come from the manifest, and the optional Profile step pre-fill
 
 test("skipping the Profile step writes no harness.conf (the agent offers it at the first task)", async () => {
   const dir = makeFixture("empty");
-  const { code, printed } = await wizard(["1", dir, "", "4", "", "n", "", "n", "y"]);
+  const { code, printed } = await wizard(["1", dir, "", "3", "", "n", "", "n", "y"]);
   assert.equal(code, 0, printed);
   assert.ok(!existsSync(path.join(dir, ".agent-kit/harness.conf")));
 });
@@ -313,7 +312,7 @@ test("guided: a conflict answered 'use the kit's' replaces the file and backs it
 
 test("guided: a wrong Profile answer is asked again", async () => {
   const dir = makeFixture("empty");
-  const { code, printed } = await wizard(["1", dir, "", "4", "", "n", "", "y", "7", "", "", "", "", "", "y"]);
+  const { code, printed } = await wizard(["1", dir, "", "3", "", "n", "", "y", "7", "", "", "", "", "y"]);
   assert.equal(code, 0, printed);
   assert.match(printed, /Please type a number from 1 to 3/);
   assert.match(read(dir, ".agent-kit/harness.conf"), /^ask: kickoff /m);

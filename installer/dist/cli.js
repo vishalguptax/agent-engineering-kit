@@ -34,7 +34,7 @@ export async function runCli(manifest, options) {
                 console.log(`  + ${id} (needed by ${why.join(", ")})`);
         }
         if (options.checksFile && !selected.includes("checks"))
-            return fail("--checks needs the checks component (add it with --components or --preset everything).");
+            return fail("--checks needs the checks component (add it with --components or --preset full).");
         const projectInfo = options.projectInfoFile ? { markdown: readFileSync(options.projectInfoFile, "utf8") } : undefined;
         const checks = options.checksFile ? readFileSync(options.checksFile, "utf8") : undefined;
         const tools = options.tools ?? defaultTools(target.mode, target.root, scanned.record?.tools);

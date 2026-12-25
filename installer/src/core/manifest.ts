@@ -56,6 +56,8 @@ export interface Manifest {
   /** Skill names earlier kit versions installed: still valid in install records, so Update can remove them. */
   retiredSkills: string[];
   presets: Record<string, string[]>;
+  /** Preset names from earlier versions: no longer offered, but scripts that use them get what they always did. */
+  olderPresets: Record<string, string[]>;
   components: Component[];
 }
 
@@ -113,7 +115,7 @@ export function validateManifest(manifest: Manifest): string[] {
       }
     }
   }
-  for (const [preset, members] of Object.entries(manifest.presets)) {
+  for (const [preset, members] of Object.entries({ ...manifest.olderPresets, ...manifest.presets })) {
     for (const id of members) {
       if (!ids.has(id)) problems.push(`preset "${preset}" references unknown component "${id}"`);
     }

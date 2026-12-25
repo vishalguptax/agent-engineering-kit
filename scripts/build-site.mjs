@@ -556,7 +556,7 @@ function example(text) {
   return /^["/]|^git /.test(text) ? `<code>${escapeHtml(text.replace(/^"|"$/g, ""))}</code>` : escapeHtml(text);
 }
 
-/** "recommended, everything, harness-full": the presets that install a component, as typed after --preset. */
+/** "recommended, full": the presets that install a component, as typed after --preset. */
 export function presetNames(manifest, id) {
   return Object.keys(manifest.presets).filter((name) => manifest.presets[name].includes(id)).join(", ") || "none: choose it yourself";
 }

@@ -43,6 +43,7 @@ test("harness.conf with the defaults is exactly the harness-setup skill's templa
 test("harness answers accept only the known settings and values", () => {
   assert.deepEqual(harnessAnswers({ mode: "strict" }), { ...HARNESS_DEFAULTS, mode: "strict" });
   assert.throws(() => harnessAnswers({ mode: "turbo" }), /mode must be one of quick, standard, strict/);
+  assert.throws(() => harnessAnswers({ cost: "save" }), /Unknown Harness Profile setting "cost"/);
   assert.throws(() => harnessAnswers({ shell: "rm -rf /" }), /Unknown Harness Profile setting "shell"/);
   assert.throws(() => harnessAnswers("verification: continuous"), /must be an object/);
 });
@@ -93,11 +94,11 @@ test("no harness.conf without a component that reads it, or in a global install"
   assert.ok(plan.notes.some((n) => /Harness Profile is per project/.test(n)), plan.notes.join("\n"));
 });
 
-test("presets: harness-lite and harness-full; the 1.2 presets are unchanged", () => {
+test("Full is every component, and the older preset names still install what they did", () => {
   const lite = presetSelection(manifest, "harness-lite");
   for (const id of ["kickoff", "harness-setup", "stop-gate", "anti-cheat", "checks", "instructions", "rules"]) assert.ok(lite.includes(id), id);
   assert.ok(!lite.includes("sense-hook"));
-  assert.deepEqual(presetSelection(manifest, "harness-full").sort(), manifest.components.map((c) => c.id).sort());
+  for (const name of ["full", "harness-full"]) assert.deepEqual(presetSelection(manifest, name).sort(), manifest.components.map((c) => c.id).sort(), name);
 });
 
 function cli(...args: string[]) {
@@ -110,11 +111,11 @@ test("--list-components lists every component with its summary", () => {
   const { code, out } = cli("--list-components");
   assert.equal(code, 0);
   for (const component of manifest.components) assert.ok(out.includes(component.id) && out.includes(component.summary), component.id);
-  assert.match(out, /Presets: recommended, minimal, everything, harness-lite, harness-full/);
+  assert.match(out, /Presets: recommended, minimal, full\n/);
 });
 
-test("--help lists the presets from the manifest, and --preset harness-lite installs", () => {
-  assert.match(cli("--help").out, /recommended \| minimal \| everything \| harness-lite \| harness-full/);
+test("--help lists only the current presets, and the older --preset harness-lite still installs", () => {
+  assert.match(cli("--help").out, /recommended \| minimal \| full\n/);
   const dir = makeFixture("empty");
   const { code, out } = cli("--target", dir, "--preset", "harness-lite", "--tools", "claude-code", "--yes");
   assert.equal(code, 0, out);

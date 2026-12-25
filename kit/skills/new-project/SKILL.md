@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Start a project from scratch - agree on the smallest useful version and the stack, then build a running skeleton with one passing test and working checks before any feature. Use when the folder is empty or the user asks to start a new app, service or library.
+description: Use first, before writing any file, when the user asks to start or build a new app, tool, service or library, or the folder is empty. Start a project from scratch - agree on the smallest useful version and the stack, then build a running skeleton with one passing test and working checks before any feature.
 ---
 
 # New project — a running skeleton first

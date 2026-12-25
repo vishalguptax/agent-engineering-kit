@@ -11,18 +11,14 @@ import { makeFixture, read, tempDir } from "./fixtures.js";
 const manifest = loadManifest();
 const skill = (name: string) => readFileSync(path.join(KIT_ROOT, "skills", name, "SKILL.md"), "utf8");
 
-/** The decision-gate rules both harness skills must carry (Done When: content test). */
-function assertGateRules(name: string) {
-  const text = skill(name);
-  for (const gate of ["G1", "G2", "G3", "G4"]) assert.ok(text.includes(gate), `${name}: gate ${gate}`);
-  assert.match(text, /\*\*Never ask\*\*/, `${name}: the never-ask list`);
-  for (const never of ["trivial", "the code, config or docs can answer", "already answered", "style"]) assert.ok(text.includes(never), `${name}: never ask about ${never}`);
-  assert.match(text, /at most 3 questions/i, `${name}: the max-3-questions rule`);
-  assert.match(text, /\*\*Recommended\*\*/, `${name}: the recommended-option rule`);
-}
-
-test("harness-setup carries the decision-gate rules", () => assertGateRules("harness-setup"));
-test("kickoff carries the decision-gate rules", () => assertGateRules("kickoff"));
+test("the harness skills point to the rulebook's asking rules instead of repeating them", () => {
+  for (const name of ["harness-setup", "kickoff"]) {
+    const text = skill(name);
+    assert.match(text, /§11 of `\.agent-kit\/RULES\.md`/, name);
+    assert.doesNotMatch(text, /\*\*G[1-4]\*\*|\*\*Never ask\*\*/, `${name}: a second copy can drift from §11`);
+    assert.match(text, /\*\*Recommended\*\*/, name);
+  }
+});
 
 test("kickoff sends one message: what it understood, up to 3 costed questions, and a use-the-defaults option", () => {
   const text = skill("kickoff");
@@ -44,7 +40,7 @@ test("RULES.md has §11 Decision gates, and the AGENTS block points to it", () =
   const rules = readFileSync(path.join(KIT_ROOT, "rules", "RULES.md"), "utf8");
   assert.match(rules, /^## 11\. Decision Gates/m);
   const section = rules.slice(rules.indexOf("## 11. Decision Gates"), rules.indexOf("## Appendix A"));
-  for (const part of ["G1", "G2", "G3", "G4", "**Never ask**", "at most 3 questions", "**Recommended**", "Harness Profile", "Always ask before"]) assert.ok(section.includes(part), part);
+  for (const part of ["G1", "G2", "G3", "G4", "**Never ask**", "at most 3 questions", "**Recommended**", "Harness Profile", "Always ask before", "trivial tasks", "the code, config or docs can answer", "already answered", "style choices"]) assert.ok(section.includes(part), part);
   const block = readFileSync(path.join(KIT_ROOT, "instructions", "agents-block.md"), "utf8");
   assert.match(block, /§11 decision gates/);
   assert.match(block, /\*\*kickoff\*\* skill/);
@@ -61,13 +57,14 @@ test("the AGENTS block costs at most 150 tokens more than in 1.2.3", () => {
   assert.ok(extra <= 150, `${extra} tokens over 1.2.3`);
 });
 
-test("harness-setup asks at most 6 questions in at most 2 batches and writes both Profile files", () => {
+test("harness-setup asks at most 5 questions and writes both Profile files", () => {
   const text = skill("harness-setup");
-  assert.match(text, /at most 6 questions/i);
+  assert.match(text, /at most 5 questions/i);
+  // Agents follow the section because it is always loaded; with only harness.conf they never opened it (live trial, plan 006).
   assert.match(text, /## Harness Profile/);
   assert.match(text, /outside the kit's marked block/);
   assert.match(text, /\.agent-kit\/harness\.conf/);
-  for (const setting of ["Ask policy", "Default mode", "Execution", "Verification", "Cost", "Always ask before"]) assert.ok(text.includes(setting), setting);
+  for (const setting of ["Ask policy", "Default mode", "Execution", "Verification", "Always ask before"]) assert.ok(text.includes(setting), setting);
 });
 
 test("harness-setup's harness.conf keys and values are the ones the hooks read", () => {
@@ -102,4 +99,8 @@ test("a user-edited Harness Profile in AGENTS.md survives a kit update byte for 
   const after = read(dir, "AGENTS.md");
   assert.ok(after.includes(profile), "the Profile is unchanged");
   assert.ok(!after.includes("OLD KIT TEXT") && after.includes("These rules apply to every task"), "the kit's block was updated");
+});
+
+test("no kit text still offers the removed Cost setting", () => {
+  for (const text of [skill("harness-setup"), skill("kickoff"), readFileSync(path.join(KIT_ROOT, "rules", "RULES.md"), "utf8")]) assert.doesNotMatch(text, /\*\*Cost\*\*|^\s*cost:|verification, cost|final gate, balanced/m);
 });

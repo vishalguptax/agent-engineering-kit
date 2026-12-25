@@ -1,6 +1,6 @@
 {
   "name": "agent-engineering-kit",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Make AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI and more) ship clean, maintainable code. A safe terminal installer for rules, agents, skills and hooks, for any project.",
   "license": "MIT",
   "repository": {

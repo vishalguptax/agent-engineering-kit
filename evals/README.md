@@ -41,7 +41,7 @@ Some parts of the kit can't be reproduced exactly:
 From the repo root (needs the build in `installer/dist`):
 
 ```sh
-node evals/sync-kit.mjs                      # or: --preset minimal | harness-full | everything
+node evals/sync-kit.mjs                      # or: --preset minimal | full
 claude plugin eval evals --scaffold --no-publish --model claude-opus-5-5 --allow-tools Bash Edit Write
 ```
 

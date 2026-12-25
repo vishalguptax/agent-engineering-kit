@@ -1,6 +1,6 @@
 /** A preset's components; `suggested` (from the scan) are added to the recommended preset only. */
 export function presetSelection(manifest, preset, suggested = []) {
-    const members = manifest.presets[preset];
+    const members = manifest.presets[preset] ?? manifest.olderPresets[preset];
     if (!members) {
         throw new Error(`Unknown preset "${preset}". Choose one of: ${Object.keys(manifest.presets).join(", ")}.`);
     }

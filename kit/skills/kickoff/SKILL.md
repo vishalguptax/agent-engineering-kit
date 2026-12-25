@@ -13,7 +13,7 @@ The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow 
 - Read the `## Harness Profile` section in `AGENTS.md`, or `.agent-kit/harness.conf` if there's no section.
 - **Ask policy "never"**, or the Profile already decides every question below: don't ask. Say in one line what you'll do ("Standard mode, single session, final gate: per your Profile") and start.
 - **Ask policy "always"**: ask the questions below even when the Profile decides them, with the Profile's choice as the **Recommended** option.
-- **No Profile yet:** use the defaults (Standard, single session, final gate, balanced), and add one option to your message: "Set up a Profile for this project (6 quick questions, asked once)". If the user picks it, use the **harness-setup** skill. If they decline, don't offer it again in this session.
+- **No Profile yet:** use the defaults (Standard, single session, final gate), and add one option to your message: "Set up a Profile for this project (5 quick questions, asked once)". If the user picks it, use the **harness-setup** skill. If they decline, don't offer it again in this session.
 
 ## 2. Send **one** message, before any edit
 1. **What I understood:** the goal in one line, and your size estimate (files and modules touched).
@@ -45,13 +45,5 @@ If the user answers "remember this for this project", update both Profile files 
    ```
 3. Stop, and tell the user to start a new session with that prompt.
 
-## When the agent may ask (the decision gates)
-Full detail: §11 of `.agent-kit/RULES.md`.
-- **G1** Project setup: the **harness-setup** skill, once.
-- **G2** Kickoff of non-trivial work: this skill, only for what the Profile doesn't decide.
-- **G3** Plan approval.
-- **G4** Mid-task, only when the plan is proven wrong, the scope outgrows the appetite, the next step is irreversible or on the "always ask before" list, the context is nearly full (offer a fresh session, step 4), or 3 attempts at the same failure have failed.
-
-**Never ask** about trivial tasks, anything the code, config or docs can answer, anything the Profile or this session already answered, or style the codebase already shows.
-
-**How to ask:** one batched message per gate with at most 3 questions, each with a **Recommended** option. After "use the defaults" or "just do it", don't ask again until the next gate.
+## 5. After kickoff
+Once the user has answered, or said "use the defaults" or "just do it", don't ask again until the next gate: plan approval, or one of the mid-task cases in §11 of `.agent-kit/RULES.md`.

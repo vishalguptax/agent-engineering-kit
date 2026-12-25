@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.7.0</span></li>
+        <li>Edition <span data-bake="version">1.7.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -111,7 +111,7 @@
             <div><dt>What it does</dt><dd>A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.</dd></div>
             <div><dt>When it’s used</dt><dd>For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.</dd></div>
             <div><dt>Example</dt><dd><code>/feature add CSV export to the reports page</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules, project-conventions skill, code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent</dd></div>
             <div><dt>Needs</dt><dd>Matt Pocock's skills plugin (grilling, tdd, code-review, …). Without it, /feature falls back to the rules file.</dd></div>
           </dl>
@@ -123,7 +123,7 @@
             <div><dt>What it does</dt><dd>A skill for clear, small changes: it sizes the change first, reproduces a bug with a failing test, makes the smallest correct fix, and verifies. If the change grows past about 6 files or 2 modules, it stops and switches to /feature.</dd></div>
             <div><dt>When it’s used</dt><dd>For bug fixes and small changes where the solution is obvious. The agent starts it for such work, or you type /quick-fix.</dd></div>
             <div><dt>Example</dt><dd><code>/quick-fix the date picker shows yesterday in UTC+ timezones</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules, /verify-change</dd></div>
           </dl>
         </article>
@@ -134,7 +134,7 @@
             <div><dt>What it does</dt><dd>Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.</dd></div>
             <div><dt>When it’s used</dt><dd>Before saying anything is done, or whenever you want proof.</dd></div>
             <div><dt>Example</dt><dd><code>/verify-change</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>verifier agent</dd></div>
             <div><dt>Needs</dt><dd>Optional: Matt Pocock's diagnosing-bugs skill for hard failures.</dd></div>
           </dl>
@@ -146,7 +146,7 @@
             <div><dt>What it does</dt><dd>Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.</dd></div>
             <div><dt>When it’s used</dt><dd>When you're ready to commit.</dd></div>
             <div><dt>Example</dt><dd><code>/ship-change pr</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>/verify-change, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent</dd></div>
             <div><dt>Needs</dt><dd>Optional: Matt Pocock's code-review skill for the review gate.</dd></div>
           </dl>
@@ -158,7 +158,7 @@
             <div><dt>What it does</dt><dd>When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.</dd></div>
             <div><dt>When it’s used</dt><dd>Right after the agent makes a mistake you don't want repeated.</dd></div>
             <div><dt>Example</dt><dd><code>/learn always use the apiClient wrapper, never fetch directly</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
           </dl>
         </article>
         <article class="card" id="project-conventions">
@@ -168,7 +168,7 @@
             <div><dt>What it does</dt><dd>A read-only skill that looks at your manifests, scripts, CI and a few existing files to learn how your project is built and written, so new code matches it.</dd></div>
             <div><dt>When it’s used</dt><dd>The agent uses it automatically in new projects or unfamiliar areas. /feature runs it first.</dd></div>
             <div><dt>Example</dt><dd><code>Use the project-conventions skill and fill in the project section of AGENTS.md.</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules</dd></div>
           </dl>
         </article>
@@ -176,10 +176,10 @@
           <h3><code>harness-setup</code></h3>
           <p class="summary">Asks you once how the agent should work in this project, and remembers it as your Harness Profile.</p>
           <dl>
-            <div><dt>What it does</dt><dd>A skill that asks at most 6 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and the token budget. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .agent-kit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.</dd></div>
+            <div><dt>What it does</dt><dd>A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .agent-kit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.</dd></div>
             <div><dt>When it’s used</dt><dd>Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.</dd></div>
-            <div><dt>Example</dt><dd><code>Set up my harness settings&quot; → 6 questions → AGENTS.md gets your Harness Profile.</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-lite, harness-full</dd></div>
+            <div><dt>Example</dt><dd><code>Set up my harness settings&quot; → 5 questions → AGENTS.md gets your Harness Profile.</code></dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules</dd></div>
           </dl>
         </article>
@@ -187,10 +187,10 @@
           <h3><code>kickoff</code></h3>
           <p class="summary">Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.</p>
           <dl>
-            <div><dt>What it does</dt><dd>A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. It also adds the decision-gate rules (when the agent may ask you, and when it must not) to the AGENTS.md block and the rulebook.</dd></div>
+            <div><dt>What it does</dt><dd>A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).</dd></div>
             <div><dt>When it’s used</dt><dd>Automatically, before the first edit of a feature or multi-file change.</dd></div>
             <div><dt>Example</dt><dd><code>Add CSV export&quot; → &quot;I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go.</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-lite, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Agent instructions (AGENTS.md), harness-setup skill</dd></div>
           </dl>
         </article>
@@ -201,7 +201,7 @@
             <div><dt>What it does</dt><dd>A skill for an empty folder, or a new package in an existing repository. It asks up to 3 questions (what comes first, which stack, where it runs), builds the smallest version that runs, adds one test, and fills in AGENTS.md and the check commands, so the next task starts from a project that works.</dd></div>
             <div><dt>When it’s used</dt><dd>When you start a new app, service, library or package.</dd></div>
             <div><dt>Example</dt><dd><code>Start a new project: a booking page for my salon.</code></dd></div>
-            <div><dt>Presets</dt><dd>recommended, everything, harness-full</dd></div>
+            <div><dt>Presets</dt><dd>recommended, full</dd></div>
             <div><dt>Also installs</dt><dd>Engineering rules</dd></div>
           </dl>
         </article>
@@ -212,7 +212,7 @@
             <div><dt>What it does</dt><dd>A skill for handing over a whole task. It refuses to start unless every Done When item has a check. Then it builds on its own branch without questions, stops at anything a person must decide (sign-in, payments, deleting data, dependencies), and ends with evidence for every item. Level 5, the black box, lets the result merge without a person reading the code, only in folders you opened in CODEOWNERS and only when GitHub enforces the CI gate.</dd></div>
             <div><dt>When it’s used</dt><dd>Only when you ask for it, or choose &quot;Hand it over&quot; at kickoff.</dd></div>
             <div><dt>Example</dt><dd><code>Use the factory skill for plan 012, and open a pull request.</code></dd></div>
-            <div><dt>Presets</dt><dd>harness-full</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>/feature workflow, Pre-commit checks, Anti-cheat checks</dd></div>
             <div><dt>Needs</dt><dd>git</dd></div>
           </dl>

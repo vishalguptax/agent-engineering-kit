@@ -64,7 +64,7 @@ export function validateManifest(manifest) {
             }
         }
     }
-    for (const [preset, members] of Object.entries(manifest.presets)) {
+    for (const [preset, members] of Object.entries({ ...manifest.olderPresets, ...manifest.presets })) {
         for (const id of members) {
             if (!ids.has(id))
                 problems.push(`preset "${preset}" references unknown component "${id}"`);

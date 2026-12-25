@@ -37,7 +37,7 @@
   <header class="sheet">
     <div class="edition">
       <ul aria-label="This edition">
-        <li>Edition <span data-bake="version">1.7.0</span></li>
+        <li>Edition <span data-bake="version">1.7.1</span></li>
         <li>MIT licence</li>
         <li><span data-bake="tool-count">18</span> AI coding tools</li>
         <li>About 700 tokens always on</li>
@@ -69,11 +69,20 @@
     <div class="page-head">
       <p class="label">Changelog</p>
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.7.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.7.1</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="changelog prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-7-1">1.7.1 <span class="date">2026-12-25</span></h2>
+<p>Simpler settings, and fixes from trying the new skills with live agents. Nothing you've set up stops working.</p>
+<ul>
+<li><strong>&quot;Start a new project&quot; now asks first.</strong> Without the skill's name, the agent could build a whole app without a question. The always-on rules now point to <code>new-project</code>.</li>
+<li><strong><code>factory</code> may write the plan's Build log.</strong> Its own rules told it not to touch that folder.</li>
+<li><strong>The Cost setting is gone.</strong> Nothing used it. A <code>cost:</code> line in an existing file is ignored.</li>
+<li><strong>Three presets: Recommended, Minimal and Full.</strong> Full really is every part, which &quot;Everything&quot; wasn't. <code>--preset everything</code>, <code>harness-lite</code> and <code>harness-full</code> still work and install what they did.</li>
+<li><strong>The rules for when the agent may ask are in one place,</strong> the rulebook (§11), with a short version in <code>AGENTS.md</code>. The skills no longer carry their own copies.</li>
+</ul>
 <h2 id="v1-7-0">1.7.0 <span class="date">2026-12-25</span></h2>
 <p>This release also brings everything in 1.6.0 and 1.5.1, which weren't published on their own: support for any project, and checks you can trust. See the <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md">changelog</a>.</p>
 <h3>Hand over a whole task (levels 4 and 5)</h3>

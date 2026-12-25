@@ -25,7 +25,7 @@ test("the shipped manifest passes validation", () => {
 
 function withComponents(overrides: Partial<Manifest["components"][number]>[]): Manifest {
   const base = manifest.components[0];
-  return { ...manifest, presets: {}, components: overrides.map((o) => ({ ...base, ...o })) };
+  return { ...manifest, presets: {}, olderPresets: {}, components: overrides.map((o) => ({ ...base, ...o })) };
 }
 
 test("validation catches duplicate ids, unknown deps, cycles and unsafe dests", () => {

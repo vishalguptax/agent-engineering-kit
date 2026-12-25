@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.7.1 — 2026-12-25
+
+Simpler settings, and fixes from trying the new skills with live agents. Nothing you've set up stops working.
+
+- **"Start a new project" now asks first.** Without the skill's name, the agent could build a whole app without a question. The always-on rules now point to `new-project`.
+- **`factory` may write the plan's Build log.** Its own rules told it not to touch that folder.
+- **The Cost setting is gone.** Nothing used it. A `cost:` line in an existing file is ignored.
+- **Three presets: Recommended, Minimal and Full.** Full really is every part, which "Everything" wasn't. `--preset everything`, `harness-lite` and `harness-full` still work and install what they did.
+- **The rules for when the agent may ask are in one place,** the rulebook (§11), with a short version in `AGENTS.md`. The skills no longer carry their own copies.
+
 ## 1.7.0 — 2026-12-25
 
 This release also brings everything in 1.6.0 and 1.5.1, which weren't published on their own: support for any project, and checks you can trust. See the [changelog](https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md).

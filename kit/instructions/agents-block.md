@@ -28,6 +28,6 @@ These rules apply to every task; this file's other instructions and the project'
 - The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.
 
 **Workflows**
-- Features or multi-file changes: the **feature** skill. Small, contained fixes: the **quick-fix** skill. Before saying done: the **verify-change** skill. To commit: the **ship-change** skill.
+- Skills, if installed. New project: **new-project**, before any file. Feature or multi-file change: **feature**. Small fix: **quick-fix**. Before done: **verify-change**. Commit: **ship-change**.
 - When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.agent-kit/agents/X.md` and do that work yourself, in a separate pass.
 - When I correct a mistake, propose a lasting fix with the **learn** skill.
