@@ -4,9 +4,11 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkSite } from "./check-site.mjs";
 import {
   PAGES,
   SITE_URL,
+  agentInstructions,
   applyLive,
   bakeValue,
   docBody,
@@ -192,7 +194,7 @@ test("renderHead has canonical, Open Graph, Twitter card and valid JSON-LD", () 
     } else if (page.guide || page.article) {
       assert.deepEqual(types, ["BreadcrumbList", "TechArticle", ...(page.faq ? ["FAQPage"] : [])], page.path);
     } else {
-      assert.deepEqual(types, ["BreadcrumbList"], page.path);
+      assert.deepEqual(types, ["BreadcrumbList", ...(page.faq ? ["FAQPage"] : [])], page.path);
     }
   }
 });
@@ -231,14 +233,60 @@ test("a guide's breadcrumbs run Home > Guides > the guide", () => {
   assert.deepEqual(crumbs, [`${SITE_URL}/`, `${SITE_URL}/guides/`, SITE_URL + guide.path]);
 });
 
-test("sitemap lists every indexable page with the build date, and parses as a urlset", () => {
-  const xml = renderSitemap(PAGES, "2026-10-09");
+test("sitemap lists every indexable page, dates only the guides, and parses as a urlset", () => {
+  const xml = renderSitemap(PAGES);
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
-  for (const page of PAGES.filter((p) => p.path !== "/404.html")) {
-    assert.ok(xml.includes(`<loc>${SITE_URL}${page.path}</loc>`), page.path);
-  }
   assert.doesNotMatch(xml, /404/);
-  assert.equal(xml.match(/<lastmod>2026-10-09<\/lastmod>/g).length, PAGES.length - 1);
+  const urls = Object.fromEntries([...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)].map((m) => [m[1], m[2]]));
+  for (const page of PAGES.filter((p) => p.path !== "/404.html")) {
+    assert.ok(SITE_URL + page.path in urls, page.path);
+    assert.equal(urls[SITE_URL + page.path], page.guide ? (page.guide.updated ?? page.guide.published) : undefined, `${page.path}: a date only where a real one exists`);
+  }
+});
+
+test("/install.md says exactly what docs/install-with-an-agent.md says, with links that work from anywhere", () => {
+  const source = read("docs/install-with-an-agent.md");
+  const served = read("site/install.md");
+  assert.equal(served, agentInstructions(source));
+  const withoutTargets = (md) => md.replace(/\]\([^)\s]+\)/g, "]()");
+  assert.equal(withoutTargets(served), withoutTargets(source));
+  const targets = [...served.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+  assert.ok(targets.length > 0, "the source has links to check");
+  for (const target of targets) assert.match(target, /^(https:\/\/|#)/);
+});
+
+test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
+  const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install the Agent Engineering Kit in this project\.[^<]*)<\/code>/)?.[1]);
+  assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\./);
+  assert.equal(prompts[0], prompts[1]);
+});
+
+test("setup pages name each tool properly and count the skills the Recommended preset installs", () => {
+  const manifest = JSON.parse(read("installer/kit.manifest.json"));
+  const skills = manifest.components.filter((c) => c.category === "Workflows/Skills" && manifest.presets.recommended.includes(c.id)).length;
+  for (const page of PAGES.filter((p) => p.setup)) {
+    const html = read(page.file);
+    assert.doesNotMatch(html, /best your/i, page.path);
+    const listed = html.match(/>(\d+) skills: /)?.[1];
+    assert.equal(listed, page.setup === "aider" ? undefined : String(skills), page.path);
+  }
+});
+
+test("the built site has no broken links, duplicate titles, missing entries or leftovers of the old design", () => {
+  assert.deepEqual(checkSite(path.join(ROOT, "site")), []);
+});
+
+test("checkSite reports a broken link, a missing anchor, a second h1 and a page missing from the sitemap", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "aek-check-"));
+  try {
+    writeFileSync(path.join(dir, "index.html"), '<title>T</title><meta name="description" content="D"><h1>a</h1><h1>b</h1><a href="/gone/">x</a><a href="#nope">y</a><img src="/gone.png">');
+    writeFileSync(path.join(dir, "sitemap.xml"), "");
+    writeFileSync(path.join(dir, "llms.txt"), "");
+    const problems = checkSite(dir).join("\n");
+    for (const expected of [/2 h1/, /\/gone\/ doesn't exist/, /#nope doesn't exist/, /\/gone\.png doesn't exist/, /sitemap\.xml/, /llms\.txt/]) assert.match(problems, expected);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("robots.txt allows every crawler, names the AI crawlers and points at the sitemap", () => {
@@ -283,7 +331,7 @@ test("a failed image render warns per image and leaves the existing file as it w
       mkdirSync(path.join(out, "og"), { recursive: true });
       writeFileSync(path.join(out, "og", "home.png"), "old image");
       const warnings = [];
-      renderImages(chrome, siteData(), { outDir: out, report: (m) => warnings.push(m) });
+      renderImages(chrome, { outDir: out, report: (m) => warnings.push(m) });
       assert.equal(warnings.length, PAGES.filter((p) => p.og).length + 4, `Chrome ${label}: one warning per image`);
       assert.equal(readFileSync(path.join(out, "og", "home.png"), "utf8"), "old image", `Chrome ${label}: existing image kept`);
     }
@@ -307,7 +355,7 @@ test("the npm package doesn't ship the site or the build script", () => {
 
 test("the Pages workflow deploys site/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);

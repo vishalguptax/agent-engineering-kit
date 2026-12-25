@@ -1,16 +1,16 @@
 # Agent Engineering Kit
 
-> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the habits of a careful senior engineer: plan first, make surgical changes, verify with evidence, simplify and review. A safe installer (`npx agent-engineering-kit`) puts it into any project in the format of each of 18 AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.
+> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (`npx agent-engineering-kit`) puts it into any project in the format of each of 18 AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.
 
 The installer previews every change as a diff before writing, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.
 
 ## Pages
 
-- [Home](https://agentengineeringkit.vishalg.in/): What the kit is, the six-step workflow, the parts, supported tools, the installer's safety, and an FAQ.
+- [Home](https://agentengineeringkit.vishalg.in/): What the kit is, the six-step workflow, the optional software factory, the parts, how to install it, and an FAQ.
 - [Start](https://agentengineeringkit.vishalg.in/start/): A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5).
 - [Rules](https://agentengineeringkit.vishalg.in/rules/): The always-on rules block in AGENTS.md, word for word, and the ten sections of the rulebook.
 - [Agents](https://agentengineeringkit.vishalg.in/agents/): Each sub-agent: what it does, when it's used, an example, and whether it can edit code.
-- [Skills](https://agentengineeringkit.vishalg.in/skills/): Each skill (feature, quick-fix, verify-change, ship-change, learn, project-conventions): what it does, when to use it, and what it needs.
+- [Skills](https://agentengineeringkit.vishalg.in/skills/): Each skill (feature, quick-fix, verify-change, ship-change, learn, new-project, kickoff, factory and more): what it does, when to use it, and what it needs.
 - [Safety](https://agentengineeringkit.vishalg.in/safety/): The format-on-edit hook, the secret guard and the pre-commit checks, with what each AI tool supports.
 - [Tools](https://agentengineeringkit.vishalg.in/tools/): A per-tool table of rules, skills, agents, format on edit and secret guard, with the reason and docs for each.
 - [Install](https://agentengineeringkit.vishalg.in/install/): The npx command, the install-with-your-agent prompt, terminal and CI usage, global installs, flags, update and uninstall.
@@ -18,12 +18,12 @@ The installer previews every change as a diff before writing, merges AGENTS.md, 
 - [Guides](https://agentengineeringkit.vishalg.in/guides/): Index of the guides.
 - [AGENTS.md vs CLAUDE.md: which file each AI tool reads](https://agentengineeringkit.vishalg.in/guides/agents-md-vs-claude-md/): Which rules file each AI coding tool reads (AGENTS.md, CLAUDE.md, GEMINI.md, copilot-instructions.md, Cursor rules), the tool-specific catches, and how to keep one source of truth.
 - [Stop AI coding agents reading your .env](https://agentengineeringkit.vishalg.in/guides/stop-ai-agents-reading-env/): How to keep each AI coding tool out of .env files and secrets: Claude Code deny rules and what they don't cover, ignore files for Cursor, Gemini CLI and others.
-- [Format every file your AI agent edits](https://agentengineeringkit.vishalg.in/guides/format-on-edit-hooks/): A format-on-edit hook for Claude Code, Cursor and Windsurf that runs the project's own formatter (Prettier, Biome, ruff, gofmt, rustfmt, …) after every edit.
+- [Format every file your AI agent edits](https://agentengineeringkit.vishalg.in/guides/format-on-edit-hooks/): A format-on-edit hook for Claude Code and Cursor that runs the project's own formatter (Prettier, Biome, ruff, gofmt, rustfmt, …) after every edit.
 - [How to stop AI coding agents writing slop](https://agentengineeringkit.vishalg.in/guides/stop-ai-slop/): What AI slop looks like in code, and the habits and checks that prevent it: plan first, surgical changes, verification with evidence, a simplify pass and focused reviews.
 - [Stop AI agents weakening your tests](https://agentengineeringkit.vishalg.in/guides/stop-ai-weakening-tests/): How to stop AI coding agents deleting, skipping or loosening tests: an always-on rule, the test-analyzer reviewer, and a pre-commit check that refuses changes to protected test files.
 - [Make AI agents prove their code works](https://agentengineeringkit.vishalg.in/guides/verify-ai-generated-code/): A verification loop for AI coding agents: real format, lint, type-check, test and build commands, exercising the change, fixing from the root cause, and reporting what wasn't verified.
 - [Review AI-written code with focused agents](https://agentengineeringkit.vishalg.in/guides/ai-code-review-agents/): Code review with focused sub-agents for AI-written changes: test-analyzer, silent-failure-hunter, security-reviewer and frontend-reviewer, when each runs and how tools without sub-agents use them.
-- [The best setup for each AI coding tool](https://agentengineeringkit.vishalg.in/setup/): Index of the per-tool setup pages.
+- [Setup by tool](https://agentengineeringkit.vishalg.in/setup/): Index of the per-tool setup pages.
 - [The Claude Code setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/claude-code/): What the kit sets up for Claude Code: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The OpenAI Codex setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/codex/): What the kit sets up for OpenAI Codex: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The Cursor setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/cursor/): What the kit sets up for Cursor: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
@@ -50,4 +50,4 @@ The installer previews every change as a diff before writing, merges AGENTS.md, 
 
 - [GitHub repository](https://github.com/vishalguptax/agent-engineering-kit): source, issues, docs (MIT)
 - [npm package](https://www.npmjs.com/package/agent-engineering-kit): `npx agent-engineering-kit`
-- [Install with your AI agent](https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/install-with-an-agent.md): the instructions an agent follows to install the kit
+- [Install with your AI agent](https://agentengineeringkit.vishalg.in/install.md): the instructions an agent follows to install the kit

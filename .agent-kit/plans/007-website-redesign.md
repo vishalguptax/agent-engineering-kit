@@ -9,8 +9,8 @@ Update this table and the Build log after every slice. A new session starts at t
 | # | Slice | Status | Commit | Evidence |
 |---|---|---|---|---|
 | 0 | Baseline | Done | this commit | Site 42/42, typecheck clean, installer 291/427 with 133 skipped and 3 failing on Windows only; the same commit passes on Linux (CI run 51787319897) |
-| 1 | Foundation and homepage | To do | | |
-| 2 | Existing pages | To do | | |
+| 1 | Foundation and homepage | Done | "Site: new design" | Home matches the mockup at 375, 1024 and 1440px, light and dark; Lighthouse mobile 100 in all four; keyboard, no-JS and reduced motion checked |
+| 2 | Existing pages | Done | "Site: new design" | 47 of 47 site tests; `check-site.mjs` finds no problems; no sideways overflow on 40 pages at 375, 1024 and 1440px |
 | 3 | Deep setup pages | To do | | |
 | 4 | Guides | To do | | |
 | 5 | README and banner | To do | | |
@@ -178,3 +178,12 @@ None blocking.
 - 2026-12-25: planned and approved, with four rounds of homepage mockups. Nothing built yet.
 - 2026-12-25, slice 0: built on Windows 11 this time. A fresh clone there turned line endings into CRLF and failed tests that compare files, so this clone uses `core.autocrlf=false`. Three installer tests can't pass on Windows and are unrelated (they need `dash`, a line break in a folder name, and POSIX symlink paths), and 133 skip themselves there. CI on Linux covers all of them: https://github.com/vishalguptax/agent-engineering-kit/actions/runs/51787319897. From here on, "tests pass" locally means everything except those three; CI has the final word.
 - `check-site.mjs`, named in Done When 3, doesn't exist in the repository. It's added in slice 2.
+- 2026-12-25, slices 1 and 2 (one commit: they share the stylesheet and the build script): new design on every page. Decisions made while building:
+  - The file lists on setup pages now come from the installer's own plan (`planInstall`), so they can't go out of date. "The six skills" is gone for good.
+  - Setup pages show the questions people search for once, as the page's content. Before, the same answers appeared twice.
+  - The old homepage's six questions moved to `/install/`; the homepage has the mockup's five.
+  - On phones the header shows Docs, Guides and Install. Changelog and GitHub are in the footer.
+  - The mockup could be scrolled 84px sideways between 801 and 1160px. Fixed.
+  - Outdated facts corrected: `/ship` is `/ship-change`, "How it works" described the old browser wizard, and the format guide showed a Windsurf hook that no longer works.
+  - Tests changed only where the plan changes behavior: sitemap dates, `/install/` has an FAQ, `renderImages` lost an unused argument.
+  - `build-site.mjs` finds Chrome on Windows too.

@@ -1,7 +1,7 @@
 {
   "name": "Agent Engineering Kit",
   "short_name": "Agent Kit",
-  "description": "Rules, sub-agents and skills that make AI coding agents ship clean, maintainable code.",
+  "description": "The complete setup for AI coding agents: rules, skills, sub-agents and real checks.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#ffffff",

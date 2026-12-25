@@ -1,108 +1,124 @@
 {
   "homeFaq": [
     {
-      "q": "Does the installer change my files without asking?",
-      "a": "No. It shows every change as a diff first, and nothing is written until you confirm. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
+      "q": "How do I set up an AI coding agent in my project?",
+      "a": "Paste the install prompt into your agent, or run `npx agent-engineering-kit` in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm."
     },
     {
-      "q": "Which AI coding tools does it work with?",
-      "a": "{toolCount} named tools, including Claude Code, OpenAI Codex, Cursor, GitHub Copilot and Gemini CLI, plus any other agent that reads `AGENTS.md`. Each one gets the kit in its own format."
+      "q": "What is a good Claude Code setup?",
+      "a": "A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format."
     },
     {
-      "q": "How much context does it use?",
-      "a": "The always-on rules in `AGENTS.md` are about 700 tokens per session. The full rulebook is reference: skills and agents open only the section they need."
+      "q": "Does the same setup work for Codex and Cursor?",
+      "a": "Yes. The same rules, skills and agents are written in each tool’s own format. Where a tool can’t support a part, the installer tells you."
     },
     {
-      "q": "Does it need dependencies or make network calls?",
-      "a": "`npx` downloads only the installer and the kit, about 100 kB with no dependencies. Once running, the installer makes no network calls."
+      "q": "What is an AI software factory?",
+      "a": "A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way."
     },
     {
-      "q": "How do I update or uninstall it?",
-      "a": "Run the installer again. It offers Update, Add or remove components or tools, and Uninstall. Uninstall removes only what the kit added and keeps your own edits."
-    },
-    {
-      "q": "Does it work on Windows?",
-      "a": "The installer and the format hook run on Node, so they work as is, though Windows hasn't been tested by hand yet. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides."
+      "q": "How do I use AI coding agents properly?",
+      "a": "Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge."
     }
   ],
   "setupKeywords": {
     "claude-code": {
       "title": "Best Claude Code Setup: CLAUDE.md, Subagents, Skills, Hooks",
-      "rules": "CLAUDE.md and AGENTS.md rules"
+      "rules": "CLAUDE.md and AGENTS.md rules",
+      "lead": "Claude Code supports every part of the kit, so nothing is left for you to set by hand: rules through CLAUDE.md, skills, sub-agents, a format hook and a guard on your .env files."
     },
     "codex": {
       "title": "Best Codex Setup: AGENTS.md, Subagents and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Codex reads AGENTS.md by itself and gets its sub-agents as TOML files. Its hooks don’t say which file was edited, so formatting happens in the optional pre-commit check instead."
     },
     "cursor": {
       "title": "Best Cursor Setup: Cursor Rules, Subagents, Skills, Hooks",
-      "rules": "AGENTS.md rules for Cursor"
+      "rules": "AGENTS.md rules for Cursor",
+      "lead": "Cursor reads AGENTS.md by itself, and gets sub-agents, a format hook and a .cursorignore guard for your secrets. Bugbot gets the review rules too."
     },
     "copilot": {
       "title": "Best GitHub Copilot Setup: Instructions, Agents, Skills",
-      "rules": "AGENTS.md instructions"
+      "rules": "AGENTS.md instructions",
+      "lead": "Copilot reads AGENTS.md and gets custom agents in .github/agents. Two things can’t be set from the project: blocking .env needs content exclusion in your GitHub settings, and formatting happens in the optional pre-commit check."
     },
     "gemini": {
       "title": "Best Gemini CLI Setup: GEMINI.md, AGENTS.md, Skills, Agents",
-      "rules": "GEMINI.md and AGENTS.md rules"
+      "rules": "GEMINI.md and AGENTS.md rules",
+      "lead": "Gemini CLI reads GEMINI.md by default. The kit adds AGENTS.md to its settings so that it reads both, and a .geminiignore entry keeps your .env files out."
     },
     "antigravity": {
       "title": "Best Google Antigravity Setup: Rules, Skills and Agents",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Antigravity reads AGENTS.md and keeps both skills and sub-agents in the shared .agents folder. Blocking .env is a permission rule that you add in its own settings."
     },
     "grok": {
       "title": "Best Grok Build Setup: AGENTS.md Rules and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Grok Build reads AGENTS.md and runs the skills. Its custom agent format isn’t documented yet, so it does each review itself, as a separate pass."
     },
     "windsurf": {
       "title": "Best Windsurf Setup: Windsurf Rules, Skills and Hooks",
       "rules": "AGENTS.md rules for Windsurf",
-      "name": "Windsurf"
+      "name": "Windsurf",
+      "lead": "Windsurf is now Devin Desktop. It reads AGENTS.md and the shared skills, and .codeiumignore keeps your .env files out. Cascade has no file-based sub-agents, so it does each review itself."
     },
     "kiro": {
       "title": "Best Kiro Setup: Steering Rules, Skills and Agents",
-      "rules": "AGENTS.md steering rules"
+      "rules": "AGENTS.md steering rules",
+      "lead": "Kiro reads AGENTS.md and has its own folders for skills and agents. One catch: .kiroignore does nothing until you turn it on in the IDE’s settings."
     },
     "opencode": {
       "title": "Best opencode Setup: AGENTS.md, Agents and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "opencode already refuses to read .env files and formats edits with its own formatters. The kit adds what’s missing: rules, workflow skills and sub-agents."
     },
     "kilo": {
       "title": "Best Kilo Code Setup: AGENTS.md, Subagents and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Kilo Code reads AGENTS.md, the shared skills and its own agent files, plus review rules in REVIEW.md. Blocking .env is one line that you add to kilo.jsonc."
     },
     "junie": {
       "title": "Best JetBrains Junie Setup: Guidelines, Skills, Agents",
-      "rules": "AGENTS.md guidelines"
+      "rules": "AGENTS.md guidelines",
+      "lead": "Junie reads AGENTS.md, skills and sub-agents, and .aiignore keeps your .env files out. Two catches: its IDE prefers .junie/AGENTS.md when that exists, and it loads skills only in a trusted project."
     },
     "augment": {
       "title": "Best Augment Code Setup: Rules, Skills and Subagents",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Augment Code reads AGENTS.md, has its own folders for skills and sub-agents, and gets an .augmentignore entry that keeps your .env files out. Formatting happens in the optional pre-commit check."
     },
     "cline": {
       "title": "Best Cline Setup: Rules for Cline, Skills and Reviews",
-      "rules": "AGENTS.md rules for Cline"
+      "rules": "AGENTS.md rules for Cline",
+      "lead": "Cline reads AGENTS.md and the skills. Its .clineignore is being deprecated and doesn’t block reads, so keeping it out of .env takes a hook or a plugin, explained below."
     },
     "zed": {
       "title": "Best Zed AI Setup: Agent Rules and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Zed reads only the first rules file it finds, so an old .cursorrules or .rules file hides AGENTS.md. It uses the shared skills, and does each review itself because it has no file-based sub-agents."
     },
     "amp": {
       "title": "Best Amp Setup: AGENTS.md Rules and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Amp reads AGENTS.md and the shared skills. It makes sub-agents through plugins, not files, so it does each review itself, as a separate pass."
     },
     "warp": {
       "title": "Best Warp AI Setup: Agent Rules and Skills",
-      "rules": "AGENTS.md rules"
+      "rules": "AGENTS.md rules",
+      "lead": "Warp reads AGENTS.md and the shared skills. Its agent profiles and file permissions are set in the app, so blocking .env is a setting you change there."
     },
     "aider": {
       "title": "Best Aider Setup: Conventions, Rules and .aiderignore",
-      "rules": "AGENTS.md conventions"
+      "rules": "AGENTS.md conventions",
+      "lead": "Aider is the exception. It has no skills, sub-agents or hooks, and reads AGENTS.md only after you add one line to its config. You get the rules, and an .aiderignore that keeps your .env files out."
     },
     "generic": {
       "title": "Best AGENTS.md Setup for Any AI Coding Agent",
       "rules": "AGENTS.md rules",
-      "name": "your coding agent"
+      "name": "your coding agent",
+      "lead": "Any agent that reads AGENTS.md gets the rules and the shared skills, and follows the sub-agents’ instructions as plain files. There’s no hook or .env guard, because those differ for every tool.",
+      "heading": "The best AGENTS.md setup for any coding agent"
     }
   },
   "pages": [
@@ -110,10 +126,10 @@
       "path": "/",
       "file": "site/index.html",
       "og": "home",
-      "title": "AGENTS.md Rules, Sub-agents & Skills for Any AI Coding Agent",
-      "description": "Stop AI slop in any AI coding agent: one npx installer adds AGENTS.md rules, sub-agents, skills and hooks to your project, in each tool's own format.",
-      "ogTitle": "Make AI coding agents ship clean code, not AI slop.",
-      "llms": "What the kit is, the six-step workflow, the parts, supported tools, the installer's safety, and an FAQ.",
+      "title": "Best AI Coding Agent Setup: Claude Code, Codex, Cursor",
+      "description": "Set up Claude Code, Codex, Cursor and 15 more AI coding agents with one prompt: rules, skills, sub-agents and a workflow from plan to ship. Open source.",
+      "ogTitle": "The complete setup for AI coding agents.",
+      "llms": "What the kit is, the six-step workflow, the optional software factory, the parts, how to install it, and an FAQ.",
       "faq": "home"
     },
     {
@@ -122,10 +138,11 @@
       "doc": "docs/start-here.md",
       "og": "start",
       "nav": "Start",
-      "title": "Start Here: Set Up AI Coding Agents in Any Project",
+      "title": "How to Set Up AI Coding Agents in Your Project",
       "description": "What to do in your situation: a first walkthrough, new projects, features and fixes, monorepos and teams, any language, and handing over whole tasks.",
-      "ogTitle": "Start here, whatever you're building.",
-      "llms": "A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5)."
+      "ogTitle": "How to set up AI coding agents in your project.",
+      "llms": "A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5).",
+      "h1": "How to set up AI coding agents in your project"
     },
     {
       "path": "/rules/",
@@ -153,9 +170,9 @@
       "og": "skills",
       "nav": "Skills",
       "title": "Agent Skills (SKILL.md) for Every AI Coding Agent",
-      "description": "SKILL.md workflows for any coding agent: feature, quick-fix, verify-change, ship-change, learn and project-conventions. Plan, test first, verify, ship.",
+      "description": "Agent Skills (SKILL.md) for any coding agent: feature, quick-fix, verify-change, ship-change, kickoff and more. Plan, test first, verify, ship.",
       "ogTitle": "Skills that run the whole workflow.",
-      "llms": "Each skill (feature, quick-fix, verify-change, ship-change, learn, project-conventions): what it does, when to use it, and what it needs."
+      "llms": "Each skill (feature, quick-fix, verify-change, ship-change, learn, new-project, kickoff, factory and more): what it does, when to use it, and what it needs."
     },
     {
       "path": "/safety/",
@@ -185,7 +202,33 @@
       "title": "Install the Agent Engineering Kit with npx or your agent",
       "description": "Run npx agent-engineering-kit, or paste one prompt into your coding agent. Terminal and CI modes, global install, update and uninstall.",
       "ogTitle": "Install it in a couple of minutes.",
-      "llms": "The npx command, the install-with-your-agent prompt, terminal and CI usage, global installs, flags, update and uninstall."
+      "llms": "The npx command, the install-with-your-agent prompt, terminal and CI usage, global installs, flags, update and uninstall.",
+      "faq": [
+        {
+          "q": "Does the installer change my files without asking?",
+          "a": "No. It shows every change as a diff first, and nothing is written until you confirm. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
+        },
+        {
+          "q": "Which AI coding tools does it work with?",
+          "a": "{toolCount} named tools, including Claude Code, OpenAI Codex, Cursor, GitHub Copilot and Gemini CLI, plus any other agent that reads `AGENTS.md`. Each one gets the kit in its own format."
+        },
+        {
+          "q": "How much context does it use?",
+          "a": "The always-on rules in `AGENTS.md` are about 700 tokens per session. The full rulebook is reference: skills and agents open only the section they need."
+        },
+        {
+          "q": "Does it need dependencies or make network calls?",
+          "a": "`npx` downloads only the installer and the kit, about 100 kB with no dependencies. Once running, the installer makes no network calls."
+        },
+        {
+          "q": "How do I update or uninstall it?",
+          "a": "Run the installer again. It offers Update, Add or remove components or tools, and Uninstall. Uninstall removes only what the kit added and keeps your own edits."
+        },
+        {
+          "q": "Does it work on Windows?",
+          "a": "The installer and the format hook run on Node, so they work as is, though Windows hasn't been tested by hand yet. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides."
+        }
+      ]
     },
     {
       "path": "/how-it-works/",
@@ -260,9 +303,9 @@
         "published": "2026-10-11"
       },
       "title": "Auto-format Every AI Agent Edit with Hooks (Prettier, ruff)",
-      "description": "Claude Code PostToolUse, Cursor and Windsurf hooks that run your own formatter after every AI edit (Prettier, Biome, ruff, gofmt), plus a fallback.",
+      "description": "Claude Code PostToolUse and Cursor hooks that run your own formatter after every AI edit (Prettier, Biome, ruff, gofmt), plus a fallback for other tools.",
       "ogTitle": "Format every file your AI agent edits.",
-      "llms": "A format-on-edit hook for Claude Code, Cursor and Windsurf that runs the project's own formatter (Prettier, Biome, ruff, gofmt, rustfmt, …) after every edit."
+      "llms": "A format-on-edit hook for Claude Code and Cursor that runs the project's own formatter (Prettier, Biome, ruff, gofmt, rustfmt, …) after every edit."
     },
     {
       "path": "/guides/stop-ai-slop/",
@@ -321,9 +364,9 @@
       "file": "site/setup/index.html",
       "og": "setup",
       "section": "/tools/",
-      "title": "Best AI Coding Agent Setup for Every Tool | Agent Eng. Kit",
-      "description": "The best setup for Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, Kiro and every other supported AI coding tool, one page per tool.",
-      "ogTitle": "The best setup for each AI coding tool.",
+      "title": "Setup by Tool: What Each AI Coding Agent Gets",
+      "description": "Pick your AI coding tool to see what the kit sets up for it, which files it writes, what you still do by hand, and the command that installs it.",
+      "ogTitle": "Setup by tool.",
       "llms": "Index of the per-tool setup pages."
     },
     {
@@ -354,7 +397,7 @@
       "path": "/404.html",
       "file": "site/404.html",
       "title": "Page not found | Agent Engineering Kit",
-      "description": "This page isn't in this edition of the Agent Engineering Kit site."
+      "description": "This page doesn't exist on the Agent Engineering Kit site."
     }
   ]
 }

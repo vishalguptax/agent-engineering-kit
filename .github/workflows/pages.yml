@@ -14,6 +14,7 @@ on:
       - "CHANGELOG.md"
       - "docs/start-here.md"
       - "docs/ci-gate.md"
+      - "docs/install-with-an-agent.md"
       - "kit/**"
       - "installer/kit.manifest.json"
       - "installer/dist/**"
