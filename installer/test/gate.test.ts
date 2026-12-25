@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyPlan } from "../src/core/apply.js";
-import { suggestChecks } from "../src/core/checks.js";
+import { suggestChecks } from "../src/core/suggest-checks.js";
 import { KIT_ROOT, loadManifest } from "../src/core/manifest.js";
 import { planInstall } from "../src/core/plan.js";
 import { projectTarget } from "../src/core/target.js";
@@ -216,19 +216,75 @@ test("--base fails when nothing is configured to check, and explains a missing o
   assert.equal(check(dir, "--base", "main", "--staged").status, 2);
 });
 
-test("--base works when the gate is new on the branch, and says so", { skip }, () => {
-  const dir = makeFixture("empty");
-  git(dir, "init", "-q", "-b", "main");
-  write(dir, "a.ts", "1\n");
-  commit(dir, "init");
-  git(dir, "checkout", "-q", "-b", "adopt");
-  mkdirSync(path.join(dir, ".agent-kit"));
-  copyFileSync(kitFile("checks/check.sh"), path.join(dir, ".agent-kit/check.sh"));
-  write(dir, ".agent-kit/checks.conf", "test: true\n");
-  commit(dir, "adopt");
-  const result = check(dir, "--base", "main");
-  assert.equal(result.status, 0, result.stdout);
-  assert.match(result.stdout, /main has no \.agent-kit\/checks\.conf yet, so this branch's is used/);
+test("security: --base never falls back to the branch's own settings, whichever folder it runs in", { skip }, () => {
+  const none = branch({ ".agent-kit/checks.conf": "test: true\n" }, { "a.ts": "1\n" });
+  const result = check(none, "--base", "main");
+  assert.equal(result.status, 2);
+  assert.match(result.stdout, /main has no \.agent-kit\/checks\.conf in this folder/);
+
+  // A package's gate can't be swapped for the root's looser one by deleting it, or for another folder's by a link.
+  const base = { ".agent-kit/checks.conf": "test: true\n", "web/.agent-kit/checks.conf": "test: false\n", "web/a.ts": "1\n" };
+  const deleted = branch({}, base);
+  rmSync(path.join(deleted, "web/.agent-kit"), { recursive: true });
+  commit(deleted, "drop gate");
+  const inWeb = (dir: string) => spawnSync("sh", [kitFile("checks/check.sh"), "--base", "main"], { cwd: path.join(dir, "web"), encoding: "utf8" });
+  assert.match(inWeb(deleted).stdout, /check test FAILED/);
+  const linked = branch({}, base);
+  git(linked, "mv", "web", "web2");
+  write(linked, "web2/.agent-kit/checks.conf", "test: true\n");
+  symlinkSync("web2", path.join(linked, "web"));
+  commit(linked, "link");
+  assert.equal(inWeb(linked).status, 2);
+});
+
+test("security: --base --files-only compares files without running any command", { skip }, () => {
+  const conf = { ...GATE, ".agent-kit/checks.conf": "test: touch ran\n" };
+  const fine = branch({ "b.ts": "1\n" }, conf);
+  assert.equal(check(fine, "--base", "main", "--files-only").status, 0);
+  assert.ok(!existsSync(path.join(fine, "ran")));
+  assert.equal(check(branch({ "b.ts": "// @ts-ignore\n" }, conf), "--base", "main", "--files-only").status, 1);
+  assert.equal(check(fine, "--files-only").status, 2);
+});
+
+test("security: moving, linking or oddly naming a protected file still counts as changing it", { skip }, () => {
+  const moved = branch({});
+  git(moved, "mv", "spec/a.test.ts", "old.txt");
+  assert.match(check(moved, "--staged").stdout, /protected file changed: spec\/a\.test\.ts/);
+  commit(moved, "move");
+  assert.match(check(moved, "--base", "main").stdout, /protected file changed: spec\/a\.test\.ts/);
+  const linked = branch({});
+  rmSync(path.join(linked, "spec/a.test.ts"));
+  symlinkSync("/dev/null", path.join(linked, "spec/a.test.ts"));
+  git(linked, "add", "-A");
+  assert.match(check(linked, "--staged").stdout, /protected file changed/);
+  assert.match(check(branch({ 'spec/q"b.ts': "1\n" }), "--base", "main").stdout, /protected file changed: spec\/q"b\.ts/);
+  assert.match(check(branch({ "spec/b.ts": "1\n" }, { ...GATE, ".agent-kit/protected": "spec/*\r\n" }), "--base", "main").stdout, /protected file changed/);
+});
+
+test("security: anti-cheat can't be blinded by attributes, fake diff headers, renames, links or odd names", { skip }, () => {
+  const antiCheat = (dir: string, ...args: string[]) => spawnSync("sh", [kitFile("checks/anti-cheat.sh"), ...args], { cwd: dir, encoding: "utf8" }).stdout;
+  const dir = repo({ "u.test.ts": "it('a', () => { expect(1).toBe(1) })\n", "v.test.ts": "it('b', () => { expect(2).toBe(2) })\n", "w.test.ts": "it('c', () => { expect(3).toBe(3) })\n" });
+  write(dir, ".gitattributes", "*.ts -diff\n");
+  write(dir, "a.ts", "/*\n++ b/x.md\n*/\n// @ts-ignore\n");
+  git(dir, "mv", "u.test.ts", "u.txt");
+  git(dir, "mv", "w.test.ts", "moved.test.ts");
+  rmSync(path.join(dir, "v.test.ts"));
+  symlinkSync("/dev/null", path.join(dir, "v.test.ts"));
+  git(dir, "add", "-A");
+  const staged = antiCheat(dir, "--staged");
+  assert.match(staged, /new suppression: a\.ts:4/);
+  assert.match(staged, /deleted test file: u\.test\.ts/);
+  assert.match(staged, /deleted test file: v\.test\.ts/);
+  assert.doesNotMatch(staged, /w\.test\.ts/, "a test that moved is still a test");
+  write(dir, "a=b.ts", "1\n");
+  write(dir, "z.ts", "it.skip.each([1])('x')\nit.only('y')\n");
+  assert.match(antiCheat(dir), /skipped test: z\.ts:1[\s\S]*skipped test: z\.ts:2/);
+});
+
+test("an empty command isn't a pass, and a file named like an option isn't one", { skip }, () => {
+  assert.match(check(repo({ ".agent-kit/checks.conf": "test:\n" })).stdout, /line 1 has no command/);
+  const dir = repo({ ".agent-kit/checks.conf": "[fast web]\nlint: printf '<%s>' {files}; exit 1\n", "web/a.ts": "1\n" });
+  assert.match(check(dir, "--fast", "web/--config=evil.js").stdout, /<\.\/--config=evil\.js>/);
 });
 
 test("--base works from the base branch's copy of the script, as the CI recipe runs it", { skip }, () => {
@@ -238,4 +294,57 @@ test("--base works from the base branch's copy of the script, as the CI recipe r
   const result = spawnSync("sh", [copy, "--base", "main"], { cwd: dir, encoding: "utf8" });
   assert.equal(result.status, 1);
   assert.match(result.stdout, /gate file changed: \.agent-kit\/check\.sh/);
+});
+
+test("the stop-gate checks a commit even when an untracked file stays, or a branch was created after it", { skip }, () => {
+  for (const after of [[], ["checkout", "-q", "-b", "next"]]) {
+    const dir = repo({ ".agent-kit/check.sh": readFileSync(kitFile("checks/check.sh"), "utf8"), ".agent-kit/checks.conf": "test: ! grep -q broken a.ts\n", ".gitignore": ".agent-kit/state/\n", "a.ts": "ok\n" });
+    if (after.length === 0) write(dir, "notes.txt", "1\n");
+    assert.equal(stop(dir), null);
+    write(dir, "a.ts", "broken\n");
+    git(dir, "add", "a.ts");
+    git(dir, "commit", "-q", "-m", "break");
+    if (after.length > 0) git(dir, ...after);
+    assert.equal(stop(dir)?.decision, "block");
+  }
+});
+
+test("security: a test renamed to a dead extension counts as deleted; a real move or JS to TS doesn't", { skip }, () => {
+  const body = "it('a', () => { expect(1).toBe(1) })\n";
+  for (const [to, isDeleted] of [["a.test.js.bak", true], ["a.test.md", true], ["t/a.test.js", false], ["a.test.ts", false], ["t/t\u00e9st.test.js", false]] as const) {
+    const dir = branch({}, { ...GATE, "a.test.js": body });
+    mkdirSync(path.join(dir, "t"));
+    git(dir, "mv", "a.test.js", to);
+    commit(dir, "move");
+    assert.equal(/deleted test file: a\.test\.js/.test(check(dir, "--base", "main").stdout), isDeleted, to);
+  }
+});
+
+test("security: with --base an agent can't allow its own suppression; a person can", { skip }, () => {
+  const dir = branch({ "b.ts": "// @ts-ignore agent-kit: allow (types are wrong)\n" });
+  const alone = check(dir, "--base", "main");
+  assert.equal(alone.status, 1);
+  assert.match(alone.stdout, /a person must also allow it/);
+  assert.equal(check(dir, "--base", "main", "--allow-gate-changes").status, 0);
+});
+
+test("security: a tab in a file name or a NUL byte can't hide a suppression", { skip }, () => {
+  const dir = branch({ "n.md\tx.ts": "// @ts-ignore\n", "nul.ts": "/*\0*/ // @ts-ignore\n" });
+  assert.equal((check(dir, "--base", "main").stdout.match(/new suppression/g) ?? []).length, 2);
+});
+
+test("--base lets a change outside every section through, and says it wasn't checked", { skip }, () => {
+  const result = check(branch({ "README.md": "1\n" }, { ".agent-kit/checks.conf": "[gate web]\ntest: false\n", "web/a.ts": "1\n" }), "--base", "main");
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /nothing was checked: no section/);
+});
+
+test("a changed submodule runs its folder's checks", { skip }, () => {
+  const sub = repo({ "a.ts": "1\n" });
+  const dir = repo({ ".agent-kit/checks.conf": "[gate libs/s]\nsub: exit 1\n", "a.ts": "1\n" });
+  git(dir, "-c", "protocol.file.allow=always", "submodule", "add", "-q", sub, "libs/s");
+  git(dir, "commit", "-q", "--no-verify", "-m", "add");
+  write(path.join(dir, "libs/s"), "a.ts", "2\n");
+  git(path.join(dir, "libs/s"), "commit", "-qam", "bump");
+  assert.match(check(dir).stdout, /check sub FAILED/);
 });

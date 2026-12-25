@@ -117,6 +117,17 @@
       "faq": "home"
     },
     {
+      "path": "/start/",
+      "file": "site/start/index.html",
+      "doc": "docs/start-here.md",
+      "og": "start",
+      "nav": "Start",
+      "title": "Start Here: Set Up AI Coding Agents in Any Project",
+      "description": "What to do in your situation: a first walkthrough, new projects, features and fixes, monorepos and teams, any language, and handing over whole tasks.",
+      "ogTitle": "Start here, whatever you're building.",
+      "llms": "A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5)."
+    },
+    {
       "path": "/rules/",
       "file": "site/rules/index.html",
       "og": "rules",
@@ -314,6 +325,20 @@
       "description": "The best setup for Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, Kiro and every other supported AI coding tool, one page per tool.",
       "ogTitle": "The best setup for each AI coding tool.",
       "llms": "Index of the per-tool setup pages."
+    },
+    {
+      "path": "/guides/ci-gate/",
+      "file": "site/guides/ci-gate/index.html",
+      "doc": "docs/ci-gate.md",
+      "og": "guide-ci",
+      "parent": "/guides/",
+      "guide": {
+        "published": "2026-12-25"
+      },
+      "title": "A CI Gate That AI Coding Agents Can't Edit",
+      "description": "Run your checks in GitHub Actions with the base branch's own settings, so a pull request from an AI agent can't loosen the checks it has to pass.",
+      "ogTitle": "A CI gate your AI agent can't edit.",
+      "llms": "A GitHub Actions workflow that checks a whole pull request with the base branch's settings, what it catches, how to change it on purpose, and what it can't catch."
     },
     {
       "path": "/changelog/",

@@ -1455,6 +1455,28 @@ pre,
   vertical-align: 0.4em;
 }
 
+.prose .table-wrap,
+.prose .code-block {
+  margin-top: 18px;
+  max-width: 60em;
+}
+
+.doc h2 {
+  scroll-margin-top: 24px;
+}
+
+.doc-contents {
+  margin-top: 32px;
+}
+
+.doc-contents ol {
+  columns: 16em 2;
+}
+
+.doc-source {
+  padding-top: 32px;
+}
+
 .changelog > p:first-child {
   max-width: 44em;
   color: var(--ink-soft);

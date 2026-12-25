@@ -204,7 +204,7 @@ Asking costs the human's attention; guessing costs rework. Ask at a few fixed po
 - style choices the codebase already shows.
 
 **How to ask**
-- One batched message per gate, with at most 3 questions (harness-setup may ask up to 6, once).
+- One batched message per gate, with at most 3 questions (harness-setup may ask up to 6, once). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
 - Each question has 2–4 options; one is marked **Recommended**, with a one-line reason from the repo.
 - At kickoff, each option shows its speed and token cost, and the last option is "Use my Profile defaults and go".
 - Use the tool's question tool if it has one; otherwise plain text with numbered options.

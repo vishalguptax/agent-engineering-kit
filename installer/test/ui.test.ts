@@ -131,7 +131,7 @@ async function interactive(run: typeof runSetup, keys: string[], cwd: string, ho
   let printed = "";
   output.on("data", (chunk) => (printed += chunk));
   for (const key of keys) input.write(key);
-  const code = await run(manifest, { input, output, cwd, homeDir, env: { TERM: "xterm-256color" } });
+  const code = await run(manifest, { input, output, cwd, homeDir, machine: { pathEnv: "", appsDir: null }, env: { TERM: "xterm-256color" } });
   return { code, text: plainText(printed) };
 }
 

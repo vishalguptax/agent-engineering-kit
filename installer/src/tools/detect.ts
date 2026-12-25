@@ -1,10 +1,11 @@
 import { accessSync, constants, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { findPackages } from "../core/packages.js";
 import { TOOL_PROFILES, type ToolId } from "./profiles.js";
 
 export interface DetectedTools {
-  /** Tools this project already uses (their files are present): pre-selected. */
+  /** Tools this project or one of its packages already uses (their files are present): pre-selected. */
   inProject: ToolId[];
   /** Tools installed on this machine: shown, but not pre-selected. */
   onMachine: ToolId[];
@@ -23,7 +24,8 @@ export function detectTools(projectDir: string, options: DetectOptions = {}): De
   const searchPath = (options.pathEnv ?? process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
   const appsDir = options.appsDir !== undefined ? options.appsDir : process.platform === "darwin" ? "/Applications" : null;
 
-  const inProject = TOOL_PROFILES.filter((t) => t.detect.project.some((marker) => existsSync(path.join(projectDir, marker)))).map((t) => t.id);
+  const folders = ["", ...findPackages(projectDir)];
+  const inProject = TOOL_PROFILES.filter((t) => t.detect.project.some((marker) => folders.some((folder) => existsSync(path.join(projectDir, folder, marker))))).map((t) => t.id);
   const onMachine = TOOL_PROFILES.filter(
     (t) =>
       (t.detect.home ?? []).some((marker) => existsSync(path.join(homeDir, marker))) ||

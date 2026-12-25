@@ -1,18 +1,20 @@
 import os from "node:os";
 import path from "node:path";
 import { applyPlan } from "./core/apply.js";
-import { suggestChecks } from "./core/checks.js";
+import { CHECKS_CONF, hasCommands } from "./core/checks.js";
 import { HARNESS_SETTINGS, harnessAnswers, PROFILE_READERS, type HarnessAnswers, type HarnessSetting } from "./core/harness.js";
 import { CATEGORIES, type Manifest } from "./core/manifest.js";
+import { findParentInstall, planPackage } from "./core/package-install.js";
 import { hasChanges, planInstall, type ConflictChoice, type Plan } from "./core/plan.js";
 import { hasProjectSection, suggestProjectInfo, type ProjectInfo } from "./core/project-info.js";
 import { blockersFor, presetSelection, resolveSelection, suggestedComponents } from "./core/resolve.js";
 import { scan, type ScanResult } from "./core/scan.js";
-import { globalTarget, projectTarget, type Target } from "./core/target.js";
+import { suggestChecks } from "./core/suggest-checks.js";
+import { globalTarget, projectTarget, readTargetFile, type Target } from "./core/target.js";
 import { planUninstall } from "./core/uninstall.js";
-import { describePlan, describeResult, describeScan, InputEndedError } from "./terminal.js";
+import { describePackages, describePlan, describeResult, describeScan, InputEndedError } from "./terminal.js";
 import { CAPABILITY_LABELS, capabilitiesOf, type ToolCapabilities } from "./tools/capabilities.js";
-import { defaultTools } from "./tools/detect.js";
+import { defaultTools, type DetectOptions } from "./tools/detect.js";
 import { TOOL_PROFILES, type ToolId } from "./tools/profiles.js";
 import { CancelledError, createUI, type UI } from "./ui.js";
 
@@ -24,10 +26,12 @@ export interface WizardOptions {
   homeDir?: string;
   /** For tests: the environment that decides colour and the interactive renderer (defaults to process.env). */
   env?: NodeJS.ProcessEnv;
+  /** For tests: where to look for AI tools on this computer. */
+  machine?: DetectOptions;
 }
 
 type Flow = "install" | "update" | "uninstall";
-type Env = { cwd: string; homeDir: string };
+type Env = { cwd: string; homeDir: string; machine?: DetectOptions };
 
 const PROJECT_FIELDS: [key: keyof ProjectInfo, label: string, isMultiline: boolean][] = [
   ["overview", "What does this project do? (one or two lines)", false],
@@ -58,7 +62,7 @@ export async function runSetup(manifest: Manifest, options: WizardOptions): Prom
 async function withUI(options: WizardOptions, run: (ui: UI, env: Env) => Promise<number>): Promise<number> {
   const ui = createUI(options.input, options.output, options.env);
   try {
-    return await run(ui, { cwd: options.cwd ?? process.cwd(), homeDir: options.homeDir ?? os.homedir() });
+    return await run(ui, { cwd: options.cwd ?? process.cwd(), homeDir: options.homeDir ?? os.homedir(), machine: options.machine });
   } catch (error) {
     if (!(error instanceof InputEndedError || error instanceof CancelledError)) throw error;
     ui.log(["", error.message]);
@@ -76,7 +80,7 @@ function shortPath(folder: string, homeDir: string): string {
 
 async function quick(manifest: Manifest, ui: UI, env: Env): Promise<number> {
   const target = projectTarget(env.cwd);
-  const scanned = scan(manifest, target, env.homeDir);
+  const scanned = scan(manifest, target, env.homeDir, env.machine);
   if (scanned.recordProblem && !scanned.folderProblem) {
     ui.warn(scanned.recordProblem);
     return 1;
@@ -84,13 +88,15 @@ async function quick(manifest: Manifest, ui: UI, env: Env): Promise<number> {
   if (path.resolve(env.cwd) === path.resolve(env.homeDir) || scanned.folderProblem) return guide(manifest, ui, env);
 
   ui.intro(manifest.kitVersion);
-  const tools = defaultTools("project", target.root, scanned.record?.tools);
-  const toolNames = tools.includes("generic") && tools.length === 1 ? "none found (installing for any tool that reads AGENTS.md)" : tools.map((id) => TOOL_PROFILES.find((t) => t.id === id)!.name).join(", ");
-  const checks = suggestChecks(target).replace(/\[(fast|gate)\]\n/g, "").trim().split("\n").filter(Boolean).map((line) => line.split(":")[0]);
+  let tools = defaultTools("project", target.root, scanned.record?.tools);
+  const toolNames = tools.includes("generic") && tools.length === 1 ? "none found (installing for any tool that reads AGENTS.md)" : toolList(tools);
+  const suggested = suggestChecks(target);
+  const checks = [...new Set(suggested.split("\n").filter((line) => line !== "" && !line.startsWith("[")).map((line) => line.split(":")[0]))];
   ui.section(`Found in ${shortPath(target.root, env.homeDir)}`, [
     `Tools found:  ${toolNames}`,
     `Stack:        ${scanned.stack.length > 0 ? scanned.stack.join(", ") : "not detected"}`,
-    `Checks:       ${checks.length > 0 ? `${checks.join(", ")} (from your project's scripts)` : "none found"}`,
+    ...describePackages(scanned).map((line, index) => `${index === 0 ? "Packages:" : "         "}     ${line}`),
+    `Checks:       ${checks.length > 0 ? `${checks.join(", ")} (from your project's files)` : "none found"}`,
   ]);
   ui.log([""]);
 
@@ -104,8 +110,36 @@ async function quick(manifest: Manifest, ui: UI, env: Env): Promise<number> {
     ]);
     if (action === 1) return guide(manifest, ui, env, true);
     if (action === 3) return cancelled(ui);
-    const plan = action === 2 ? planUninstall(manifest, target) : planInstall({ manifest, target, selected: scanned.record.components, tools, homeDir: env.homeDir });
-    return applyQuick(manifest, ui, plan, scanned, action === 2);
+    if (action === 2) return applyQuick(manifest, ui, planUninstall(manifest, target), scanned, true);
+    const added = scanned.tools.inProject.filter((id) => !tools.includes(id));
+    if (added.length > 0 && (await ui.confirm(`Also install for ${toolList(added)}, which this project now uses?`, true))) tools = [...tools, ...added];
+    const checks = scanned.record.components.includes("checks") ? await offerChecks(ui, target, suggested) : undefined;
+    return applyQuick(manifest, ui, planInstall({ manifest, target, selected: scanned.record.components, tools, checks, homeDir: env.homeDir }), scanned, false);
+  }
+
+  const parent = findParentInstall(manifest, target);
+  if (parent) {
+    ui.log([`The kit is already installed for the whole repository, in ${shortPath(parent.root, env.homeDir)}. Its rules apply here too.`]);
+    const action = await ui.select("What next?", [
+      { label: "Describe this package for the agent", hint: "(Enter; adds its own AGENTS.md section, no second copy of the rules)" },
+      { label: "Install a separate kit here", hint: "(for a package with its own rules and checks)" },
+      { label: "Cancel" },
+    ]);
+    if (action === 2) return cancelled(ui);
+    if (action === 0) {
+      const plan = planPackage(target, parent);
+      ui.log([...plan.notes, ""]);
+      return applyQuick(manifest, ui, plan, scanned, false);
+    }
+  }
+
+  const { onMachine } = scanned.tools;
+  if (tools.length === 1 && tools[0] === "generic" && onMachine.length > 0) {
+    const choice = await ui.select("No AI tool is set up in this project yet. Install the kit for:", [
+      { label: toolList(onMachine), hint: "(Enter; found on this computer)" },
+      { label: "Any tool that reads AGENTS.md" },
+    ]);
+    if (choice === 0) tools = onMachine;
   }
 
   const selected = presetSelection(manifest, "recommended", suggestedComponents(manifest, scanned));
@@ -131,6 +165,18 @@ async function quick(manifest: Manifest, ui: UI, env: Env): Promise<number> {
     if (!(await ui.confirm("Install these changes?", true))) return cancelled(ui);
   }
   return applyQuick(manifest, ui, plan, scanned, false);
+}
+
+function toolList(ids: ToolId[]): string {
+  return ids.map((id) => TOOL_PROFILES.find((t) => t.id === id)!.name).join(", ");
+}
+
+/** On Update, when checks.conf has no commands: the ones found in the project now, if the user wants them. */
+async function offerChecks(ui: UI, target: Target, suggested: string): Promise<string | undefined> {
+  const conf = readTargetFile(target, CHECKS_CONF);
+  if (suggested === "" || conf === null || hasCommands(conf)) return undefined;
+  ui.log([`${CHECKS_CONF} has no commands, so nothing is checked. Found in this project:`, ...suggested.trimEnd().split("\n").map((line) => `    ${line}`)]);
+  return (await ui.confirm("Add them?", true)) ? suggested : undefined;
 }
 
 /** "Engineering rules, Agent instructions (AGENTS.md), 7 agents, 6 skills, Auto-format hook, Secret guard". */
@@ -172,7 +218,7 @@ async function guide(manifest: Manifest, ui: UI, env: Env, resumed = false): Pro
   const choose = (question: string, labels: string[]) => ui.select(question, labels.map((label) => ({ label })));
 
   const isGlobal = (await choose("Where should the kit go?", ["A project folder", "Global: ~/.claude, or $CLAUDE_CONFIG_DIR when set (applies to all your projects)"])) === 1;
-  const { target, scanned } = isGlobal ? withScan(manifest, globalTarget(env.homeDir), env.homeDir) : await askProject(manifest, ui, env);
+  const { target, scanned } = isGlobal ? withScan(manifest, globalTarget(env.homeDir), env) : await askProject(manifest, ui, env);
   if (scanned.folderProblem) {
     ui.warn(scanned.folderProblem);
     return 1;
@@ -236,15 +282,15 @@ async function guide(manifest: Manifest, ui: UI, env: Env, resumed = false): Pro
   return 0;
 }
 
-function withScan(manifest: Manifest, target: Target, homeDir: string) {
-  return { target, scanned: scan(manifest, target, homeDir) };
+function withScan(manifest: Manifest, target: Target, env: Env) {
+  return { target, scanned: scan(manifest, target, env.homeDir, env.machine) };
 }
 
 async function askProject(manifest: Manifest, ui: UI, env: Env) {
   for (;;) {
     const answer = await ui.text("Project folder", env.cwd);
     const folder = answer === "~" || answer.startsWith("~/") ? path.join(env.homeDir, answer.slice(1)) : path.resolve(env.cwd, answer);
-    const result = withScan(manifest, projectTarget(folder), env.homeDir);
+    const result = withScan(manifest, projectTarget(folder), env);
     if (!result.scanned.folderProblem) return result;
     ui.warn(result.scanned.folderProblem);
   }
@@ -298,7 +344,7 @@ async function askHarness(ui: UI): Promise<HarnessAnswers | undefined> {
 /** The commands the pre-commit check runs, starting from the ones found in the project's scripts. */
 async function askChecks(ui: UI, target: Target): Promise<string> {
   const suggested = suggestChecks(target);
-  const help = suggested ? ["Suggested from your project's scripts (press Enter to keep):", ...suggested.trimEnd().split("\n").map((line) => `    ${line}`)] : [];
+  const help = suggested ? ["Suggested from your project's files (press Enter to keep):", ...suggested.trimEnd().split("\n").map((line) => `    ${line}`)] : [];
   return ui.lines('Commands to run before each commit, one per line as "name: command", under [fast] (lint, type-check) or [gate] (tests, build). Finish with an empty line.', suggested, help);
 }
 

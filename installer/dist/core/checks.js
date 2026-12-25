@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { projectScripts } from "./scan.js";
 import { readTargetFile } from "./target.js";
 export const CHECK_SCRIPT = ".agent-kit/check.sh";
 export const ANTI_CHEAT_SCRIPT = ".agent-kit/anti-cheat.sh";
@@ -28,39 +27,14 @@ export const PRE_COMMIT_SCRIPT = `#!/bin/sh
 # Agent Engineering Kit: run the project's checks before each commit (see .agent-kit/checks.conf).
 exec ${HOOK_LINE}
 `;
+/** Whether a checks.conf has at least one command, not only comments and section headers. */
+export function hasCommands(conf) {
+    return conf.split("\n").some((line) => line.trim() !== "" && !/^\s*[#[]/.test(line));
+}
 /** checks.conf: the header, then the user's confirmed commands (or commented examples if there are none). */
 export function renderChecksConf(commands) {
     const body = commands.trim();
     return body ? `${CHECKS_HEADER}\n${body}\n` : `${CHECKS_HEADER}# Examples:\n# [fast]\n# lint: npm run lint\n#\n# [gate]\n# test: npm test\n`;
-}
-/** Check commands from the project's own scripts (package.json scripts, then Makefile targets), sorted into tiers. */
-export function suggestChecks(target) {
-    const { scripts, makeTargets } = projectScripts(target);
-    const fast = [];
-    const gate = [];
-    const pick = (tier, name, candidates) => {
-        const script = candidates.find((c) => scripts.has(c));
-        if (script)
-            tier.push(`${name}: ${scripts.get(script)}`);
-    };
-    pick(fast, "format", ["format:check", "fmt:check", "check:format"]);
-    pick(fast, "lint", ["lint"]);
-    pick(fast, "typecheck", ["typecheck", "type-check", "check-types", "tsc"]);
-    pick(gate, "test", ["test"]);
-    pick(gate, "build", ["build"]);
-    if (fast.length + gate.length === 0) {
-        for (const name of ["lint", "typecheck"])
-            if (makeTargets.includes(name))
-                fast.push(`${name}: make ${name}`);
-        for (const name of ["check", "test"])
-            if (makeTargets.includes(name))
-                gate.push(`${name}: make ${name}`);
-    }
-    const sections = [["[fast]", fast], ["[gate]", gate]];
-    return sections
-        .filter(([, lines]) => lines.length > 0)
-        .map(([header, lines]) => `${header}\n${lines.join("\n")}\n`)
-        .join("\n");
 }
 /** The target's folder inside its git repository, with a trailing slash: "" at the top level or outside git. */
 export function gitPrefix(target) {

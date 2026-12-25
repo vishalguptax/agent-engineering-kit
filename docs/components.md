@@ -6,11 +6,11 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, harness-setup skill, kickoff skill, new-project skill |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| everything | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks |
+| everything | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, harness-setup skill, kickoff skill, new-project skill |
 | harness-lite | kickoff skill, harness-setup skill, Stop-gate hook, Anti-cheat checks |
-| harness-full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill |
+| harness-full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill, new-project skill, factory skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -169,7 +169,7 @@ Dependencies are added automatically; required components are always installed.
 
 `learn` · Turn a correction into a permanent project rule.
 
-- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in CLAUDE.md. It applies the rule only after you approve.
+- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.
 - **When it's used:** Right after the agent makes a mistake you don't want repeated.
 - **Example:** `/learn always use the apiClient wrapper, never fetch directly`
 - **Installs:** the `learn` skill in each selected tool's skills folder
@@ -180,7 +180,7 @@ Dependencies are added automatically; required components are always installed.
 
 - **What it is:** A read-only skill that looks at your manifests, scripts, CI and a few existing files to learn how your project is built and written, so new code matches it.
 - **When it's used:** The agent uses it automatically in new projects or unfamiliar areas. /feature runs it first.
-- **Example:** `"Use the project-conventions skill and fill in the project section of CLAUDE.md."`
+- **Example:** `"Use the project-conventions skill and fill in the project section of AGENTS.md."`
 - **Also installs:** Engineering rules
 - **Installs:** the `project-conventions` skill in each selected tool's skills folder
 
@@ -203,6 +203,27 @@ Dependencies are added automatically; required components are always installed.
 - **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
 - **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
 - **Installs:** the `kickoff` skill in each selected tool's skills folder
+
+### new-project skill
+
+`new-project` · Starts a project from scratch: a running skeleton with one passing test before any feature.
+
+- **What it is:** A skill for an empty folder, or a new package in an existing repository. It asks up to 3 questions (what comes first, which stack, where it runs), builds the smallest version that runs, adds one test, and fills in AGENTS.md and the check commands, so the next task starts from a project that works.
+- **When it's used:** When you start a new app, service, library or package.
+- **Example:** `"Start a new project: a booking page for my salon."`
+- **Also installs:** Engineering rules
+- **Installs:** the `new-project` skill in each selected tool's skills folder
+
+### factory skill
+
+`factory` · Hand over an approved spec and get back a finished branch with proof (level 4, or level 5 in folders you open).
+
+- **What it is:** A skill for handing over a whole task. It refuses to start unless every Done When item has a check. Then it builds on its own branch without questions, stops at anything a person must decide (sign-in, payments, deleting data, dependencies), and ends with evidence for every item. Level 5, the black box, lets the result merge without a person reading the code, only in folders you opened in CODEOWNERS and only when GitHub enforces the CI gate.
+- **When it's used:** Only when you ask for it, or choose "Hand it over" at kickoff.
+- **Example:** `"Use the factory skill for plan 012, and open a pull request."`
+- **Also installs:** /feature workflow, Pre-commit checks, Anti-cheat checks
+- **Needs (not installed by the tool):** git
+- **Installs:** the `factory` skill in each selected tool's skills folder
 
 ## Hooks & Safety
 

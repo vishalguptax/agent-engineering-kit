@@ -64,6 +64,8 @@ export function describeScan(scan) {
         rows.push(["AGENTS.md", yesNo(found.agentsMd)], ["Glossary", found.glossary ?? "not found"]);
         const git = !scan.git ? "git not available" : !scan.git.isRepo ? "not a git repository" : scan.git.uncommittedChanges ? `${scan.git.uncommittedChanges} uncommitted change(s)` : "clean";
         rows.push(["Git", git], ["Stack", list(scan.stack)]);
+        if (scan.packages.length > 0)
+            rows.push(["Packages", describePackages(scan).join("; ")]);
     }
     if (scan.target.mode === "project") {
         const names = (ids) => (ids.length > 0 ? ids.map((id) => toolById(id).name).join(", ") : "none found");
@@ -77,6 +79,12 @@ export function describeScan(scan) {
     if (scan.settingsProblem)
         lines.push(`! ${scan.settingsProblem}`);
     return lines;
+}
+const MAX_PACKAGES_SHOWN = 10;
+/** "apps/web: JavaScript/Node.js (pnpm)" for each package, shortened for very large repositories. */
+export function describePackages({ packages }) {
+    const shown = packages.slice(0, MAX_PACKAGES_SHOWN).map((p) => `${p.path}: ${p.stack.join(", ")}`);
+    return packages.length > shown.length ? [...shown, `and ${packages.length - shown.length} more`] : shown;
 }
 export function describePlan(plan, conflictLabel = () => "") {
     const lines = ["", "Plan:"];

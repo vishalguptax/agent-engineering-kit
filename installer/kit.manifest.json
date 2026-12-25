@@ -1,5 +1,5 @@
 {
-  "kitVersion": "1.5.1",
+  "kitVersion": "1.7.0",
   "ignore": ["**/.DS_Store"],
   "globalRewrites": [
     {
@@ -23,11 +23,11 @@
   },
   "retiredSkills": ["simplify", "fix", "verify", "ship"],
   "presets": {
-    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"],
+    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "harness-setup", "kickoff", "new-project"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks"],
+    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "harness-setup", "kickoff", "new-project"],
     "harness-lite": ["kickoff", "harness-setup", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"]
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
   },
   "components": [
     {
@@ -293,7 +293,7 @@
       "category": "Workflows/Skills",
       "summary": "Turn a correction into a permanent project rule.",
       "explanation": {
-        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in CLAUDE.md. It applies the rule only after you approve.",
+        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.",
         "when": "Right after the agent makes a mistake you don't want repeated.",
         "example": "/learn always use the apiClient wrapper, never fetch directly"
       },
@@ -312,7 +312,7 @@
       "explanation": {
         "what": "A read-only skill that looks at your manifests, scripts, CI and a few existing files to learn how your project is built and written, so new code matches it.",
         "when": "The agent uses it automatically in new projects or unfamiliar areas. /feature runs it first.",
-        "example": "\"Use the project-conventions skill and fill in the project section of CLAUDE.md.\""
+        "example": "\"Use the project-conventions skill and fill in the project section of AGENTS.md.\""
       },
       "artifacts": [
         { "kind": "skill", "name": "project-conventions" }
@@ -455,6 +455,40 @@
       ],
       "dependsOn": ["instructions", "harness-setup"],
       "external": [],
+      "required": false
+    },
+    {
+      "id": "new-project",
+      "name": "new-project skill",
+      "category": "Workflows/Skills",
+      "summary": "Starts a project from scratch: a running skeleton with one passing test before any feature.",
+      "explanation": {
+        "what": "A skill for an empty folder, or a new package in an existing repository. It asks up to 3 questions (what comes first, which stack, where it runs), builds the smallest version that runs, adds one test, and fills in AGENTS.md and the check commands, so the next task starts from a project that works.",
+        "when": "When you start a new app, service, library or package.",
+        "example": "\"Start a new project: a booking page for my salon.\""
+      },
+      "artifacts": [
+        { "kind": "skill", "name": "new-project" }
+      ],
+      "dependsOn": ["rules"],
+      "external": [],
+      "required": false
+    },
+    {
+      "id": "factory",
+      "name": "factory skill",
+      "category": "Workflows/Skills",
+      "summary": "Hand over an approved spec and get back a finished branch with proof (level 4, or level 5 in folders you open).",
+      "explanation": {
+        "what": "A skill for handing over a whole task. It refuses to start unless every Done When item has a check. Then it builds on its own branch without questions, stops at anything a person must decide (sign-in, payments, deleting data, dependencies), and ends with evidence for every item. Level 5, the black box, lets the result merge without a person reading the code, only in folders you opened in CODEOWNERS and only when GitHub enforces the CI gate.",
+        "when": "Only when you ask for it, or choose \"Hand it over\" at kickoff.",
+        "example": "\"Use the factory skill for plan 012, and open a pull request.\""
+      },
+      "artifacts": [
+        { "kind": "skill", "name": "factory" }
+      ],
+      "dependsOn": ["feature", "checks", "anti-cheat"],
+      "external": ["git"],
       "required": false
     }
   ]

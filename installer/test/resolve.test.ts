@@ -5,13 +5,13 @@ import { blockersFor, presetSelection, resolveSelection, suggestedComponents } f
 
 const manifest = loadManifest();
 
-/** The 1.3 harness components: only the harness presets add them, so the 1.2 presets install what they always did. */
-const HARNESS = ["anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff"];
+/** The gates that change how a session runs, and handing over a whole task: only the harness presets add them. */
+const HARNESS = ["anti-cheat", "stop-gate", "sense-hook", "factory"];
 
 test("presets resolve to their listed components (plus required ones)", () => {
   assert.deepEqual(presetSelection(manifest, "minimal").sort(), ["format-hook", "instructions", "rules"]);
-  const recommended = ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard"];
-  assert.deepEqual(presetSelection(manifest, "recommended").sort(), [...recommended].sort(), "recommended is 1.2's set plus the review policy (1.4)");
+  const recommended = ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "harness-setup", "kickoff", "new-project"];
+  assert.deepEqual(presetSelection(manifest, "recommended").sort(), [...recommended].sort(), "recommended is 1.2's set plus the review policy (1.4) and the approach skills (1.6)");
   assert.deepEqual(presetSelection(manifest, "everything").sort(), manifest.components.map((c) => c.id).filter((id) => !HARNESS.includes(id)).sort());
   assert.throws(() => presetSelection(manifest, "nope"), /Unknown preset "nope"/);
 });

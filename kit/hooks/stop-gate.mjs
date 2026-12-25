@@ -90,7 +90,7 @@ function main() {
   if (!root || !existsSync(path.join(root, ".agent-kit/check.sh"))) return;
   const store = stateStore(root);
   const head = headCommit(root);
-  const fingerprint = treeFingerprint(root) ?? newCommitFingerprint(root, head, store.read());
+  const fingerprint = treeFingerprint(root, head) ?? newCommitFingerprint(root, head, store.read());
   if (fingerprint === null) {
     // Remember where a clean tree was, so a commit the agent makes later is recognised as new work.
     if (head && existsSync(path.join(root, ".agent-kit/checks.conf")) && store.read().head !== head) store.write({ ...store.read(), head });
@@ -148,7 +148,7 @@ function gate(tool, payload, root, fingerprint, store) {
 }
 
 /**
- * The folder the kit is installed in: the nearest one with .agent-kit/, from the folder the tool reports up to the git
+ * The folder the kit is installed in: the nearest one with .agent-kit/check.sh, from the folder the tool reports up to the git
  * top level (in a monorepo it can be a package). Null outside git.
  */
 function projectRoot(start) {
@@ -157,7 +157,7 @@ function projectRoot(start) {
   if (git.status !== 0) return null;
   const top = realpathSync(git.stdout.trim());
   let dir = realpathSync(start);
-  while (dir !== top && !existsSync(path.join(dir, ".agent-kit")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  while (dir !== top && !existsSync(path.join(dir, ".agent-kit/check.sh")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
   return dir;
 }
 
@@ -172,23 +172,25 @@ function headCommit(root) {
  */
 function newCommitFingerprint(root, head, state) {
   if (!head || !state.head || state.head === head) return null;
-  const last = spawnSync("git", ["reflog", "-1", "--format=%gs"], { cwd: root, encoding: "utf8" });
-  return last.status === 0 && last.stdout.startsWith("commit") ? `commit-${head}` : null;
+  const log = spawnSync("git", ["reflog", "-50", "--format=%H %gs"], { cwd: root, encoding: "utf8" });
+  const entries = log.status === 0 ? log.stdout.split("\n") : [];
+  const seen = entries.findIndex((entry) => entry.startsWith(state.head));
+  const isNewWork = entries.slice(0, seen === -1 ? entries.length : seen).some((entry) => /^\w+ commit/.test(entry));
+  return isNewWork ? `commit-${head}` : null;
 }
 
 /**
- * Changes since the last commit (tracked diffs, plus untracked files' names, sizes and times); null if clean.
+ * The last commit and the changes since (tracked diffs, plus untracked files' names, sizes and times); null if clean.
  * When git can't diff, a one-off value, so the checks run rather than trusting an old result.
  */
-function treeFingerprint(root) {
+function treeFingerprint(root, head) {
   const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const status = git("status", "--porcelain", "--untracked-files=all", "--", ".");
   if (status.status !== 0 || status.stdout.trim() === "") return null;
   // Before the first commit there's no HEAD: compare with git's empty tree.
-  const head = git("rev-parse", "--verify", "-q", "HEAD");
-  const diff = git("diff", head.status === 0 ? "HEAD" : EMPTY_TREE, "--no-ext-diff", "--binary", "--", ".");
+  const diff = git("diff", head ? "HEAD" : EMPTY_TREE, "--no-ext-diff", "--binary", "--", ".");
   if (diff.status !== 0) return `unknown-${Date.now()}`;
-  const hash = createHash("sha256").update(status.stdout).update(diff.stdout);
+  const hash = createHash("sha256").update(`${head}\n`).update(status.stdout).update(diff.stdout);
   for (const file of git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0").filter(Boolean)) {
     try {
       const { size, mtimeMs } = statSync(path.join(root, file));

@@ -102,7 +102,7 @@ function wantsContinuousChecks(root) {
 }
 
 /**
- * The folder the kit is installed in: the nearest one with .agent-kit/, up to the git top level (in a monorepo it can
+ * The folder the kit is installed in: the nearest one with .agent-kit/check.sh, up to the git top level (in a monorepo it can
  * be a package). Outside git, the folder itself; null when it doesn't exist.
  */
 function projectRoot(start) {
@@ -111,7 +111,7 @@ function projectRoot(start) {
   if (top.status !== 0) return realpathSync(start);
   const stop = realpathSync(top.stdout.trim());
   let dir = realpathSync(start);
-  while (dir !== stop && !existsSync(path.join(dir, ".agent-kit")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  while (dir !== stop && !existsSync(path.join(dir, ".agent-kit/check.sh")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
   return dir;
 }
 

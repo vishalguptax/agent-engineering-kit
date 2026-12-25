@@ -32,15 +32,15 @@ npx agent-engineering-kit
 There's nothing to clone or install first. Run it inside your project folder. It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.5.1
+┌   Agent Engineering Kit  1.7.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
 │  Stack:        TypeScript (pnpm)
-│  Checks:       lint, typecheck, test (from your project's scripts)
+│  Checks:       lint, typecheck, test (from your project's files)
 │
 ◇  Will install the Recommended set
-│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 6 skills, Auto-format hook, Secret guard
+│  Engineering rules, Agent instructions (AGENTS.md), 7 agents, 9 skills, Auto-format hook, Secret guard
 │  → 26 file(s) created, 1 merged or updated, nothing of yours overwritten
 │
 ◆  What next?
@@ -58,6 +58,19 @@ Press Enter and you're done (↑↓ and Enter pick another option; Esc cancels w
 | **Customize…**, or `npx agent-engineering-kit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, the Harness Profile, and a decision per conflicting file. | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes` |
 
 `--list-tools` prints the tool ids. Without `--tools`, the installer uses the tools it finds in the project (or the ones from the last install).
+
+## What are you starting?
+
+Prefer a nicer page than Markdown? The same guide is on the website: **[Start here](https://agentengineeringkit.vishalg.in/start/)**. New to AI coding tools? Do [Your first 10 minutes](docs/start-here.md#your-first-10-minutes).
+
+| Situation | Guide |
+|---|---|
+| A project from scratch | [New project](docs/start-here.md#new-project) |
+| A feature, module or fix in an existing project | [Existing project](docs/start-here.md#existing-project) |
+| One repository with several apps or teams | [Monorepo and teams](docs/start-here.md#monorepo-and-teams) |
+| Work across several repositories | [Several repositories](docs/start-here.md#several-repositories) |
+| Handing over a whole task (software factory, black box) | [How much to hand over](docs/start-here.md#how-much-to-hand-over) |
+| Checks nobody can skip | [Run the gate in CI](docs/ci-gate.md) |
 
 ## Supported tools
 
@@ -89,7 +102,8 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 | **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
 | **Skills** | `feature` (plan file + full pipeline), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
-| **Harness skills** (optional) | `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
+| **Approach skills** | `new-project` (from an empty folder to a running app with one test), `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
+| **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
 | **Secret guard** | Stops agents from reading `.env` files and `secrets/` |
 | **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
@@ -125,7 +139,9 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 
 | Situation | Do this |
 |---|---|
+| New project | "Start a new project: …" (the `new-project` skill) |
 | New feature / multi-file change | `/feature <description>` (or "use the feature skill" in tools without slash commands) |
+| Hand over a whole task | "Use the factory skill for plan 012" |
 | Small, contained fix | `/quick-fix <description>` |
 | Before saying it's done | `/verify-change` |
 | Just want to think it through | `/grill-with-docs` |
@@ -159,6 +175,7 @@ agent-engineering-kit/
 | [docs/supported-tools.md](docs/supported-tools.md) | What each AI tool gets, and why |
 | [docs/how-it-works.md](docs/how-it-works.md) | How the installer merges, backs up, updates, uninstalls, and stays safe |
 | [docs/install-with-an-agent.md](docs/install-with-an-agent.md) | What your AI agent follows when you paste the install prompt |
+| [docs/start-here.md](docs/start-here.md) | What to do in your situation: new project, existing project, monorepo, several repositories, handing over a task |
 | [docs/ci-gate.md](docs/ci-gate.md) | Running the checks in CI, where an agent can't skip or edit them |
 | [docs/manual-install.md](docs/manual-install.md) | Installing without the installer |
 | [docs/working-habits.md](docs/working-habits.md) | Habits and plugins for the people using the agent (from Boris Cherny and others) |

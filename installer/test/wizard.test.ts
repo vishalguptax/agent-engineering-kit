@@ -20,7 +20,7 @@ async function wizard(answers: string[], cwd = tempDir("kit-cwd-")) {
   let printed = "";
   output.on("data", (chunk) => (printed += chunk));
   input.end(answers.map((a) => `${a}\n`).join(""));
-  const code = await runWizard(manifest, { input, output, cwd, homeDir: tempDir("kit-home-") });
+  const code = await runWizard(manifest, { input, output, cwd, homeDir: tempDir("kit-home-") , machine: { pathEnv: "", appsDir: null }});
   return { code, printed };
 }
 
@@ -44,6 +44,7 @@ test("guided project install: preset, explanation, project info, per-conflict ch
     "Plans live in planning/.", // workflow preferences
     "",
     "", // no notes
+    "", // no Harness Profile now
     "s", // conflict on verifier.md: save the kit's version alongside
     "y", // apply
   ]);
@@ -149,7 +150,7 @@ async function setup(answers: string[], cwd: string, homeDir = tempDir("kit-home
   let printed = "";
   output.on("data", (chunk) => (printed += chunk));
   input.end(answers.map((a) => `${a}\n`).join(""));
-  const code = await runSetup(manifest, { input, output, cwd, homeDir });
+  const code = await runSetup(manifest, { input, output, cwd, homeDir, machine: { pathEnv: "", appsDir: null } });
   return { code, printed };
 }
 
@@ -158,7 +159,7 @@ test("quick setup: Enter installs the Recommended set into the current folder", 
   const { code, printed } = await setup([""], dir);
   assert.equal(code, 0, printed);
   assert.match(printed, /Tools found: +Claude Code/);
-  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), Review policy \(REVIEW\.md\), 7 agents, 6 skills, Auto-format hook, Secret guard\n/);
+  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), Review policy \(REVIEW\.md\), 7 agents, 9 skills, Auto-format hook, Secret guard\n/);
   assert.match(printed, /1\) Install +\(Enter\)/);
   assert.match(printed, /Done: \d+ file\(s\) changed/);
   assert.deepEqual(readRecord(projectTarget(dir), manifest)!.components.sort(), presetSelection(manifest, "recommended").sort());
@@ -274,7 +275,7 @@ test("quick setup: a frontend project also gets the frontend reviewer", async ()
   const dir = makeFixture("empty");
   writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { react: "19.0.0" } }));
   const { printed } = await setup([""], dir);
-  assert.match(printed, /8 agents, 6 skills/, "7 agents normally, plus the frontend reviewer");
+  assert.match(printed, /8 agents, 9 skills/, "7 agents normally, plus the frontend reviewer");
   assert.ok(readRecord(projectTarget(dir), manifest)!.components.includes("frontend-reviewer"));
 });
 
@@ -294,7 +295,7 @@ test("guided: a global install goes into ~/.claude for Claude Code", async () =>
   let printed = "";
   output.on("data", (chunk) => (printed += chunk));
   input.end(["2", "2", "", "y"].map((a) => `${a}\n`).join(""));
-  const code = await runWizard(manifest, { input, output, cwd: tempDir("kit-cwd-"), homeDir: home });
+  const code = await runWizard(manifest, { input, output, cwd: tempDir("kit-cwd-"), homeDir: home , machine: { pathEnv: "", appsDir: null }});
   assert.equal(code, 0, printed);
   assert.ok(existsSync(path.join(home, ".claude/CLAUDE.md")));
   assert.ok(existsSync(path.join(home, ".claude/.agent-kit/RULES.md")));
@@ -302,7 +303,7 @@ test("guided: a global install goes into ~/.claude for Claude Code", async () =>
 
 test("guided: a conflict answered 'use the kit's' replaces the file and backs it up; a wrong answer is asked again", async () => {
   const dir = makeFixture("existing-settings");
-  const { code, printed } = await wizard(["1", dir, "", "1", "", "n", "x", "u", "y"]);
+  const { code, printed } = await wizard(["1", dir, "", "1", "", "n", "", "x", "u", "y"]);
   assert.equal(code, 0, printed);
   assert.match(printed, /Please type k, u or s/);
   assert.doesNotMatch(read(dir, ".claude/agents/verifier.md"), /My own verifier/);
@@ -320,10 +321,10 @@ test("guided: a wrong Profile answer is asked again", async () => {
 
 test("guided: removing a part from an existing install removes its files", async () => {
   const dir = makeFixture("empty");
-  await wizard(["1", dir, "", "1", "", "n", "y"]);
+  await wizard(["1", dir, "", "1", "", "n", "", "y"]);
   assert.ok(existsSync(path.join(dir, ".agents/skills/learn/SKILL.md")));
   const learn = manifest.components.findIndex((c) => c.id === "learn") + 1;
-  const { code, printed } = await wizard(["1", dir, "2", "", String(learn), "", "y"]);
+  const { code, printed } = await wizard(["1", dir, "2", "", String(learn), "", "", "y"]);
   assert.equal(code, 0, printed);
   assert.ok(!existsSync(path.join(dir, ".agents/skills/learn/SKILL.md")));
 });

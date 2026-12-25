@@ -1,6 +1,6 @@
 # Plan 005: AI software factory levels, in any project
 
-> Status: Building. Approved 2026-12-25 ("Do all"): all four releases. Written against 1.5.0.
+> Status: Built, except live agent sessions and evals (see Evidence). Approved 2026-12-25 ("Do all"): all four releases. Written against 1.5.0.
 > Evidence: `reports/software-factory-audit.md`, `reports/any-project-robustness-audit.md`.
 
 ## Problem
@@ -131,3 +131,31 @@ Four releases, about ten small PRs. Each release is useful alone, and we can sto
 None. Decided 2026-12-25, using the recommendations: level 5 only in chosen folders; checks before levels; `kickoff`, `harness-setup` and `new-project` join Recommended.
 
 ## Build log
+- 2026-12-25, slices 1–4 (1.5.1): honest empty checks, subfolder installs, `--base`, CI guide, docs corrections. A security review then got past `--base` in several ways; each reproduced case has a fix and a test, except the ones under "Left as is".
+- 2026-12-25, slices 5–7 (1.6.0): package and language detection, Update looks again, package section under a root install, `new-project`, kickoff question, `docs/start-here.md`.
+- 2026-12-25, slices 8–10 (1.7.0): `factory` skill for levels 4 and 5, spec-first verifier. A second security review found more gaps and two false failures; all fixed, with tests.
+- 2026-12-25, added on request: a beginner walkthrough, a guide by role, examples per language, and website pages made from `docs/start-here.md` and `docs/ci-gate.md`.
+
+**Made simpler than planned** (the user's core principle, repeated during the build):
+- R6: packages are found by their project files, not by parsing five workspace formats.
+- R7: the user lists a package's local dependencies in the section; the kit doesn't guess them.
+- R13: one page with a section per situation instead of six pages.
+- R14: no `level` setting. Level 4 is one more answer to kickoff's mode question.
+- R15, R18–R20: one `factory` skill. Level 5's folders and "a person decides" list live in GitHub's `CODEOWNERS`, so there is no new config file, script or flag, and the agent can't open a folder itself.
+- R22 (Flexible): the run log was dropped; the plan's Build log and the pull request already hold it.
+- 1.8.0 was folded into 1.7.0.
+
+**Left as is:** the stop-gate runs the project's checks after an agent's commit, but anti-cheat only sees uncommitted lines there; the CI gate covers committed ones. An agent with file access can edit the stop-gate's saved state. Only CI is authoritative.
+
+**Spike, package `AGENTS.md` in Claude Code:** inconclusive (the control failed too). The package gets a `CLAUDE.md` with `@AGENTS.md`, which follows Claude Code's documented on-demand loading.
+
+## Evidence
+| Done When | Result |
+|---|---|
+| 1, 2, 3, 4 | `gate.test.ts`; also run by hand with the built installer |
+| 5, 6 | `packages.test.ts`, `folder-checks.test.ts`; also run by hand on a web + Go + Python repository |
+| 7, 14 | `adapt.test.ts` |
+| 8, 10, 11, 12 | The skills' wording is tested. **Not verified in a live agent session** |
+| 9 | Covered by the tests above; Windows, Nx, Bazel and multi-project Gradle not tested |
+| 13 | `factory.test.ts` checks the links |
+| 15 | **Not run:** the evals cost money, and the approved budget is nearly used |

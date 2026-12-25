@@ -50,7 +50,8 @@ export function applyPlan({ manifest, plan, resolutions = {}, now = new Date() }
   resolveInside(target.root, recordRel());
 
   const record = existing ?? newRecord(manifest, target, now);
-  const backup = backupFiles(target, writes, now);
+  // Files recorded as the user's own are only ever created or added to, so they need no backup.
+  const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned), now);
   if (backup) record.backups.push(backup.dir);
 
   for (const write of writes) {

@@ -22,20 +22,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the gate compares with the base branch
-      - run: npm ci # change this: install what your checks need
-      - name: Gate
+      # Use the base branch's copy of the script and settings, so a pull request can't change its own gate.
+      - name: Compare files, before running anything from the pull request
         env:
-          BASE: origin/${{ github.base_ref }}
+          BASE: refs/remotes/origin/${{ github.base_ref }}
           ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change-ok') && '--allow-gate-changes' || '' }}
         run: |
-          # Use the base branch's copy of the script, so a pull request can't change its own gate.
           git show "$BASE:.agent-kit/check.sh" > "$RUNNER_TEMP/check.sh"
-          sh "$RUNNER_TEMP/check.sh" --base "$BASE" $ALLOW
+          sh "$RUNNER_TEMP/check.sh" --base "$BASE" --files-only $ALLOW
+      - run: npm ci # change this: install what your checks need
+      - name: Run the checks
+        env:
+          BASE: refs/remotes/origin/${{ github.base_ref }}
+        run: sh "$RUNNER_TEMP/check.sh" --base "$BASE" --allow-gate-changes # the step above already judged those
 ```
 
-**In a monorepo package:** add `working-directory: apps/web` to the Gate step, and read the script with `git show "$BASE:apps/web/.agent-kit/check.sh"`.
+**In a monorepo package:** add `working-directory: apps/web` to both gate steps, and read the script with `git show "$BASE:apps/web/.agent-kit/check.sh"`.
 
-**Other CI systems:** fetch the full history, then run the last two lines with your base branch.
+**Other CI systems:** fetch the full history, then run the same commands with your base branch, in the same order: compare files first, then install, then check.
 
 ## Make it count
 
@@ -54,12 +58,16 @@ Everything since the branch left the base branch, whether or not it's committed:
 - files in `protected`, new suppressions, and skipped or deleted tests;
 - changes to the gate's own files.
 
-It fails if nothing was checked at all, so an empty `checks.conf` can't look like a pass.
+It fails if there are no commands at all, so an empty `checks.conf` can't look like a pass. A change outside every section's folders, such as a README, passes and says nothing was checked.
 
 ## When you mean to change the gate
 
 Editing `checks.conf`, updating the kit, or removing a line from `protected` fails with "gate file changed". Review the change, then add the `gate-change-ok` label. The new version takes effect once merged. Remove the label if more commits arrive, so they get reviewed too. Adding lines to `protected` is always fine.
 
+The same label allows a suppression marked `agent-kit: allow`. In CI the marker alone isn't enough, because an agent could write it.
+
+**Removing a package that has its own section?** Remove the section in one pull request, then the folder in the next.
+
 ## What it can't catch
 
-A pull request can still change what a command *does*, such as the `test` script in `package.json` or the tests themselves. Protect important tests in `.agent-kit/protected`, and keep a person reviewing.
+A pull request can still change what a command *does*, such as the `test` script in `package.json` or the tests themselves. It also runs its own code during install, so treat the second step as you would any CI test run. Protect important tests in `.agent-kit/protected`, and keep a person reviewing.

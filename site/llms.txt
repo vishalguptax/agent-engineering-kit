@@ -7,6 +7,7 @@ The installer previews every change as a diff before writing, merges AGENTS.md, 
 ## Pages
 
 - [Home](https://agentengineeringkit.vishalg.in/): What the kit is, the six-step workflow, the parts, supported tools, the installer's safety, and an FAQ.
+- [Start](https://agentengineeringkit.vishalg.in/start/): A first walkthrough, then what to run and say for a new project, an existing one, a monorepo with teams, several repositories, each language, and handing over a whole task (levels 0 to 5).
 - [Rules](https://agentengineeringkit.vishalg.in/rules/): The always-on rules block in AGENTS.md, word for word, and the ten sections of the rulebook.
 - [Agents](https://agentengineeringkit.vishalg.in/agents/): Each sub-agent: what it does, when it's used, an example, and whether it can edit code.
 - [Skills](https://agentengineeringkit.vishalg.in/skills/): Each skill (feature, quick-fix, verify-change, ship-change, learn, project-conventions): what it does, when to use it, and what it needs.
@@ -42,6 +43,7 @@ The installer previews every change as a diff before writing, merges AGENTS.md, 
 - [The Warp setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/warp/): What the kit sets up for Warp: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The Aider setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/aider/): What the kit sets up for Aider: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
 - [The your coding agent setup that ships clean code](https://agentengineeringkit.vishalg.in/setup/generic/): What the kit sets up for your coding agent: rules, skills, subagents, format on edit and secret guard, the files it writes, and how to install it.
+- [A CI gate your AI agent can't edit](https://agentengineeringkit.vishalg.in/guides/ci-gate/): A GitHub Actions workflow that checks a whole pull request with the base branch's settings, what it catches, how to change it on purpose, and what it can't catch.
 - [Changelog](https://agentengineeringkit.vishalg.in/changelog/): Every release, newest first.
 
 ## Links

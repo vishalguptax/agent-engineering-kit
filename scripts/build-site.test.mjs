@@ -9,8 +9,10 @@ import {
   SITE_URL,
   applyLive,
   bakeValue,
+  docBody,
   fetchLive,
   mergeLive,
+  presetNames,
   renderChangelog,
   renderHead,
   renderLlms,
@@ -328,4 +330,35 @@ test("IndexNow: the deploy pings with the key that site/<key>.txt serves, only o
 test("site/CNAME names the custom domain", () => {
   assert.equal(read("site/CNAME").trim(), "agentengineeringkit.vishalg.in");
   assert.ok(existsSync(path.join(ROOT, "site/.nojekyll")));
+});
+
+test("a component's card names the presets that really install it", () => {
+  const manifest = { presets: { recommended: ["a"], everything: ["a", "b"], "harness-full": ["b", "c"] } };
+  assert.equal(presetNames(manifest, "a"), "recommended, everything");
+  assert.equal(presetNames(manifest, "c"), "harness-full");
+  assert.match(presetNames(manifest, "d"), /^none/);
+});
+
+test("renderMarkdown renders tables and code blocks, also inside a list item, escaping HTML", () => {
+  assert.equal(
+    renderMarkdown("| A | B |\n|---|---|\n| `x` | <b> |\n\n```sh\na < b\n\nc\n```"),
+    '<div class="table-wrap"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td><code>x</code></td><td>&lt;b&gt;</td></tr></tbody></table></div>\n' +
+      '<pre class="code-block"><code>a &lt; b\n\nc</code></pre>',
+  );
+  assert.equal(renderMarkdown("1. one:\n   ```text\n   # x\n     y\n   ```\n   Then this.\n2. two"), '<ol>\n<li>one:\n<pre class="code-block"><code># x\n  y</code></pre>\n<p>Then this.</p></li>\n<li>two</li>\n</ol>');
+});
+
+test("a page from docs/ links to other site pages where they exist, and to GitHub otherwise", () => {
+  const page = { doc: "docs/start-here.md" };
+  const html = docBody(page, "# T\n\nSee [gate](ci-gate.md), [habits](working-habits.md) and [part](#a-part).\n\n## A part\nText.\n");
+  assert.match(html, /href="https:\/\/agentengineeringkit\.vishalg\.in\/guides\/ci-gate\/"/);
+  assert.match(html, /blob\/main\/docs\/working-habits\.md"/);
+  assert.match(html, /href="#a-part"[\s\S]*<h2 id="a-part">/);
+});
+
+test("every link inside a docs page points to a heading on it", () => {
+  for (const page of PAGES.filter((p) => p.doc)) {
+    const html = docBody(page);
+    for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `${page.doc}: #${id}`);
+  }
 });
