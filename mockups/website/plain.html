@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Plain homepage demo</title>
+<meta name="claude:search" content="Homepage demo for the Agent Engineering Kit: one narrow column of text, one type size, an install command and a short list of links. Black on white with a red tick.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#171717,#ededed);--soft:light-dark(#666,#a0a0a0);--line:light-dark(#e5e5e5,#2c2c2c);--pen:light-dark(#d1401f,#ff7350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.col{max-width:616px;margin:auto;padding:clamp(56px,13vh,136px) 20px 72px}
+header{display:flex;gap:10px;align-items:center;font-weight:500;margin-bottom:44px}
+header svg{width:20px;color:var(--pen)}
+h1{font-size:clamp(29px,5.4vw,36px);font-weight:500;line-height:1.2;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+h2{font-size:17px;font-weight:500;margin:72px 0 14px}
+p{margin:0 0 18px;text-wrap:pretty}.soft,dd{color:var(--soft)}
+a{color:inherit;text-decoration-color:var(--soft);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{color:var(--pen)}
+.cmd{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:5px 5px 5px 16px;margin:30px 0 14px}
+code{font:15px "Geist Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--soft);cursor:pointer}button:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+dl{margin:0;display:grid;grid-template-columns:112px 1fr;gap:12px 20px}dt{font-weight:500}dd{margin:0}
+footer{margin-top:80px;display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--soft);font-size:15px}
+@media(max-width:480px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:14px}}
+</style></head><body><div class="col">
+<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l6 6L21 5"/></svg>Agent Engineering Kit</header>
+<main>
+<h1>Make AI coding agents ship clean code.</h1>
+<p>Left alone, coding agents guess APIs, sprawl across files and call untested work “done”. This kit gives them the habits of a careful senior engineer.</p>
+<div class="cmd"><code id="c">npx agent-engineering-kit</code><button data-copy="c" type="button">Copy</button></div>
+<p class="soft">Run it in your project. You see every change before anything is written.</p>
+
+<h2>How your agent will work</h2>
+<dl>
+<dt>Plan</dt><dd>It writes a plan and waits for your approval.</dd>
+<dt>Build</dt><dd>Small slices, with a failing test first.</dd>
+<dt>Verify</dt><dd>It runs your real checks and shows the output.</dd>
+<dt>Simplify</dt><dd>Dead code and needless abstraction go.</dd>
+<dt>Review</dt><dd>Focused reviewers look at tests, errors and security.</dd>
+<dt>Ship</dt><dd>Clean commits. It pushes only when you ask.</dd>
+</dl>
+
+<h2>What gets installed</h2>
+<p>A short set of <a href="#">rules</a>, <a href="#">8 agents</a>, <a href="#">10 skills</a> and optional <a href="#">guardrails</a>, for <a href="#">18 coding tools</a> including Claude Code, Codex, Cursor, Copilot and Gemini CLI. Each gets its own format.</p>
+<p>Your files are backed up and merged, never overwritten. Uninstall removes only what the kit added.</p>
+</main>
+<footer><a href="#">Docs</a><a href="#">Guides</a><a href="#">Changelog</a><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a><span>MIT, by Vishal Gupta</span></footer>
+</div><script src="demo.js"></script></body></html>

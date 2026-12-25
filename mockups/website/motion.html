@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%2300b36b' d='M14 2h2v2h-2zM12 4h2v2h-2zM14 4h2v2h-2zM0 6h2v2h-2zM10 6h2v2h-2zM12 6h2v2h-2zM0 8h2v2h-2zM2 8h2v2h-2zM8 8h2v2h-2zM10 8h2v2h-2zM2 10h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM4 12h2v2h-2zM6 12h2v2h-2z'/></svg>">
+<title>Best AI Coding Agent Setup: Claude Code, Codex, Cursor</title>
+<meta name="description" content="Set up Claude Code, Codex, Cursor and 15 more AI coding agents with one prompt: rules, skills, sub-agents and a workflow from plan to ship. Open source.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e100f);--ink:light-dark(#101312,#eef1ef);--soft:light-dark(#5f6663,#9fa8a4);--dot:light-dark(#d8dcda,#2f3533);--fill:light-dark(#f3f5f4,#171a19);--pen:light-dark(#00965a,#35d98b)}
+:root[data-hue=blue]{--pen:light-dark(#2456f5,#7d9dff)}:root[data-hue=pink]{--pen:light-dark(#d81b72,#ff72ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1160px;margin:auto;padding-inline:24px}
+header{display:flex;justify-content:space-between;align-items:center;height:76px}
+header b{display:flex;gap:9px;align-items:center;font-weight:600}header svg{width:24px}
+nav.top{display:flex;gap:26px}nav.top a{color:var(--soft);text-decoration:none;padding-block:10px}nav.top a:hover{color:var(--ink)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,88px)}
+.fig{position:sticky;top:0;height:calc(100svh - 76px);display:grid;place-items:center}
+canvas{width:136%;margin:-14% -18% -12%;aspect-ratio:1;max-height:82svh;display:block}
+@media(min-width:801px){.story>div:first-child,.steps{position:relative;z-index:1}}
+.hero{min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:20px 0}
+h1{font-size:clamp(38px,4.7vw,62px);font-weight:600;line-height:1.06;letter-spacing:-.018em;margin:0 0 24px;text-wrap:balance}
+.lead{font-size:19px;color:var(--soft);max-width:29em;margin:0 0 26px;text-wrap:pretty}
+code,pre{font:15px/1.7 "Geist Mono",ui-monospace,monospace}code{overflow-wrap:anywhere}
+button{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+ol{list-style:none;margin:0;padding:0 0 12vh}
+ol li{min-height:46svh;display:flex;flex-direction:column;justify-content:center;transition:color .35s;color:var(--soft)}
+ol li.on h2{color:var(--ink)}
+h2{font-size:clamp(30px,3.8vw,46px);font-weight:600;letter-spacing:-.014em;line-height:1.14;margin:0;text-wrap:balance;transition:color .35s}
+ol p{margin:10px 0 0;font-size:19px;max-width:25em}
+.fig>div{width:100%;text-align:center}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px}
+.btn,.copy{background:var(--ink);color:var(--bg);border-radius:12px;font-weight:500;text-decoration:none}.btn{padding:15px 26px;font-size:18px;line-height:1.3}.btn:hover,.copy:hover{opacity:.86}
+.quiet{color:var(--soft);padding:12px 0;font-size:18px;text-underline-offset:5px;text-decoration-color:var(--dot)}.quiet:hover{color:var(--ink)}
+.get{display:grid;background:var(--fill);border-radius:18px;padding:7px}
+.pick{display:flex}.pick button{flex:1;border-radius:12px;font-size:16px;color:var(--soft)}.pick button:hover{color:var(--ink)}.pick [aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.way{grid-area:2/1;padding:22px clamp(12px,2vw,20px) 18px}.way[hidden]{display:block;visibility:hidden}.way>p{margin:0 0 14px;max-width:none}
+.way code{font-size:15px;line-height:1.7}.prompt{max-height:3.4em;overflow:hidden;mask-image:linear-gradient(#000 35%,transparent);font-size:15px}.prompt.open{max-height:none;mask-image:none}.prompt code{display:block}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.line{margin:0}.copy{padding:0 20px}.more{padding:0;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--dot)}.more:hover{color:var(--ink)}
+.then{list-style:none;margin:26px 0 0;padding:0;color:var(--soft)}.then li{display:flex;gap:13px;align-items:baseline;padding:5px 0}.then li::before{content:"";flex:none;width:9px;height:9px;background:var(--pen)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.steps{display:flex;justify-content:center;gap:2px}.steps button{color:var(--soft);padding:0 11px}.steps button:hover,.steps [aria-pressed=true]{color:var(--ink)}
+.steps [aria-pressed=true]{background:var(--fill)}
+.for{margin:22px 0 0;color:var(--soft);font-size:16px;max-width:34em}.for a{color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--dot)}.for a:hover{text-decoration-color:currentColor}
+.from,.faq{padding-block:0 clamp(64px,9vw,112px)}.from p{margin:18px 0 0;color:var(--soft);max-width:38em}.from a{color:var(--ink);text-underline-offset:4px}
+.faq>div{max-width:760px}details{border-bottom:1px solid var(--dot)}summary{cursor:pointer;padding:17px 0;font-size:19px;font-weight:500}details p{margin:0 0 20px;color:var(--soft);max-width:38em}.faq h2{margin-bottom:20px}
+.end .w{display:grid;grid-template-columns:1fr 1.2fr;gap:40px clamp(32px,6vw,88px);align-items:center;padding-block:clamp(64px,9vw,112px)}
+h3{font-size:19px;font-weight:600;margin:0}
+.factory{padding-block:clamp(48px,7vw,88px)}.intro{font-size:19px;color:var(--soft);max-width:33em;margin:16px 0 52px;text-wrap:pretty}
+.track{display:grid;grid-template-columns:1fr minmax(60px,.55fr) 1fr minmax(60px,.55fr) 1fr;gap:0 clamp(12px,2vw,28px)}.track svg{width:84px;margin-bottom:22px}.track p{margin:4px 0 0;color:var(--soft);text-wrap:pretty}
+.belt{height:84px;display:flex;align-items:center;justify-content:space-between;margin-left:-40%}.belt b{width:7px;height:7px;background:var(--pen)}
+.soft{margin:44px 0 0;color:var(--soft)}.soft a{color:var(--ink);text-underline-offset:4px}
+/* The only two gradients: a glow behind the figure and one under the closing squares. */
+.fig{isolation:isolate}.fig::before{content:"";position:absolute;z-index:-1;inset:-6% -30%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pen) var(--glow),transparent),color-mix(in srgb,var(--pen) calc(var(--glow)*.35),transparent) 50%,transparent);pointer-events:none}
+.close{background:linear-gradient(transparent 35%,color-mix(in srgb,var(--pen) var(--glow),transparent))}:root{--glow:13%}:root[data-theme=dark]{--glow:15%}
+.inside{padding-block:clamp(56px,8vw,96px) clamp(64px,9vw,112px)}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:36px clamp(20px,3vw,40px);margin-top:48px}
+.four svg{width:72px;margin-bottom:20px}.four p,.care p{margin:4px 0 0;color:var(--soft);text-wrap:pretty}
+svg[data-icon]{display:block;overflow:visible;fill:var(--ink)}svg .a{fill:var(--pen)}
+.care{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:24px}.care li{display:grid;grid-template-columns:40px 1fr;gap:20px;align-items:center}.care svg{width:40px}
+#tools{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:0 28px}
+#tools a{display:flex;align-items:center;gap:13px;padding:13px 0;text-decoration:none;font-size:18px;font-weight:500;border-bottom:1px solid var(--dot)}
+#tools a::before{content:"";width:9px;height:9px;background:var(--dot);transition:background .2s,transform .2s}#tools a:hover::before{background:var(--pen);transform:rotate(45deg)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:15px;height:15px;background:linear-gradient(var(--pen) 0 0) center/15px 3px no-repeat,linear-gradient(var(--pen) 0 0) center/3px 15px no-repeat}details[open] summary::after{background-size:15px 3px,0 0}
+.last{padding-block:clamp(24px,4vw,48px) clamp(48px,7vw,88px)}.last .w{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}.last h2{max-width:12em}
+#field{display:block;width:100%;height:clamp(190px,23vw,380px);margin-top:-20px;fill:var(--ink)}
+body{overflow-x:clip}body:has(.demobar){padding-bottom:0}
+.term{margin:18px 0 0;padding:0;overflow-x:auto;font-size:14px;color:var(--ink)}
+.term span{display:block;white-space:pre-wrap;min-height:1.7em}.term i{font-style:normal;color:var(--soft)}.term em{font-style:normal;color:var(--pen)}
+.tools{padding-block:clamp(64px,9vw,112px)}.tools p{margin:18px 0 0;color:var(--soft);max-width:34em}
+.tools a{color:var(--ink);text-underline-offset:4px}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;padding-block:28px;color:var(--soft);font-size:15px}footer a{color:inherit;text-underline-offset:4px}footer span{margin-right:auto}
+@media(prefers-reduced-motion:no-preference){
+.go b{animation:lit .5s both;animation-delay:calc(var(--d)*1ms)}@keyframes lit{from{background:var(--dot);transform:scale(.6)}40%{transform:scale(1.5)}}
+.go rect{animation:in .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*1ms)}@keyframes in{from{transform:translate(var(--x),var(--y)) rotate(80deg);opacity:0}}.term.play span{animation:line .3s both;animation-delay:calc(var(--i)*.13s)}@keyframes line{from{opacity:0;transform:translateY(5px)}}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:800px){
+.story{grid-template-columns:1fr;gap:0}.steps{display:none}.fig{order:-1;height:31svh;background:var(--bg);z-index:1}canvas{width:100%;margin:0;aspect-ratio:auto;height:31svh}.fig::before{inset:0 -24px}.fig::after{content:"";position:absolute;inset:100% -24px auto;height:36px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.hero{min-height:0;padding:40px 0 12vh}ol li{min-height:36svh}.end .w{grid-template-columns:1fr}.track{grid-template-columns:1fr;gap:20px}.track svg{width:64px;margin-bottom:14px}.belt{height:auto;margin:0;width:120px}}
+@media(max-width:900px){.four{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){footer span{width:100%}.four{gap:32px 18px}.four svg{width:58px}header b span{display:none}.term{font-size:12.5px}}
+</style></head><body>
+<header class="w"><b><svg data-icon="tick" aria-hidden="true"></svg><span>Agent Engineering Kit</span></b><nav class="top" aria-label="Main"><a href="#">Docs</a><a href="#">Changelog</a><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a></nav></header>
+<main>
+<div class="story w"><div>
+<section class="hero" data-shape="tick"><h1>The complete setup for AI coding agents.</h1>
+<p class="lead">Give your agent the workflow of a careful senior engineer: rules, skills, sub-agents and real checks, from plan to ship.</p>
+<div class="acts"><a class="btn" href="#install">Install the kit</a><a class="quiet" href="#how">See how it works</a></div>
+<p class="for">Setup for <a href="#">Claude Code</a>, <a href="#">Codex</a>, <a href="#">Cursor</a>, <a href="#">Copilot</a>, <a href="#">Gemini CLI</a> and <a href="#">13&nbsp;more</a></p></section>
+<ol id="how" aria-label="The steps your agent follows">
+<li data-shape="plan"><h2>Plan</h2><p>It writes a plan first. No code until you approve it.</p></li>
+<li data-shape="build"><h2>Build</h2><p>Small slices, each starting with a failing test.</p></li>
+<li data-shape="verify"><h2>Verify</h2><p>Done means done: it runs your project’s real checks and shows the output.</p></li>
+<li data-shape="simplify"><h2>Simplify</h2><p>Dead code, duplication and needless abstraction go.</p></li>
+<li data-shape="review"><h2>Review</h2><p>Focused reviewers look at tests, hidden errors and security.</p></li>
+<li data-shape="ship"><h2>Ship</h2><p>Clean commits. It pushes only when you ask.</p></li>
+</ol></div>
+<div class="fig"><div><canvas id="fig" aria-hidden="true"></canvas><div class="steps" id="steps" role="group" aria-label="Show a workflow step"></div></div></div></div>
+<section class="factory w" id="factory"><h2>Your own software factory, when you want it.</h2>
+<p class="intro">Approve a spec, hand it over, and get back a finished branch, with evidence for each item.</p>
+<div class="track"><div><svg data-icon="spec" aria-hidden="true"></svg><h3>You approve the spec</h3><p>Every item needs a check that proves it’s done, or the agent won’t start.</p></div>
+<i class="belt" aria-hidden="true"></i>
+<div><svg data-icon="factory" aria-hidden="true"></svg><h3>The agent builds it</h3><p>On its own branch, step by step. It stops for risky things like sign-in, payments or deleting data.</p></div>
+<i class="belt" aria-hidden="true"></i>
+<div><svg data-icon="done" aria-hidden="true"></svg><h3>You get proof</h3><p>Evidence for each item, and a plain list of anything it couldn’t verify.</p></div></div>
+<p class="soft">The factory skill is optional. Choose the full kit, or add it later. <a href="#">How much to hand over</a></p></section>
+<section class="inside w"><h2>Everything a good setup needs.</h2><div class="four">
+<div><svg data-icon="rules" aria-hidden="true"></svg><h3>Rules</h3><p>Short, checkable rules it reads every session. About 700 tokens.</p></div>
+<div><svg data-icon="skills" aria-hidden="true"></svg><h3>10 skills</h3><p>Workflows it can run, from a quick fix to a full feature.</p></div>
+<div><svg data-icon="agents" aria-hidden="true"></svg><h3>8 sub-agents</h3><p>One job each: explore, verify, simplify, review.</p></div>
+<div><svg data-icon="guard" aria-hidden="true"></svg><h3>Guardrails</h3><p>Keeps secrets private and formats every edit, where your tool supports it.</p></div></div></section>
+<section class="end" id="install"><div class="w"><div><h2>Install it in your project.</h2>
+<ul class="care"><li><svg data-icon="preview" aria-hidden="true"></svg><div><h3>See it first</h3><p>Nothing is written until you confirm.</p></div></li>
+<li><svg data-icon="backup" aria-hidden="true"></svg><div><h3>Keep your files</h3><p>Yours are backed up and merged, never overwritten.</p></div></li>
+<li><svg data-icon="undo" aria-hidden="true"></svg><div><h3>Undo it cleanly</h3><p>Uninstall removes only what the kit added.</p></div></li></ul></div>
+<div class="get"><div class="pick" role="group" aria-label="How to install"><button type="button" data-way="ask" aria-pressed="true">Ask your agent</button><button type="button" data-way="run" aria-pressed="false">Run it yourself</button></div>
+<div class="way" data-for="ask"><p>Paste this prompt into your coding agent.</p>
+<div class="prompt" id="box"><code id="p1">Install the Agent Engineering Kit in this project. Read and follow https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/install-with-an-agent.md. Ask me before anything that changes my files.</code></div>
+<div class="row"><button class="more" id="more" type="button" aria-expanded="false" aria-controls="box">Show full prompt</button><button class="copy" data-copy="p1" type="button">Copy prompt</button></div>
+<ul class="then"><li>It reads your project to learn its stack and commands</li><li>It shows you every change it wants to make</li><li>It installs only after you say yes</li></ul></div>
+<div class="way" data-for="run" hidden><p>Run this in your project folder. Needs Node.js 18 or newer.</p>
+<div class="row line"><code id="c1">npx agent-engineering-kit</code><button class="copy" data-copy="c1" type="button">Copy command</button></div>
+<pre class="term" id="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre></div></div></div></section>
+<section class="tools w"><h2>Works with the agent you already use.</h2><p>Each one gets the kit in its own format.</p><ul id="tools"></ul></section>
+<section class="from w"><h2>Built on how experienced engineers work with agents.</h2><p>It draws on the published workflows of Boris Cherny, who created Claude Code, and Matt Pocock, plus the Karpathy guidelines, Superpowers and Addy Osmani’s agent-skills. <a href="#">See what comes from whom</a>. None of them are affiliated with this project.</p></section>
+<section class="faq w"><div><h2>Common questions</h2>
+<details open><summary>How do I set up an AI coding agent in my project?</summary><p>Paste the install prompt into your agent, or run npx agent-engineering-kit in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm.</p></details>
+<details><summary>What is a good Claude Code setup?</summary><p>A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format.</p></details>
+<details><summary>Does the same setup work for Codex and Cursor?</summary><p>Yes. The same rules, skills and agents are written in each tool’s own format. Where a tool can’t support a part, the installer tells you.</p></details>
+<details><summary>What is an AI software factory?</summary><p>A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way.</p></details>
+<details><summary>How do I use AI coding agents properly?</summary><p>Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge.</p></details></div></section>
+<section class="last"><div class="w"><h2>Give your agent a proper setup.</h2><a class="btn" href="#install">Install the kit</a></div></section>
+</main>
+<div class="close"><footer class="w"><span>MIT, by Vishal Gupta</span><a href="#">Guides</a><a href="#">npm</a><a href="#">GitHub</a></footer>
+<svg id="field" viewBox="0 0 1440 336" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
+<script>{
+// Icons share the figure's squares. # is ink, o is the accent.
+const icons={
+tick:'.......o|......oo|o....oo.|oo..oo..|.oooo...|..oo....',
+rules:'.#######.|.#.....#.|.#.ooo.#.|.#.....#.|.#.ooo.#.|.#.....#.|.#.oo..#.|.#.....#.|.#######.',
+skills:'.....##..|....##...|...##....|..######.|.....oo..|....oo...|...oo....|..oo.....|..o......',
+agents:'...ooo...|...ooo...|...ooo...|....#....|.#######.|.#.....#.|###...###|###...###|###...###',
+guard:'####.####|#...#...#|#.......#|#.....o.#|#.o..o..#|#..oo...#|.#.....#.|..#...#..|...###...',
+spec:'.#######.|.#.....#.|.#.ooo.#.|.#.....#.|.#.###.#.|.#.....#.|.#.##..#.|.#.....#.|.#######.',
+factory:'#........|#...#...#|#..##..##|#.###.###|#########|#########|#o#o#o#o#|#########|#########',
+done:'#########|#.......#|#......o#|#.....o.#|#o...o..#|#.o.o...#|#..o....#|#.......#|#########',
+preview:'.........|..#####..|.#.....#.|#..ooo..#|#..ooo..#|#..ooo..#|.#.....#.|..#####..|.........',
+backup:'######...|#....#...|#..oooooo|#..o....o|#..o....o|####....o|...o....o|...o....o|...oooooo',
+undo:'..o......|.oo......|oooo####.|.oo.....#|..o.....#|........#|........#|...#####.|.........'};
+const rnd=n=>((Math.random()-.5)*n).toFixed(1);
+for(const e of document.querySelectorAll('[data-icon]')){
+  const g=icons[e.dataset.icon].split('|'),x0=Math.min(...g.map(l=>l.search(/[#o]/)).filter(i=>i>=0));
+  e.setAttribute('viewBox',`${x0*10} 0 ${g[0].length*10} ${g.length*10}`);
+  e.innerHTML=g.flatMap((l,y)=>[...l].map((c,x)=>c==='.'?'':`<rect x="${x*10+.7}" y="${y*10+.7}" width="8.6" height="8.6"${c==='o'?' class="a"':''} style="--x:${rnd(70)}px;--y:${rnd(70)}px;--d:${Math.random()*320|0};transform-origin:${x*10+5}px ${y*10+5}px"/>`)).join('');
+}
+const more=document.getElementById('more');
+more.addEventListener('click',()=>{const o=document.getElementById('box').classList.toggle('open');more.setAttribute('aria-expanded',o);more.textContent=o?'Show less':'Show full prompt'});
+for(const b of document.querySelectorAll('.pick button'))b.addEventListener('click',()=>{
+  const g=b.closest('.get');
+  g.querySelectorAll('.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  g.querySelectorAll('.way').forEach(x=>x.hidden=x.dataset.for!==b.dataset.way);
+});
+document.querySelectorAll('.belt').forEach((b,n)=>{b.innerHTML=Array.from({length:12},(_,i)=>`<b style="--d:${n*1100+i*75}"></b>`).join('')});
+const tools=['Claude Code','OpenAI Codex','Cursor','GitHub Copilot','Gemini CLI','Google Antigravity','Grok Build','Windsurf','Kiro','opencode','Kilo Code','JetBrains Junie','Augment Code','Cline','Zed','Amp','Warp','Aider'];
+document.getElementById('tools').innerHTML=tools.map(t=>`<li><a href="#">${t}</a></li>`).join('');
+// Closing picture: loose squares on the left fall into order on the right.
+let seed=7;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
+let out='';
+for(let i=0;i<60;i++)for(let j=0;j<14;j++){
+  // p: left to right. h: how deep below the soft top edge, which rises to the right.
+  const p=i/59,h=(j-10.5*(1-p)**1.15)/5,m=Math.max(0,1-p*1.4)**1.2;
+  if(sr()>Math.min(1,.05+h*(.45+p)))continue;
+  const x=i*24+(sr()-.5)*130*m,y=j*24+(sr()-.5)*90*m,a=(sr()-.5)*170*m;
+  const o=Math.min(.92,Math.max(.1,h*.42)),green=sr()<.05+p*.2;
+  out+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)} 12 12)" opacity="${(green?Math.min(1,o+.25):o*.55).toFixed(2)}"><rect x="3" y="3" width="18" height="18"${green?' class="a"':''} style="--x:${rnd(160)}px;--y:${(40+Math.random()*90).toFixed(0)}px;--d:${p*600|0};transform-origin:12px 12px"/></g>`;
+}
+document.getElementById('field').innerHTML=out;
+const pop=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');pop.unobserve(e.target)}}),{threshold:.25});
+document.querySelectorAll('main svg,#field,.belt').forEach(e=>pop.observe(e));
+}</script>
+<script>{
+const N=25, cv=document.getElementById('fig'), cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Each shape is drawn small, then sampled into cells of an N×N grid.
+const line=(g,w,...p)=>{g.lineWidth=w;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};
+const tick=g=>line(g,4,[4.5,13.5],[10,19],[20.5,6.5]);
+const draw={
+  tick, verify:tick,
+  plan:g=>[5,11,17].forEach((y,i)=>{g.fillRect(4,y,3,3);g.fillRect(10,y,[11,8,10][i],3)}),
+  build:g=>[[4,16],[10,16],[16,16],[10,10],[16,10],[16,4]].forEach(([x,y])=>g.fillRect(x,y,5,5)),
+  simplify:g=>g.fillRect(9,9,7,7),
+  review:g=>{g.lineWidth=3;g.beginPath();g.arc(10.5,10.5,6,0,7);g.stroke();line(g,3.6,[15,15],[21,21])},
+  ship:g=>{line(g,3.6,[12.5,22],[12.5,5]);line(g,3.6,[5,12],[12.5,4.5],[20,12])}
+};
+const cells={};
+for(const k in draw){
+  const S=8,o=document.createElement('canvas');o.width=o.height=N*S;
+  const g=o.getContext('2d');g.scale(S,S);draw[k](g);
+  const d=g.getImageData(0,0,N*S,N*S).data;cells[k]=[];
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(((y+.5)*S|0)*N*S+((x+.5)*S|0))*4+3]>127)cells[k].push([x,y]);
+}
+const K=Math.max(...Object.values(cells).map(c=>c.length));
+const ps=Array.from({length:K},()=>({x:Math.random()*N,y:Math.random()*N,vx:0,vy:0,a:Math.random()*3,tx:0,ty:0,wait:0}));
+
+let size=0,shape='',heat=0,raf=0,mouse=null,col={};
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;cv.after(e);const c=getComputedStyle(e).color;e.remove();return c.match(/[\d.]+/g).slice(0,3).map(Number)};
+const paint=()=>{
+  const u=size/N;cx.clearRect(-size,-size,size*3,size*3);
+  cx.fillStyle=`rgb(${col.dot})`;
+  for(let y=-5;y<N+5;y++)for(let x=-5;x<N+5;x++){
+    const f=1-(Math.hypot(x-12,y-12)-5)/11;if(f<=0)continue;
+    cx.globalAlpha=Math.min(1,f);cx.fillRect((x+.5)*u-1,(y+.5)*u-1,2,2);
+  }
+  cx.globalAlpha=1;
+  cx.fillStyle=`rgb(${col.ink.map((c,i)=>Math.round(c+(col.pen[i]-c)*heat))})`;
+  const s=u*.74;
+  for(const p of ps){cx.save();cx.translate((p.x+.5)*u,(p.y+.5)*u);cx.rotate(p.a);cx.fillRect(-s/2,-s/2,s,s);cx.restore()}
+};
+const step=()=>{
+  let busy=false;const hot=shape==='tick'||shape==='verify'?1:0;
+  heat+=(hot-heat)*.08;if(Math.abs(hot-heat)>.01)busy=true;else heat=hot;
+  for(const p of ps){
+    if(p.wait-->0){busy=true;continue}
+    let ax=(p.tx-p.x)*.07,ay=(p.ty-p.y)*.07;
+    if(mouse){const dx=p.x-mouse[0],dy=p.y-mouse[1],r=Math.hypot(dx,dy)||1;if(r<4){const f=(4-r)*.09;ax+=dx/r*f;ay+=dy/r*f}}
+    p.vx=(p.vx+ax)*.74;p.vy=(p.vy+ay)*.74;p.x+=p.vx;p.y+=p.vy;p.a*=.88;
+    if(Math.abs(p.vx)+Math.abs(p.vy)+Math.abs(p.a)>.004)busy=true;
+  }
+  paint();raf=busy?requestAnimationFrame(step):0;
+};
+const wake=()=>{if(!raf&&size)raf=requestAnimationFrame(step)};
+const go=(k,delay=0)=>{
+  if(k===shape)return;shape=k;
+  const c=cells[k];
+  // Keep squares near where they are: match both lists by diagonal order.
+  const by=(a,b)=>a[0]+a[1]*.6-b[0]-b[1]*.6,to=[...c].sort(by);
+  [...ps].sort((a,b)=>by([a.x,a.y],[b.x,b.y])).forEach((p,i)=>{
+    [p.tx,p.ty]=to[Math.floor(i*to.length/K)];p.wait=delay+Math.random()*12|0;
+    if(still){p.x=p.tx;p.y=p.ty;p.a=0;p.wait=0}
+  });
+  if(still){heat=k==='tick'||k==='verify'?1:0;if(size)paint()}else wake();
+};
+const theme=()=>{col={ink:css('--ink'),pen:css('--pen'),dot:css('--dot')};if(size)paint()};
+theme();
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-hue']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+const sized=new ResizeObserver(()=>{
+  const r=Math.min(devicePixelRatio||1,2);size=Math.min(cv.clientWidth,cv.clientHeight)/(innerWidth>800?1.34:1.12);
+  cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;
+  cx.setTransform(r,0,0,r,(cv.clientWidth-size)/2*r,(cv.clientHeight-size)/2*r);paint();if(!still)wake();
+});
+sized.observe(cv);
+if(!still){
+  cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),u=size/N;mouse=[(e.clientX-b.left-(b.width-size)/2)/u-.5,(e.clientY-b.top-(b.height-size)/2)/u-.5];wake()});
+  cv.addEventListener('pointerleave',()=>{mouse=null;wake()});
+}
+const parts=[...document.querySelectorAll('[data-shape]')];
+const look=delay=>{
+  const mid=innerHeight*(innerWidth>800?.5:.68);
+  const now=parts.findLast(p=>p.getBoundingClientRect().top<=mid)||parts[0];
+  parts.forEach(p=>p.classList.toggle('on',p===now));go(now.dataset.shape,delay);
+};
+// In the hero the figure plays the workflow once (under 5 seconds), then rests on the tick.
+const names=['plan','build','verify','simplify','review','ship'],box=document.getElementById('steps');
+let play=0;
+const mark=k=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+box.innerHTML=names.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+box.addEventListener('click',e=>{const k=e.target.dataset.k;if(k){clearInterval(play);go(k);mark(k)}});
+addEventListener('scroll',()=>{if(scrollY<60)return;clearInterval(play);look(0);mark(shape==='tick'?'':shape)},{passive:true});
+look(30);
+if(!still&&scrollY<60){let i=0;setTimeout(()=>{play=setInterval(()=>{if(i<names.length){go(names[i]);mark(names[i++])}else{clearInterval(play);go('tick');mark('')}},680)},1400)}
+const term=document.getElementById('term');[...term.children].forEach((s,i)=>s.style.setProperty('--i',i));
+const seen=new IntersectionObserver(([e])=>{if(e.isIntersecting){term.classList.add('play');seen.disconnect()}},{threshold:.3});seen.observe(term);
+}</script><script src="demo.js"></script><script>{
+// Demo only: try a different brand colour.
+const bar=document.querySelector('.demobar');
+if(bar)for(const [h,c] of [['','#35d98b'],['blue','#7d9dff'],['pink','#ff72ae']]){
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Use ${h||'green'}`);
+  b.innerHTML=`<i style="display:block;width:14px;height:14px;background:${c}"></i>`;
+  b.addEventListener('click',()=>{h?document.documentElement.dataset.hue=h:delete document.documentElement.dataset.hue});bar.append(b);
+}
+}</script></body></html>
