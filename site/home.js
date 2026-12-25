@@ -234,10 +234,15 @@ buttons.innerHTML = STEPS.map((name) => `<button type="button" data-step="${name
 const mark = (name) => [...buttons.children].forEach((b) => b.setAttribute("aria-pressed", b.dataset.step === name));
 
 let intro = 0;
+let playing = false;
+const stopIntro = () => {
+  clearInterval(intro);
+  playing = false;
+};
 buttons.addEventListener("click", (e) => {
   const name = e.target.dataset.step;
   if (!name) return;
-  clearInterval(intro);
+  stopIntro();
   show(name);
   mark(name);
 });
@@ -249,8 +254,8 @@ function followScroll(delay) {
   show(now.dataset.shape, delay);
 }
 addEventListener("scroll", () => {
-  if (scrollY < 60) return;
-  clearInterval(intro);
+  if (scrollY < 60 && playing) return;
+  stopIntro();
   followScroll(0);
   mark(shape);
 }, { passive: true });
@@ -258,13 +263,14 @@ addEventListener("scroll", () => {
 // The figure plays the workflow once (under 5 seconds), then rests on the tick.
 followScroll(30);
 if (!still && scrollY < 60) {
+  playing = true;
   intro = setTimeout(() => {
     let i = 0;
     intro = setInterval(() => {
       const name = STEPS[i++] ?? "tick";
       show(name);
       mark(name);
-      if (name === "tick") clearInterval(intro);
+      if (name === "tick") stopIntro();
     }, 680);
   }, 1400);
 }
