@@ -1,6 +1,6 @@
 # Plan 008: Verify any kind of project
 
-> Status: Approved by the owner on 2026-12-26. Building.
+> Status: Approved by the owner on 2026-12-26. All three slices are built. Still open: the mobile trial, and a rerun on the wording changed by the test review.
 > Branch: `feat/008-verify-any-project`, from `main`.
 
 ## How to resume
@@ -148,3 +148,4 @@ None that block approval. The release itself needs the owner's yes, as always.
   - Seven reruns were stopped once when the computer ran out of memory. The four that had started gave no results and were run again from the start.
 - 2026-12-26: Slice 3 done: manifest descriptions, `docs/working-habits.md`, CHANGELOG, version 1.8.0, `dist/` (no change), docs, site, and this repository's own copy of the kit. The changelog, skills and agents pages were checked in Chrome: light, dark and phone width, no overflow or errors.
 - 2026-12-26: A test review found gaps, now fixed within the word cap: the verifier itself is told never to install tools; it's told which tool the user named; it stops only once the normal case, a failure case and affected state are all proven; and R8 (a lasting test for an important flow), which the proposed text had missed. The slice 1 entry's "without dropping a rule" was wrong about R8. This wording is newer than the "final" trials above.
+- 2026-12-26: Two trials to confirm the wording after the test review (web, API) were stopped when the computer ran out of memory again, and a third (web, no browser tool) never started. None gave a result, so **the wording being released has not been tried with a live agent**; only its earlier versions have. To finish, with about 4 GB of memory free: one run each of web, API, web with no browser tool, and mobile on the Android emulator.
