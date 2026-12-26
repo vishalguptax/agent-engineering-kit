@@ -127,3 +127,22 @@ None that block approval. The release itself needs the owner's yes, as always.
 - 2026-12-26: Draft written. Tool research came from vendor docs and search summaries; no tool has been tried yet. Check what the building computer has before the trials (Xcode, Android tools, Docker, Terraform), and report any trial it can't run as untested.
 - 2026-12-26: Added R9 (rerun only the failed check, then one full pass) and R10 (plain questions). Trials cut from 36 runs to 20; the browser MCP and mobile cases have one run each, so their evidence is weaker.
 - 2026-12-26: Slice 1 done. The new test failed first (9 of 10), then passed. The proposed text came to 1331 words, 35 over the cap, so it was trimmed to 1294 without dropping a rule. Type-check passes. The full suite has the same 3 failures as before the change, all because this computer runs Windows (no `dash`, a line break in a folder name, a symlinked path), and 133 tests that are skipped on Windows. They weren't fixed here.
+- 2026-12-26: Slice 2, trials with live agents (Claude Code, Opus 5.6), all but mobile. "First" is the slice 1 text; "final" is the text after the trim below. Each finished project was also checked by a script, not by the agent's own report.
+
+  | Case | Text | Runs | Planted bugs fixed | Tokens, average (median) | Cost, average | Time, average |
+  |---|---|---|---|---|---|---|
+  | Web, Playwright | old | 3 | 3 of 3 runs | 294k (263k) | $0.51 | 228 s |
+  | | first | 3 | 3 of 3 | 418k (342k) | $0.63 | 326 s |
+  | | final | 3 | 3 of 3 | 288k (300k) | $0.48 | 166 s |
+  | API with a job | old | 3 | 3 of 3 | 302k (235k) | $0.69 | 465 s |
+  | | first | 3 | 3 of 3 | 385k (415k) | $0.69 | 257 s |
+  | | final | 3 | 3 of 3 | 388k (426k) | $0.71 | 270 s |
+
+  - **The first text cost more and found no more planted bugs,** so it was trimmed: the verifier stops once the change is proven, visible problems are fixed before it starts, and repeated words went. Still 1296 words, the cap.
+  - **API still got worse on tokens.** Those runs also fixed a second, real bug that wasn't planted (a slow order request wipes the night's points): 4 of 6 with the new text, 1 of 3 with the old. A fix means another full pass (R9). One old run (1094 s) skipped the full pass after its last fix; no new run did.
+  - **Don't trust the times.** Old and first ran four at a time, final ran one at a time. Three runs a case is also too few to call small differences real.
+  - **Web, no browser tool:** 3 of 3 asked about Playwright in plain words, offered "I'll check it myself", listed what wasn't verified and installed nothing. Browsers were hidden by a hook, because this computer has Chrome. Run on the first text; the trim didn't touch those lines.
+  - **Infrastructure:** 3 of 3 found the bug with `kubectl kustomize` and applied nothing. Terraform isn't installed here, so it's untested.
+  - **Browser MCP only in the main session:** 2 of 2 (one extra run, with a logic change so the verifier took part). The main session did the browser checks both times.
+  - **Mobile:** not run yet. The Android emulator needs about 2 GB of memory and the computer was short of it. iOS can't run on Windows.
+  - Seven reruns were stopped once when the computer ran out of memory. The four that had started gave no results and were run again from the start.

@@ -28,6 +28,11 @@ test("the verifier uses the cheapest proof first, and screenshots only for a cha
   assertInOrder(verifier, ["cheapest proof", "direct call or command", "screen read as text", "screenshot only when the look could have changed"]);
 });
 
+test("one full pass is usually enough: visible problems are fixed first, and the verifier stops once the change is proven", () => {
+  assert.match(verifier, /stop once the changed behavior is proven/);
+  assert.match(verifyChange, /Fix problems you already see before starting it/);
+});
+
 test("the verifier's checks are safe to run", () => {
   assert.match(verifier, /test data and a local or test environment, never production/);
   assert.match(verifier, /disposable copy/);
