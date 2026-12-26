@@ -1,6 +1,6 @@
 # Plan 008: Verify any kind of project
 
-> Status: Draft. The owner approves it by starting a session with the prompt that names this file.
+> Status: Approved by the owner on 2026-12-26. Building.
 > Branch: `feat/008-verify-any-project`, from `main`.
 
 ## How to resume
@@ -126,3 +126,4 @@ None that block approval. The release itself needs the owner's yes, as always.
 ## Build log
 - 2026-12-26: Draft written. Tool research came from vendor docs and search summaries; no tool has been tried yet. Check what the building computer has before the trials (Xcode, Android tools, Docker, Terraform), and report any trial it can't run as untested.
 - 2026-12-26: Added R9 (rerun only the failed check, then one full pass) and R10 (plain questions). Trials cut from 36 runs to 20; the browser MCP and mobile cases have one run each, so their evidence is weaker.
+- 2026-12-26: Slice 1 done. The new test failed first (9 of 10), then passed. The proposed text came to 1331 words, 35 over the cap, so it was trimmed to 1294 without dropping a rule. Type-check passes. The full suite has the same 3 failures as before the change, all because this computer runs Windows (no `dash`, a line break in a folder name, a symlinked path), and 133 tests that are skipped on Windows. They weren't fixed here.
