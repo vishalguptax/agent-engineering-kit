@@ -50,7 +50,7 @@ Dependencies are added automatically; required components are always installed.
 
 `verifier` · A strict QA subagent that runs the real checks and reports evidence.
 
-- **What it is:** An agent that finds your project's format, lint, type-check, test and build commands, runs them, exercises the changed behavior, and reports PASS/FAIL with the actual output. It reads and runs things but does not edit code.
+- **What it is:** An agent that finds your project's format, lint, type-check, test and build commands, runs them, exercises the changed behavior the way that kind of project needs (web, API, job, mobile, desktop, CLI, data, infrastructure and more), cheapest proof first, and reports PASS/FAIL with the actual output. It reads and runs things but does not edit code.
 - **When it's used:** Before the agent says a task is done. /verify-change and /feature use it automatically.
 - **Example:** `"Use the verifier subagent to check this change."`
 - **Installs:** the `verifier` agent in each selected tool's agent format, plus `.agent-kit/agents/verifier.md`
@@ -145,7 +145,7 @@ Dependencies are added automatically; required components are always installed.
 
 `verify-change` · Prove a change works, fixing and retrying until it passes.
 
-- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.
+- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause, reruns only the failed check (up to 3 attempts), then runs everything once more, and never weakens tests to get a pass. It uses the testing tools you already have, and asks before installing one. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.
 - **When it's used:** Before saying anything is done, or whenever you want proof.
 - **Example:** `/verify-change`
 - **Also installs:** verifier agent

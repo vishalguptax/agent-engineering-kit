@@ -1,5 +1,5 @@
 {
-  "kitVersion": "1.7.1",
+  "kitVersion": "1.8.0",
   "ignore": ["**/.DS_Store"],
   "globalRewrites": [
     {
@@ -91,7 +91,7 @@
       "category": "Agents",
       "summary": "A strict QA subagent that runs the real checks and reports evidence.",
       "explanation": {
-        "what": "An agent that finds your project's format, lint, type-check, test and build commands, runs them, exercises the changed behavior, and reports PASS/FAIL with the actual output. It reads and runs things but does not edit code.",
+        "what": "An agent that finds your project's format, lint, type-check, test and build commands, runs them, exercises the changed behavior the way that kind of project needs (web, API, job, mobile, desktop, CLI, data, infrastructure and more), cheapest proof first, and reports PASS/FAIL with the actual output. It reads and runs things but does not edit code.",
         "when": "Before the agent says a task is done. /verify-change and /feature use it automatically.",
         "example": "\"Use the verifier subagent to check this change.\""
       },
@@ -262,7 +262,7 @@
       "category": "Workflows/Skills",
       "summary": "Prove a change works, fixing and retrying until it passes.",
       "explanation": {
-        "what": "Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.",
+        "what": "Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause, reruns only the failed check (up to 3 attempts), then runs everything once more, and never weakens tests to get a pass. It uses the testing tools you already have, and asks before installing one. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.",
         "when": "Before saying anything is done, or whenever you want proof.",
         "example": "/verify-change"
       },

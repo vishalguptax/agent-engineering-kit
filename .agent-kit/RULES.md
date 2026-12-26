@@ -121,7 +121,7 @@ The **feature** and **quick-fix** skills run this workflow. When one of the opti
 - Responsive from phone to desktop, with no horizontal overflow. Avoid layout shift and oversized bundles; lazy-load heavy, non-critical parts.
 - Follow the framework's patterns as this project uses them (server/client boundaries, data fetching).
 - With creative freedom, pick a clear visual direction (type, spacing scale, palette, hierarchy) instead of generic defaults: identical card grids, default fonts, purple-blue gradients, random emoji, decorative clutter. Motion is purposeful and restrained.
-- Check the result in a browser at several viewport sizes when tools allow.
+- Check the result in the running app, at the screen sizes it supports.
 
 ---
 
