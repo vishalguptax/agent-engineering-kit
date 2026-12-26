@@ -7,12 +7,12 @@ description: Prove a change works - run the project's real format, lint, type-ch
 
 The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow Preferences** section if there is one, take priority over the steps below.
 
-1. Run all checks and exercise the real behavior of the current change: for a trivial change (a typo, text or a comment), do it yourself in this session; for any change to logic, use the **verifier** agent, which hasn't seen how the code was written. Fix problems you already see before starting it. If `.agent-kit/check.sh` exists, it must pass too (`sh .agent-kit/check.sh`). Where the project lacks something, verify with what it has instead of skipping:
+1. Run all checks and exercise the real behavior of the current change: for a trivial change (a typo, text or a comment), do it yourself; for any change to logic, use the **verifier** agent. Fix problems you already see before starting it, and tell it any tool I named. If `.agent-kit/check.sh` exists, it must pass too (`sh .agent-kit/check.sh`). Where the project lacks something, verify with what it has instead of skipping:
    - **No tests** for the changed code: exercise the behavior directly and show the result.
    - **No lint, type-check, or build step:** say so; don't invent one.
    - **Not a git repository:** list the files you changed yourself.
    - **Can't run something here** (needs credentials, hardware, a service): say exactly what wasn't run and how the user can check it.
-2. **Pick the tool to exercise it** in this order: what I or `.agent-kit/verify.md` say; what the project already uses; one already installed or connected, preferring one whose steps can be re-run. If the verifier couldn't reach a tool you have (a browser MCP, for example), do its listed checks yourself and add the results.
+2. **Pick the tool to exercise it** in this order: what I or `.agent-kit/verify.md` say; what the project already uses; one already installed or connected, preferring one whose steps can be re-run. If the verifier couldn't reach a tool you have (a browser MCP, for example), do its listed checks yourself and add the results. Cover an important user flow with a lasting test if a suite exists.
    If there is none, ask me once, in plain words: what it does, why you recommend it, and that I can choose "I'll check it myself". Start from Playwright for web and Electron, Maestro for mobile, the platform's own UI test tools for other desktop apps. Check its current docs first. Never install anything without my yes; if you can't ask, report the check as not verified.
 3. If anything fails because of the current change:
    - find the root cause (the **diagnosing-bugs** skill if available, for anything non-obvious) and fix it — never by weakening tests, skipping checks, adding suppression comments, or swallowing errors;

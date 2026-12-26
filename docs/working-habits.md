@@ -12,7 +12,7 @@ These come from Boris's January 2026 posts. Boris has since changed some of them
 - Use sub-agents for focused jobs, such as a **code-simplifier** that cleans up once work is done and a **verifier** that tests end to end.
 - Run the formatter after every edit (a hook, in tools that support one), so formatting stays consistent and CI doesn't fail on style.
 - Allowlist safe commands through permissions rather than skipping permission checks entirely.
-- Let the agent verify its own work: browser automation for UI, tests for logic.
+- Let the agent verify its own work with the tool that fits the project: tests for logic, a browser for web, a simulator or emulator for mobile, a preview for infrastructure. `/verify-change` uses what the project or your computer already has, and asks before installing anything. To choose the tool yourself, name it in your request or in `.agent-kit/verify.md`.
 - Connect real tools through MCP (issue tracker, error monitoring, logs, chat) so the agent works from real data. Review any MCP server before installing it.
 - Parallel sessions (several terminals, git worktrees) speed things up, but only once the basics above are solid.
 

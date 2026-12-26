@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "1.7.1",
+  "kitVersion": "1.8.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-25T12:44:35.338Z",
+  "updatedAt": "2026-12-26T11:01:27.633Z",
   "components": [
     "rules",
     "instructions",
@@ -58,7 +58,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "c27a9422090e43f7feb36902c8fab5b07db32ddb602f6e224709675f67cdc0e8"
+      "installedHash": "1a1e7b8c69686f2b4ef92054b3e80a73dd170d337f771511c07daca60e644e18"
     },
     {
       "path": ".claude/agents/code-simplifier.md",
@@ -148,7 +148,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "b1f5b1e8f177bb6977870378cc05a1d82cf0fde258c00fa575972fe11451ff31"
+      "installedHash": "5ddf7721646ff811d4063d88588d007fe8ba0f06011a2c8e28146cec2af8e75b"
     },
     {
       "path": ".claude/skills/learn/SKILL.md",
@@ -242,7 +242,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "193eb69e6ee994bd70584ae51c351124766b624e5f95c16a7226d7005c95faaa"
+      "installedHash": "f942a87bfb91e8c56ce4e6123e145d26cd24fa7af1d211e29b4352c4b2b29ffe"
     },
     {
       "path": ".agent-kit/plan-template.md",
@@ -262,7 +262,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "3269b79893a6146c6152dfbe0dc79db2b2d03bd97b4414c26cbfe16955ff2353"
+      "installedHash": "65a8b7704f41f31018aeec7723274e83b2d4e83683668fe2131d14e75f0758ff"
     },
     {
       "path": ".agent-kit/agents/code-simplifier.md",
@@ -393,6 +393,9 @@
     ".agent-kit/backup/2026-12-25T12-37-33Z",
     ".agent-kit/backup/2026-12-25T12-40-19Z",
     ".agent-kit/backup/2026-12-25T12-42-53Z",
-    ".agent-kit/backup/2026-12-25T12-44-35Z"
+    ".agent-kit/backup/2026-12-25T12-44-35Z",
+    ".agent-kit/backup/2026-12-26T10-56-32Z",
+    ".agent-kit/backup/2026-12-26T10-59-30Z",
+    ".agent-kit/backup/2026-12-26T11-01-27Z"
   ]
 }

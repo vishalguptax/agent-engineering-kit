@@ -112,7 +112,7 @@
           <h3><code>verify-change</code></h3>
           <p>Prove a change works, fixing and retrying until it passes.</p>
           <dl>
-            <div><dt>What it does</dt><dd>Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause and verifies again, up to 3 attempts, and never weakens tests to get a pass. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.</dd></div>
+            <div><dt>What it does</dt><dd>Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause, reruns only the failed check (up to 3 attempts), then runs everything once more, and never weakens tests to get a pass. It uses the testing tools you already have, and asks before installing one. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.</dd></div>
             <div><dt>When it’s used</dt><dd>Before saying anything is done, or whenever you want proof.</dd></div>
             <div><dt>Example</dt><dd><code>/verify-change</code></dd></div>
             <div><dt>Presets</dt><dd>recommended, full</dd></div>
@@ -211,7 +211,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.7.1</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.8.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

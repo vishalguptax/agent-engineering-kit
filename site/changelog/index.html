@@ -50,11 +50,19 @@
     <main id="main">
     <div class="page-head">
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.7.1</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.8.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-8-0">1.8.0 <span class="date">2026-12-26</span></h2>
+<p>The agent now knows how to check any kind of project, not only APIs, command-line tools, web pages and libraries.</p>
+<ul>
+<li><strong>A way to check each kind of change:</strong> jobs and webhooks, mobile, desktop, data migrations, infrastructure, AI features and hardware too. It uses test data, never production, and only previews infrastructure changes.</li>
+<li><strong>It uses the tools you have.</strong> Your choice comes first, then the project's own tool, then one already on your computer. If there is none, it recommends one in plain words and installs nothing without your yes.</li>
+<li><strong>Cheapest proof first.</strong> Screenshots are only for changes you can see, and the verifier stops once the change is proven.</li>
+<li><strong>Fewer repeated checks.</strong> While fixing a failure, the agent reruns only the check that failed. One full pass still comes last.</li>
+</ul>
 <h2 id="v1-7-1">1.7.1 <span class="date">2026-12-25</span></h2>
 <p>Simpler settings, and fixes from trying the new skills with live agents. Nothing you've set up stops working.</p>
 <ul>
@@ -291,7 +299,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.7.1</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.8.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

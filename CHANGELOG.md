@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.8.0 — 2026-12-26
+
+The agent now knows how to check any kind of project, not only APIs, command-line tools, web pages and libraries.
+
+- **A way to check each kind of change:** jobs and webhooks, mobile, desktop, data migrations, infrastructure, AI features and hardware too. It uses test data, never production, and only previews infrastructure changes.
+- **It uses the tools you have.** Your choice comes first, then the project's own tool, then one already on your computer. If there is none, it recommends one in plain words and installs nothing without your yes.
+- **Cheapest proof first.** Screenshots are only for changes you can see, and the verifier stops once the change is proven.
+- **Fewer repeated checks.** While fixing a failure, the agent reruns only the check that failed. One full pass still comes last.
+
 ## 1.7.1 — 2026-12-25
 
 Simpler settings, and fixes from trying the new skills with live agents. Nothing you've set up stops working.

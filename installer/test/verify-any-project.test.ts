@@ -29,7 +29,7 @@ test("the verifier uses the cheapest proof first, and screenshots only for a cha
 });
 
 test("one full pass is usually enough: visible problems are fixed first, and the verifier stops once the change is proven", () => {
-  assert.match(verifier, /stop once the changed behavior is proven/);
+  assert.match(verifier, /the normal case, one failure case.*stop once all of these are proven/);
   assert.match(verifyChange, /Fix problems you already see before starting it/);
 });
 
@@ -46,16 +46,22 @@ test("the verifier hands back the checks it has no tool for, and verify-change d
 
 test("verify-change picks a tool in a fixed order, and asks only when there is none", () => {
   assertInOrder(verifyChange, ["what I or `.agent-kit/verify.md` say", "what the project already uses", "already installed or connected", "If there is none, ask me once, in plain words"]);
-  assert.match(verifyChange, /I'll check it myself/);
+  assert.match(verifyChange, /what it does, why you recommend it.*I'll check it myself/);
   assert.match(verifyChange, /if you can't ask, report the check as not verified/);
 });
 
-test("verify-change never installs a tool without a yes", () => {
+test("no tool is installed without a yes", () => {
   assert.ok(verifyChange.includes("Never install anything without my yes"));
+  assert.ok(verifier.includes("Never install tools"), "the verifier works on its own, so it needs the rule too");
 });
 
 test("verify-change reruns only the failed check while fixing, then everything once", () => {
   assertInOrder(verifyChange, ["rerun only the check that failed", "3 attempts on the same failure", "run the full verification from step 1 again", "Only a full pass counts"]);
+});
+
+test("verify-change passes on the tool the user named, and keeps a test for an important flow", () => {
+  assert.match(verifyChange, /tell it any tool I named/);
+  assert.match(verifyChange, /important user flow with a lasting test if a suite exists/);
 });
 
 test("verify-change saves the chosen tool with the project's notes", () => {

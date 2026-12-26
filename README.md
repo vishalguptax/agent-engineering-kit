@@ -34,7 +34,7 @@ npx agent-engineering-kit
 It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.7.1
+┌   Agent Engineering Kit  1.8.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
