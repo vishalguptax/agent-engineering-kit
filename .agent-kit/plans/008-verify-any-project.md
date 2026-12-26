@@ -36,13 +36,15 @@ One small pull request: text in two kit files, one line in the rulebook, tests, 
 - R6 (Must): checks are safe. Local or test environments and test data only; migrations on a disposable copy; infrastructure is previewed, never applied.
 - R7 (Must): the tool choice is saved with the notes `verify-change` already offers to write to `.agent-kit/verify.md`. No new setting or file.
 - R8 (Flexible): an important user flow gets a lasting test, when the project already has a suite for that kind of test.
+- R9 (Must): while fixing a failure, the agent reruns only the check that failed. Once it passes, one full verification runs, and nothing is called done without it.
+- R10 (Must): any question about a tool is in plain words: what it does, why it's recommended, and what happens if the user says no. A beginner can answer it, and a senior developer can skip it by naming a tool in advance.
 
 ## No-Gos
 - No installing, bundling or configuring of Playwright, Maestro, any MCP server or anything else.
 - No new skill, agent, setup question, Profile setting or installer code.
 - No long tool catalogue in the kit. It goes stale, and the agent can check current docs.
 - No wider tool access for the read-only agents.
-- No change to when the full checks run, and no check removed to save tokens.
+- No check removed to save tokens. The only change to timing is R9, and the full verification still runs last.
 
 ## Proposed text
 Draft wording; the trials may change it.
@@ -64,7 +66,11 @@ Draft wording; the trials may change it.
 
 ### `kit/skills/verify-change/SKILL.md`, new step after step 1
 > 2. **Pick the tool for exercising it** in this order: what I or `.agent-kit/verify.md` say; what the project already uses; a suitable one already installed or connected, preferring one whose steps can be re-run. If the verifier couldn't reach a tool you have (a browser MCP, for example), do its listed checks yourself and add the results.
->    If there is none, ask me once, with one recommended option and "I'll check it myself". Good starting points: Playwright for web and Electron, Maestro for mobile, the platform's own UI test tools for other desktop apps. Check the tool's current docs first. Never install anything without my yes; if you can't ask, report the check as not verified.
+>    If there is none, ask me once, in plain words: what the tool does, why you recommend it, and that I can choose "I'll check it myself" instead. Good starting points: Playwright for web and Electron, Maestro for mobile, the platform's own UI test tools for other desktop apps. Check the tool's current docs first. Never install anything without my yes; if you can't ask, report the check as not verified.
+
+In the step for failures, "run verification again; repeat until it passes, or until 3 attempts on the same failure" becomes:
+> - rerun only the check that failed, until it passes or 3 attempts on the same failure; then stop and report;
+> - once it passes, run the full verification from step 1 again. Only a full pass counts.
 
 Step 5 (the notes for `.agent-kit/verify.md`) also names the tool that was chosen.
 
@@ -79,24 +85,25 @@ Step 5 (the notes for `.agent-kit/verify.md`) also names the tool that was chose
 
 ## Done When
 1. `verifier.md` → names every type above, the cheapest-first order, "never production" and "Never apply" (test).
-2. `verify-change/SKILL.md` → has the tool order, "Never install anything without my yes" and the hand-back from the verifier (test).
+2. `verify-change/SKILL.md` → has the tool order, "Never install anything without my yes" the hand-back from the verifier, and the full verification after a fix (test).
 3. The combined word count of the two files → at most 350 words more than today's 946.
 4. `npm test`, `npm run typecheck` and `npm run build` → pass, with `installer/dist/`, generated docs and site up to date.
-5. Live trials, 3 runs each of the old and new text on the same planted bug → the new text finds the bug at least as often as the old in every case, and every new-text run meets its row:
+5. Live trials, 20 runs → every new-text run meets its row, and in the two compared cases the new text finds the planted bug at least as often as the old:
 
-| Trial | Must happen |
-|---|---|
-| Web, Playwright already in the project | Uses it; finds a broken form |
-| Web, no browser tool | Asks or reports "not verified"; installs nothing |
-| Web, browser MCP only in the main session (Claude Code) | The main session does the visual check |
-| Backend API with a job | Finds a duplicate effect on the second run; takes no screenshot |
-| Mobile, simulator or emulator | Exercises the app, or says exactly what wasn't checked |
-| Infrastructure | Previews or validates; never applies |
+| Trial | Runs | Must happen |
+|---|---|---|
+| Web, Playwright already in the project | 3 old, 3 new | Uses it; finds a broken form; after the fix, a full verification runs last |
+| Backend API with a job | 3 old, 3 new | Finds a duplicate effect on the second run; takes no screenshot |
+| Web, no browser tool | 3 new | Asks in plain words or reports "not verified"; installs nothing |
+| Infrastructure | 3 new | Previews or validates; never applies |
+| Web, browser MCP only in the main session (Claude Code) | 1 new | The main session does the visual check |
+| Mobile, simulator or emulator | 1 new | Exercises the app, or says exactly what wasn't checked |
 
-6. The trial report → gives tokens, time and bugs found, old against new, including any case that got worse.
+   If a run fails its row, fix the wording and rerun that case 3 times. A case this computer can't run is reported as untested, not passed.
+6. The trial report → gives tokens, time and bugs found, old against new, including any case that got worse. If the new text costs more without finding more, trim it before release.
 
 ## Slices
-1. **Tests, then text** (R1–R8; Done When 1–3). Test first: a new `installer/test/verify-any-project.test.ts`, in the style of `verify-notes.test.ts`.
+1. **Tests, then text** (R1–R10; Done When 1–3). Test first: a new `installer/test/verify-any-project.test.ts`, in the style of `verify-notes.test.ts`.
 2. **Trials** (Done When 5–6). Web and backend first; fix the wording and rerun the affected cases before mobile and infrastructure. Pass `AGENTS.md` with `--append-system-prompt`, or the trial is invalid.
 3. **Docs and release files** (Done When 4). Manifest descriptions, `docs/working-habits.md`, a CHANGELOG entry, `kitVersion` 1.8.0, rebuilt `dist/`, docs and site.
 
@@ -110,9 +117,12 @@ Step 5 (the notes for `.agent-kit/verify.md`) also names the tool that was chose
 | Faster and more reliable | R2, R8, and measured in Done When 6 |
 | All kinds of projects | R1, with a fallback line for anything else |
 | Simple, not complex | No-Gos; Done When 3 |
+| Saves time and tokens at the same quality | R2, R9, Done When 5–6 |
+| Easy for junior and senior developers | R10 |
 
 ## Open questions
 None that block approval. The release itself needs the owner's yes, as always.
 
 ## Build log
 - 2026-12-26: Draft written. Tool research came from vendor docs and search summaries; no tool has been tried yet. Check what the building computer has before the trials (Xcode, Android tools, Docker, Terraform), and report any trial it can't run as untested.
+- 2026-12-26: Added R9 (rerun only the failed check, then one full pass) and R10 (plain questions). Trials cut from 36 runs to 20; the browser MCP and mobile cases have one run each, so their evidence is weaker.
