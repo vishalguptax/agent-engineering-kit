@@ -20,6 +20,7 @@ for (const file of files) {
   const same = (name, re) => { if (one(before, re) !== one(after, re)) say(`${name} was "${one(before, re)}", now "${one(after, re)}"`); };
   same("title", /<title>([^<]*)<\/title>/);
   same("description", /<meta name="description" content="([^"]*)"/);
+  for (const tag of ['href="/favicon.svg"', 'href="/favicon-32.png"', 'rel="apple-touch-icon"', 'rel="manifest"', 'name="theme-color"']) if (before.includes(tag) && !after.includes(tag)) say(`${tag} is gone from the head`);
   if (file === "404.html") continue; // not indexed
   same("og:title", /<meta property="og:title" content="([^"]*)"/);
   same("og:image", /<meta property="og:image" content="([^"]*)"/);
