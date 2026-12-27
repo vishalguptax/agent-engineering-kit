@@ -4,9 +4,7 @@
 export const installCommands = (siteUrl) => [
   { id: "unix", tab: "curl", prompt: "$", note: "On macOS and Linux, and in Git Bash on Windows. No Node.js needed.", parts: [["cmd", "curl"], ["flag", " -fsSL"], ["url", ` ${siteUrl}/install.sh`], ["op", " |"], ["cmd", " bash"]] },
   { id: "windows", tab: "PowerShell", prompt: ">", note: "On Windows. No Node.js needed.", parts: [["cmd", "irm"], ["url", ` ${siteUrl}/install.ps1`], ["op", " |"], ["cmd", " iex"]] },
-  { id: "npm", tab: "npm", prompt: "$", note: "On any system with Node.js 18 or newer.", parts: [["cmd", "npx"], ["url", " dayonekit"]] },
-  { id: "pnpm", tab: "pnpm", prompt: "$", note: "On any system with Node.js 18 or newer and pnpm.", parts: [["cmd", "pnpm"], ["flag", " dlx"], ["url", " dayonekit"]] },
-  { id: "bun", tab: "Bun", prompt: "$", note: "On any system with Bun and Node.js 18 or newer.", parts: [["cmd", "bunx"], ["url", " dayonekit"]] },
+  { id: "npm", tab: "npm", prompt: "$", note: "On any system with Node.js 18 or newer, in pnpm, Yarn and Bun projects too.", parts: [["cmd", "npx"], ["url", " dayonekit"]] },
 ];
 
 /** The tabs and their commands as HTML. The first one shows without scripts; install-tabs.js picks the visitor's system. */
