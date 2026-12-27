@@ -495,20 +495,21 @@ test("the README's sample output shows the current version", () => {
 
 test("the npm package doesn't ship the site or the build script", () => {
   const pkg = JSON.parse(read("package.json"));
-  for (const entry of pkg.files) assert.ok(!/^(site|scripts)\b/.test(entry), entry);
+  for (const entry of pkg.files) assert.ok(!/^(site|website|scripts)\b/.test(entry), entry);
 });
 
-test("the Pages workflow deploys site/ on the right triggers with the right permissions", () => {
+test("the Pages workflow builds, checks and deploys website/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["docs/install-with-an-agent.md", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "website/**", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);
   assert.match(yml, /pages: write/);
   assert.match(yml, /id-token: write/);
   assert.match(yml, /group: pages/);
-  assert.match(yml, /node scripts\/build-site\.mjs/);
-  assert.match(yml, /path: site/);
+  assert.match(yml, /npm run build --prefix website/);
+  assert.match(yml, /node scripts\/check-site\.mjs website\/dist/);
+  assert.match(yml, /path: website\/dist/);
 });
 
 test("IndexNow: the deploy pings with the key that site/<key>.txt serves, only on pushes", () => {

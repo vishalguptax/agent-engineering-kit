@@ -996,7 +996,7 @@ export function renderLlms(pages, data) {
 
 const runs = (bin) => spawnSync(bin, ["--version"], { stdio: "ignore", timeout: 10000 }).status === 0;
 
-function findChrome() {
+export function findChrome() {
   if (process.env.CHROME_PATH) {
     if (runs(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
     warn(`CHROME_PATH=${process.env.CHROME_PATH} doesn't run; looking for Chrome elsewhere`);

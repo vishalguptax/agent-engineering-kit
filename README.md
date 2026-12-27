@@ -13,7 +13,7 @@
 - **A second look.** Separate agents simplify the code and review it for weak tests, hidden errors and security.
 - **It learns.** Correct a mistake once, and the lesson becomes a rule.
 
-**[Website](https://agentengineeringkit.vishalg.in)** · **[Start here](https://agentengineeringkit.vishalg.in/start/)** · **[Guides](https://agentengineeringkit.vishalg.in/guides/)**
+**[Website](https://agentengineeringkit.vishalg.in)** · **[Start here](https://agentengineeringkit.vishalg.in/start/)** · **[Guides](https://agentengineeringkit.vishalg.in/guides/)** · **[Sponsor](https://github.com/sponsors/vishalguptax)**
 
 ## Quick start
 
@@ -38,7 +38,7 @@ It fills in the stack and commands it can detect. For the rest, it ends with one
 It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.9.0
+┌   Agent Engineering Kit  1.9.1
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
@@ -203,6 +203,10 @@ agent-engineering-kit/
 - **Renamed Matt Pocock skills:** Matt's repo changes often. If a skill used by `/feature` gets renamed, update [`kit/skills/feature/SKILL.md`](kit/skills/feature/SKILL.md). `/feature` falls back to §2 of the rulebook if a skill is missing.
 - **Windows:** the installer and the format hook run on Node, so they work as is. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides.
 - **Pre-commit checks have limits:** `.git/hooks` isn't shared by clones (each developer installs it), `git commit --no-verify` skips it, and `checks.conf` runs on every commit, so review changes to it like code. [Run the gate in CI](docs/ci-gate.md) to close those gaps.
+
+## Sponsor
+
+The kit is free and open source. If it saves you time, consider [sponsoring the project](https://github.com/sponsors/vishalguptax). It pays for keeping up with 18 tools that change every month.
 
 ## Credits
 

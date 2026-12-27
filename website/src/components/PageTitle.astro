@@ -1,0 +1,10 @@
+---
+import { pages } from "../generated/pages.json";
+
+const { title } = Astro.locals.starlightRoute.entry.data;
+const page = pages.find((p) => p.path === Astro.url.pathname.replace(/^\/404\/?$/, "/404.html"));
+---
+
+{page?.crumb && <p class="crumb" set:html={page.crumb} />}
+<h1 id="_top">{title}</h1>
+{page?.intro && <p class="lead" set:html={page.intro} />}

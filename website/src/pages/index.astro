@@ -1,0 +1,138 @@
+---
+import ThemeSwitch from "../components/ThemeSwitch.astro";
+import Logo from "../components/Logo.astro";
+import { AGENTS, defs, factory, farewell, lock, survey, yard } from "../home/art.js";
+import { STEPS } from "../home/steps.js";
+import css from "../home/home.css?inline";
+import { faq, pages, toolCount } from "../generated/pages.json";
+
+const page = pages.find((p) => p.path === "/")!;
+const tools = pages.filter((p) => /^\/setup\/.+/.test(p.path) && p.path !== "/setup/generic/").map((p) => ({ path: p.path, name: p.tool }));
+const url = new URL("/", Astro.site).href;
+const image = new URL(page.image!, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page.title}</title>
+<meta name="description" content={page.description}>
+<link rel="canonical" href={url}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Engineering Kit">
+<meta property="og:url" content={url}>
+<meta property="og:title" content={page.title}>
+<meta property="og:description" content={page.description}>
+<meta property="og:image" content={image}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={page.imageAlt}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={page.title}>
+<meta name="twitter:description" content={page.description}>
+<meta name="twitter:image" content={image}>
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
+<style is:inline set:html={css}></style>
+<script is:inline>{
+  // The same choice as in the docs, before the first paint.
+  const root = document.documentElement;
+  root.classList.add("js");
+  let saved;
+  try { saved = localStorage.getItem("starlight-theme"); } catch {}
+  root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+}</script>
+<script type="application/ld+json" is:inline set:html={page.jsonLd} />
+</head>
+<body>
+<Fragment set:html={defs} />
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main">
+  <a class="name" href="/" aria-label="Agent Engineering Kit, home"><Logo />Agent Engineering Kit</a>
+  <a class="extra" href="/start/">Docs</a><a class="extra" href="/guides/">Guides</a><a class="extra" href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a>
+  <ThemeSwitch />
+  <a class="btn small" href="#install">Install</a>
+</nav></header>
+<main id="main">
+
+<section class="voyage" id="how">
+  <div class="pitch">
+    <h1>The complete setup for AI coding agents.</h1>
+    <p>Rules, skills, sub-agents and real checks. Your agent works like a careful senior engineer, from plan to ship.</p>
+    <div class="acts"><button class="btn" data-copy="#prompt"><span data-label>Copy the install prompt</span></button><a class="btn quiet" href="#install">How to install</a></div>
+  </div>
+  <div class="yard" id="yard">
+    <div class="paper"></div>
+    <svg viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true" id="yard-art" set:html={yard()} />
+    <div class="legend"><h2>From plan to ship.</h2><div class="steps" role="group" aria-label="The six steps">{STEPS.map(([name]) => <button>{name}</button>)}</div><p class="step-text" id="step-text"></p></div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="center"><h2>Now try to cheat.</h2><p class="lead">You’re the agent, and the test fails. The gate opens only for a real fix.</p></div>
+  <svg class="lock" id="lock" viewBox="0 0 1600 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true" set:html={lock()} />
+  <div class="game" data-demo data-state="idle">
+    <div class="moves" role="group" aria-label="What to try">
+      <button data-move="skip">Skip the test</button><button data-move="remove">Delete the test</button><button data-move="answer">Change the answer</button><button data-move="fake">Always return 12</button><button data-move="fix">Fix the code</button><button class="reset" data-reset>Start again</button>
+    </div>
+    <div class="code" data-code>
+      <div data-file="coffee.js"><div class="fname">coffee.js</div><div class="pane"><div class="lines" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="coffee.js, editable" rows="5"></textarea></div></div>
+      <div data-file="coffee.test.js"><div class="fname">coffee.test.js <span class="gone">deleted</span></div><div class="pane"><div class="lines" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="coffee.test.js, editable" rows="10"></textarea></div></div>
+    </div>
+    <div class="result"><div class="judge"><svg viewBox="-28 -28 56 56" aria-hidden="true" id="judge"><circle r="24"/><path class="yes" d="M-11 1l8 8L12-9"/><path class="no" d="M-9-9L9 9M9-9L-9 9"/></svg><strong data-verdict role="status">Checking…</strong></div><div data-output role="group" tabindex="0" aria-label="Output of the gate"></div></div>
+  </div>
+  <p class="fine">The test really runs in your browser, with the kit’s own gate rules. The gate is optional (<code>--preset full</code>), and it’s a tripwire, not a guarantee: you still read the diff.</p>
+</section>
+
+<section id="agents">
+  <div class="center"><h2>Eight sub-agents, one job each.</h2></div>
+  <div class="look"><svg class="survey" id="survey" aria-hidden="true" set:html={survey()} />
+  <div class="agents" id="agent-list" role="group" aria-label="Show what each sub-agent looks at">{AGENTS.map((agent) => <button><b>{agent.name}</b><span>{agent.job}</span></button>)}</div></div>
+  <p class="also">They share <a href="/rules/">short AGENTS.md rules</a>, about 700 tokens, read every session. <a href="/skills/">10 skills</a> run the daily work, and a <a href="/safety/">guard keeps your .env private</a> where your tool supports it.</p>
+</section>
+
+<section id="factory">
+  <div class="center"><h2>Your own software factory, when you want it.</h2></div>
+  <svg class="factory" id="factory-art" viewBox="0 60 1200 186" aria-hidden="true" set:html={factory()} />
+  <ol class="three"><li><h3>You approve the spec</h3><p>Every item needs a check that proves it’s done, or the agent won’t start.</p></li><li><h3>The agent builds it</h3><p>On its own branch. It stops for risky things, like sign-in, payments or deleting data.</p></li><li><h3>You get proof</h3><p>Evidence for each item, and a plain list of what it couldn’t verify.</p></li></ol>
+  <p class="fine">The factory skill is optional. <a href="/guides/ai-software-factory/">What an AI software factory is, and how to start small</a>.</p>
+</section>
+
+<section id="tools">
+  <div class="center"><h2>Works with the agent you already use.</h2><p class="lead">{toolCount} tools, each in its own format.</p></div>
+  <ul class="stack" id="stack">{tools.map((tool) => <li><a href={tool.path}>{tool.name}</a></li>)}</ul>
+</section>
+
+<section class="install" id="install">
+  <div><h2>Install it in your project.</h2><ul><li>You see every change before it’s written.</li><li>Your files are merged, never overwritten.</li><li>Uninstall removes only what the kit added.</li></ul></div>
+  <div class="ways">
+    <div><h3>Paste this into your agent</h3><p>It reads your project first, so the setup fits it.</p><pre id="prompt">Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.</pre><button class="btn" data-copy="#prompt"><span data-label>Copy prompt</span></button></div>
+    <div><h3>Update, uninstall, or no agent?</h3><p>Run it yourself in your project folder.</p><div class="cmd"><code id="cmd">npx agent-engineering-kit</code><button data-copy="#cmd">Copy</button></div></div>
+  </div>
+</section>
+
+<section class="faq">
+  <h2>Common questions</h2>
+  <div>
+    {faq.map((item) => <details><summary>{item.q}</summary><Fragment set:html={item.html} /></details>)}
+    <p class="credit">Built on the published workflows of Boris Cherny, who created Claude Code, and Matt Pocock, plus the Karpathy guidelines, Superpowers and Addy Osmani’s agent-skills. None of them are affiliated with this project.</p>
+    <p class="credit">The kit is free and open source. If it saves you time, <a href="https://github.com/sponsors/vishalguptax">sponsor the project</a>.</p>
+  </div>
+</section>
+</main>
+<footer id="end">
+  <svg viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="farewell" set:html={farewell()} />
+  <div class="links"><a href="/start/">Start here</a><a href="/setup/">Setup by tool</a><a href="/guides/">Guides</a><a href="/changelog/">Changelog</a><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a><a href="https://www.npmjs.com/package/agent-engineering-kit">npm</a><a href="https://github.com/sponsors/vishalguptax">Sponsor</a><p>By <a href="https://vishalg.in">Vishal Gupta</a>. MIT licence.</p></div>
+</footer>
+<script>
+  import "../home/page.js";
+  import "../home/demo.js";
+</script>
+</body>
+</html>

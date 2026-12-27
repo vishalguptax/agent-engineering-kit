@@ -84,7 +84,21 @@ Tools are data. Only a new *format* needs code.
 
 ## Change the website
 
-The website lives in `site/`; [`site/DESIGN.md`](site/DESIGN.md) is its design system. Check every change in a real browser in light mode, dark mode and at phone width.
+The website is an [Astro](https://astro.build) and [Starlight](https://starlight.astro.build) project in `website/`, with its own packages. It needs Node.js 22.23 or newer, and Chrome for the share images.
+
+```sh
+cd website
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # writes website/dist
+node ../scripts/check-site.mjs dist
+```
+
+- The homepage is `website/src/pages/index.astro`, with its drawings in `website/src/home/art.js`.
+- The text of every other page is in `site/`, `docs/` and `scripts/site-content.json`; `website/scripts/prepare.mjs` reads it, and Starlight lays it out.
+- `node scripts/pictures.mjs --all` redraws the share images, the icons and the README banners.
+
+Check every change in a real browser in light mode, dark mode and at phone width. Lighthouse must stay at 100 in every category.
 
 ## Releasing
 

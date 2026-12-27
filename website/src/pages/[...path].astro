@@ -1,0 +1,38 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { pages } from "../generated/pages.json";
+
+export function getStaticPaths() {
+  return pages.filter((page) => page.path !== "/" && page.path !== "/404.html").map((page) => ({ params: { path: page.path.slice(1, -1) }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const image = new URL(page.image, Astro.site).href;
+const meta = (property: string, content: string) => ({ tag: "meta" as const, attrs: { property, content } });
+---
+
+<StarlightPage
+  frontmatter={{
+    title: page.heading,
+    description: page.description,
+    tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 },
+    prev: false,
+    next: false,
+    head: [
+      { tag: "title", content: page.title },
+      meta("og:title", page.title),
+      meta("og:type", "website"),
+      meta("og:image", image),
+      meta("og:image:width", "1200"),
+      meta("og:image:height", "630"),
+      meta("og:image:alt", page.imageAlt),
+      { tag: "meta", attrs: { name: "twitter:image", content: image } },
+      { tag: "script", attrs: { type: "application/ld+json" }, content: page.jsonLd },
+    ],
+  }}
+  headings={page.headings}
+>
+  <Fragment set:html={page.body} />
+</StarlightPage>
+
+<script src="../components/page.ts"></script>

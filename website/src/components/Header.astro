@@ -1,0 +1,22 @@
+---
+import Search from "virtual:starlight/components/Search";
+import Logo from "./Logo.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+const at = Astro.url.pathname;
+const links = [
+  ["/start/", "Docs", !/^\/(guides|changelog)\//.test(at)],
+  ["/guides/", "Guides", at.startsWith("/guides/")],
+  ["https://github.com/vishalguptax/agent-engineering-kit", "GitHub", false],
+] as const;
+---
+
+<div class="bar">
+  <a class="brand" href="/" aria-label="Agent Engineering Kit, home"><Logo /><span>Agent Engineering Kit</span></a>
+  <div class="find"><Search /></div>
+  <nav aria-label="Main">
+    {links.map(([href, label, current]) => <a href={href} aria-current={current ? "true" : undefined}>{label}</a>)}
+  </nav>
+  <ThemeSwitch />
+  <a class="go" href="/install/">Install</a>
+</div>
