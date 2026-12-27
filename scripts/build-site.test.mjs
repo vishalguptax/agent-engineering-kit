@@ -481,6 +481,12 @@ test("/install.sh is the repository's own install.sh, and every page shows the s
   for (const file of ["install.sh", "README.md", "docs/start-here.md", "docs/how-it-works.md", "docs/manual-install.md", "site/index.html", "site/install/index.html", "website/src/pages/index.astro"]) assert.ok(read(file).includes(command), file);
 });
 
+test("/install.ps1 is the repository's own install.ps1, and every page shows the same command for it", () => {
+  assert.equal(read("site/install.ps1"), read("install.ps1"));
+  const command = "irm https://dayonekit.vishalg.in/install.ps1 | iex";
+  for (const file of ["install.ps1", "README.md", "docs/start-here.md", "docs/install-with-an-agent.md", "docs/manual-install.md", "site/index.html", "site/install/index.html", "website/src/pages/index.astro"]) assert.ok(read(file).includes(command), file);
+});
+
 test("the npm package doesn't ship the site or the build script", () => {
   const pkg = JSON.parse(read("package.json"));
   for (const entry of pkg.files) assert.ok(!/^(site|website|scripts)\b/.test(entry), entry);
@@ -488,7 +494,7 @@ test("the npm package doesn't ship the site or the build script", () => {
 
 test("the Pages workflow builds, checks and deploys website/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["docs/install-with-an-agent.md", "install.sh", "website/**", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "install.sh", "install.ps1", "website/**", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);

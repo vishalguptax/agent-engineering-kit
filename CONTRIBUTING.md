@@ -107,7 +107,7 @@ The repo root is the npm package; `files` in the root `package.json` limits it t
 2. Check the contents with `npm pack --dry-run`, and try the tarball: `npx ./dayonekit-<version>.tgz --target /tmp/try --dry-run`.
 3. Merge to `main`. CI runs the tests, builds the programs `install.sh` downloads and tries them on macOS, Linux and Windows, then creates the GitHub release and publishes to npm.
 
-The programs for computers without Node come from `npm run standalone` inside `installer/`, and `npm run smoke-standalone -- standalone linux-x64` tries one. After changing `install.sh`, run `node scripts/build-site.mjs --offline`: the website serves a copy.
+The programs for computers without Node come from `npm run standalone` inside `installer/`, and `npm run smoke-standalone -- standalone linux-x64` tries one. After changing `install.sh` or `install.ps1`, run `node scripts/build-site.mjs --offline`: the website serves copies.
 
 ## Pull requests
 

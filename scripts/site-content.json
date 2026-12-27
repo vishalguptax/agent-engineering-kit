@@ -287,7 +287,7 @@
         },
         {
           "q": "Does it work on Windows?",
-          "a": "The installer and the format hook run on Node, so they work as is, though Windows hasn't been tested by hand yet. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides."
+          "a": "Yes. In PowerShell, run `irm https://dayonekit.vishalg.in/install.ps1 | iex`, or `npx dayonekit` with Node.js. The checks, and the hooks on a computer without Node.js, are POSIX `sh` scripts, which Git for Windows provides."
         }
       ]
     },

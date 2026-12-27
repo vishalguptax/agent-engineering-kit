@@ -29,13 +29,19 @@ Your agent reads the project first, so the setup **fits it**: what it does, its 
 
 ### Without an agent, to update, or in CI
 
-The prompt uses this installer, and you can run it yourself. In your project's folder, on macOS, Linux or Git Bash on Windows:
+The prompt uses this installer, and you can run it yourself. In your project's folder, on macOS, Linux or Git Bash:
 
 ```sh
 curl -fsSL https://dayonekit.vishalg.in/install.sh | bash
 ```
 
-It needs nothing else: [the script](install.sh) downloads one program (about 50 MB), checks its SHA-256, puts it in `~/.dayonekit` and starts the setup. If you have [Node.js](https://nodejs.org) 18 or newer, this does the same without the download:
+On Windows, in PowerShell:
+
+```powershell
+irm https://dayonekit.vishalg.in/install.ps1 | iex
+```
+
+They need nothing else: the script ([install.sh](install.sh) or [install.ps1](install.ps1)) downloads one program (about 50 MB), checks its SHA-256, puts it in `~/.dayonekit` and starts the setup. If you have [Node.js](https://nodejs.org) 18 or newer, this does the same without the download:
 
 ```sh
 npx dayonekit
@@ -168,6 +174,7 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 dayonekit/
 ├── kit/          what gets installed: rules, AGENTS.md block, agents, skills, hook, checks
 ├── install.sh    installs without Node.js: downloads, checks and starts the installer
+├── install.ps1   the same, for PowerShell on Windows
 ├── installer/    the installer (terminal setup and CLI); built code in installer/dist
 ├── docs/         documentation about the kit and the installer
 └── site/         the website, built by scripts/build-site.mjs and deployed to GitHub Pages
@@ -188,10 +195,10 @@ dayonekit/
 
 ## Notes
 
-- **`npx` downloads only the installer and the kit** (about 120 kB, no dependencies). `install.sh` downloads a program that carries its own runtime, which is why it's bigger and needs no Node.js.
+- **`npx` downloads only the installer and the kit** (about 120 kB, no dependencies). `install.sh` and `install.ps1` download a program that carries its own runtime, which is why it's bigger and needs no Node.js.
 - **The installer needs nothing extra.** It doesn't install Matt Pocock's skills or run any plugin command; the final screen gives you the commands to paste. Once running, it makes no network calls.
 - **Renamed Matt Pocock skills:** Matt's repo changes often. If a skill used by `/feature` gets renamed, update [`kit/skills/feature/SKILL.md`](kit/skills/feature/SKILL.md). `/feature` falls back to §2 of the rulebook if a skill is missing.
-- **Windows:** the installer and the hooks run on Node, or on the DayOneKit program from `install.sh` (in Git Bash), so they work as is. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides.
+- **Windows:** the installer and the hooks run on Node, or on the DayOneKit program from `install.ps1` (PowerShell) or `install.sh` (Git Bash). The checks, and the hooks on a computer without Node.js, are POSIX `sh` scripts, which Git for Windows provides.
 - **Pre-commit checks have limits:** `.git/hooks` isn't shared by clones (each developer installs it), `git commit --no-verify` skips it, and `checks.conf` runs on every commit, so review changes to it like code. [Run the gate in CI](docs/ci-gate.md) to close those gaps.
 
 ## Sponsor

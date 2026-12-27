@@ -58,6 +58,6 @@ writeFileSync(path.join(PUBLIC, "sitemap.xml"), renderSitemap(PAGES));
 writeFileSync(path.join(PUBLIC, "robots.txt"), renderRobots());
 writeFileSync(path.join(PUBLIC, "llms.txt"), renderLlms(PAGES, data));
 writeFileSync(path.join(PUBLIC, "install.md"), agentInstructions(read("docs/install-with-an-agent.md")));
-cpSync(path.join(ROOT, "install.sh"), path.join(PUBLIC, "install.sh"));
+for (const script of ["install.sh", "install.ps1"]) cpSync(path.join(ROOT, script), path.join(PUBLIC, script));
 for (const file of ["CNAME", ".nojekyll", "site.webmanifest", "79c2001290f5ea7fb79977088a7dfa3a.txt"]) cpSync(path.join(ROOT, "site", file), path.join(PUBLIC, file));
 console.log(`prepared ${pages.length} pages, version ${data.version}`);

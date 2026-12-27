@@ -21,7 +21,7 @@ Run these inside `installer/`:
 - `installer/src/cli.ts` (flags) and `installer/src/wizard.ts` (quick setup + guided steps): the front ends
 - `installer/src/tools/profiles.ts`: per-tool profiles; `installer/src/render/`: per-tool format renderers
 - `installer/kit.manifest.json`: every component and preset
-- `install.sh`: installs without Node; downloads the program that `installer/scripts/build-standalone.ts` builds
+- `install.sh`, `install.ps1` (PowerShell): install without Node; download the program that `installer/scripts/build-standalone.ts` builds
 - `installer/test/`: node:test tests and fixtures
 - `docs/`: user docs (`components.md` and `supported-tools.md` are generated)
 - `website/`: the website (Astro and Starlight; homepage drawings in `website/src/home/`). Never add its packages to the installer
@@ -34,7 +34,7 @@ Run these inside `installer/`:
 
 ## Do / Don't (learned from past mistakes)
 - Do update `installer/kit.manifest.json` when adding or removing a kit file; add `globalRewrites` for project-relative paths.
-- Do commit a rebuilt `installer/dist/` and regenerated docs (tests fail if they're stale), and the rebuilt site after changing `CHANGELOG.md`, `install.sh`, `kit/`, the manifest or the version (`node scripts/build-site.mjs --offline`).
+- Do commit a rebuilt `installer/dist/` and regenerated docs (tests fail if they're stale), and the rebuilt site after changing `CHANGELOG.md`, `install.sh`, `install.ps1`, `kit/`, the manifest or the version (`node scripts/build-site.mjs --offline`).
 - Don't add runtime dependencies without opening an issue first.
 - Do write the test first for any logic change, and add a security test for any new file operation.
 
