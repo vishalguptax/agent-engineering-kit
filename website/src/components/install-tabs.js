@@ -1,4 +1,4 @@
-// The install commands: tabs by system, opened on the visitor's own, with a copy button each.
+// The install commands: tabs by tool, opened on the one for the visitor's system, with a copy button each.
 const system = /Win/.test(navigator.userAgentData?.platform ?? navigator.platform) ? "windows" : "unix";
 
 for (const shell of document.querySelectorAll(".shell")) {

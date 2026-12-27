@@ -478,9 +478,9 @@ test("the README's picture of the setup exists and is described", () => {
 
 test("the site serves the repository's own install scripts, and every page shows the same commands for them", () => {
   const commands = installCommands(SITE_URL).map(({ parts }) => parts.map(([, text]) => text).join(""));
-  assert.deepEqual(commands, ["curl -fsSL https://dayonekit.vishalg.in/install.sh | bash", "irm https://dayonekit.vishalg.in/install.ps1 | iex", "npx dayonekit"]);
+  assert.deepEqual(commands, ["curl -fsSL https://dayonekit.vishalg.in/install.sh | bash", "irm https://dayonekit.vishalg.in/install.ps1 | iex", "npx dayonekit", "pnpm dlx dayonekit", "bunx dayonekit"]);
   const text = (file) => read(file).replace(/<[^>]+>/g, "");
-  for (const file of ["README.md", "docs/start-here.md", "docs/manual-install.md", "site/index.html", "site/install/index.html"]) for (const command of commands) assert.ok(text(file).includes(command), `${file}: ${command}`);
+  for (const file of ["README.md", "docs/start-here.md", "docs/manual-install.md", "site/index.html", "site/install/index.html"]) for (const command of file === "site/install/index.html" ? commands : commands.slice(0, 3)) assert.ok(text(file).includes(command), `${file}: ${command}`);
   for (const [i, script] of ["install.sh", "install.ps1"].entries()) {
     assert.equal(read(`site/${script}`), read(script));
     assert.ok(read(script).includes(commands[i]), script);
@@ -491,7 +491,7 @@ test("the site serves the repository's own install scripts, and every page shows
 test("the install tabs work without scripts and with a screen reader: one open panel, each tied to its tab", () => {
   const html = installTabs(SITE_URL);
   const tabs = [...html.matchAll(/role="tab" id="([^"]+)"[^>]* aria-controls="([^"]+)" aria-selected="(true|false)"/g)];
-  assert.equal(tabs.length, 3);
+  assert.equal(tabs.length, 5);
   for (const [i, [, id, panel, selected]] of tabs.entries()) {
     assert.match(html, new RegExp(`role="tabpanel" id="${panel}" aria-labelledby="${id}"${i === 0 ? ">" : " hidden>"}`));
     assert.equal(selected, String(i === 0));
