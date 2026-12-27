@@ -3,6 +3,7 @@ import { eolOf } from "./json-edit.js";
 /** How the kit's markers are written: `<!-- … -->` for Markdown, `# …` for ignore files and shell scripts. */
 export type CommentStyle = "html" | "hash";
 
+/** The project's old name, kept on purpose: it's how the installer finds its block in files it wrote before the rename. */
 const MARKER_NAME = "agent-engineering-kit";
 
 export function markersFor(style: CommentStyle): { start: string; end: string } {

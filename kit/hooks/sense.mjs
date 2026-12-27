@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent Engineering Kit — sense hook (continuous checks).
+// DayOneKit — sense hook (continuous checks).
 // After the agent edits a file, runs the [fast] checks (sh .agent-kit/check.sh --fast <file>) and sends only the
 // failures back to the agent, trimmed. Runs only when the Harness Profile asks for continuous checking
 // (.agent-kit/harness.conf: "verification: continuous", or "mode: strict"); a passing check prints nothing.
@@ -8,7 +8,14 @@
 // It never blocks the agent: whatever happens, it exits 0.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { devNull } from "node:os";
 import path from "node:path";
+
+/** This runtime, for running another script: on a computer without Node that's the DayOneKit program (see run.sh). */
+const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file", `--tsconfig-override=${devNull}`] : [process.execPath];
+
+/** The project's own checks must not inherit the switch run.sh sets for this script. */
+const { BUN_BE_BUN: _, ...CHECK_ENV } = process.env;
 
 const MAX_LINES = 40;
 const CHECK_TIMEOUT_MS = 100_000;
@@ -58,7 +65,7 @@ function main() {
   const root = projectRoot(tool.root(payload));
   if (!root || !existsSync(path.join(root, ".agent-kit/check.sh"))) return;
   if (process.argv.includes("--format") && existsSync(path.join(root, ".agent-kit/format.mjs"))) {
-    spawnSync(process.execPath, [path.join(root, ".agent-kit/format.mjs"), "--from", from], { cwd: root, input: raw, stdio: ["pipe", "ignore", "ignore"], timeout: 30_000 });
+    spawnSync(RUNTIME[0], [...RUNTIME.slice(1), path.join(root, ".agent-kit/format.mjs"), "--from", from], { cwd: root, input: raw, stdio: ["pipe", "ignore", "ignore"], timeout: 30_000 });
   }
   if (!wantsContinuousChecks(root)) return;
 
@@ -66,7 +73,7 @@ function main() {
   const relative = typeof edited === "string" && edited !== "" ? insideRoot(root, edited) : undefined;
   if (relative === null) return;
   const files = relative === undefined ? [] : [relative.startsWith("-") ? `./${relative}` : relative];
-  const check = spawnSync("sh", [".agent-kit/check.sh", "--fast", ...files], { cwd: root, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
+  const check = spawnSync("sh", [".agent-kit/check.sh", "--fast", ...files], { cwd: root, env: CHECK_ENV, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
   if (check.error || check.status === null || check.status > 1) {
     const why = check.status === null || check.error?.code === "ETIMEDOUT" ? `they took longer than ${CHECK_TIMEOUT_MS / 1000} s` : check.error?.code ?? `check.sh exited ${check.status}`;
     warn(`couldn't run the [fast] checks (${why}), so this edit wasn't checked.`);
@@ -126,7 +133,7 @@ function insideRoot(root, file) {
 
 /** One line on stderr: tools show it to the user or in their logs, never to the agent as an instruction. */
 function warn(message) {
-  process.stderr.write(`Agent Engineering Kit sense hook ${message}\n`);
+  process.stderr.write(`DayOneKit sense hook ${message}\n`);
 }
 
 /** The header plus the output, at most MAX_LINES lines in all. */

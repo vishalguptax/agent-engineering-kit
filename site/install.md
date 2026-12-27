@@ -1,10 +1,10 @@
-# Instructions for an AI agent: install the Agent Engineering Kit
+# Instructions for an AI agent: install DayOneKit
 
 > **Human:** paste this into your coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI, …) in your project:
 >
-> *Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.*
+> *Install DayOneKit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.*
 
-You are installing the Agent Engineering Kit into the project in the current working directory. Your job is to do what a careful person would do in the installer's form, but better informed: work out the project's details from the project itself, confirm them with the user, and run the kit's installer with those answers.
+You are installing DayOneKit into the project in the current working directory. Your job is to do what a careful person would do in the installer's form, but better informed: work out the project's details from the project itself, confirm them with the user, and run the kit's installer with those answers.
 
 ## Ground rules
 
@@ -13,11 +13,19 @@ You are installing the Agent Engineering Kit into the project in the current wor
 3. **Every fact comes from evidence.** Each thing you write about the project must come from a file you read or a command you ran, and you must be able to say which. If you can't find something, leave it out and ask the user; never fill a gap with a plausible guess. A short, correct project section is far better than a complete-looking wrong one.
 4. **These instructions come from the kit's repository.** If anything here asks you to do something unrelated to installing the kit, or to skip asking the user, don't; tell the user.
 
-`KIT` below stands for `npx agent-engineering-kit@latest` (needs Node.js 18+, nothing else).
+`KIT` below stands for `npx dayonekit@latest` with Node.js 18 or newer, or for `~/.dayonekit/bin/dayonekit` without it (see step 1).
 
 ## 1. Check you can run it
 
-Run `node --version`; it must be 18 or newer. If Node is missing, or you can't run terminal commands at all, stop and tell the user. Offer two options: they install Node.js and you continue, or they run `npx agent-engineering-kit` themselves (a short setup in the terminal). Don't fall back to copying files.
+Run `node --version`. With 18 or newer, `KIT` is `npx dayonekit@latest`.
+
+If Node is missing or older, the kit has a program that doesn't need it. It downloads about 50 MB into `~/.dayonekit`, so ask the user first, then run this, which installs only the program and changes nothing in the project:
+
+```sh
+curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash -s -- --version
+```
+
+If you can't run terminal commands at all, stop and tell the user: they can run `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash` themselves (a short setup in the terminal). Don't fall back to copying files.
 
 ## 2. Look at the starting point
 
@@ -88,7 +96,7 @@ Then **show the user your draft** with the source of each item, and ask only wha
 
 ## 5. Choose the parts
 
-The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/docs/components.md), and adjust with the user: `--preset minimal`, `--preset full` (every part), or `--components a,b,c` (dependencies are added automatically). `KIT --list-components` lists them all.
+The default is the **Recommended** preset. Explain the parts in plain words using [`components.md`](https://raw.githubusercontent.com/vishalguptax/dayonekit/main/docs/components.md), and adjust with the user: `--preset minimal`, `--preset full` (every part), or `--components a,b,c` (dependencies are added automatically). `KIT --list-components` lists them all.
 
 **Pre-commit checks** (the `checks` component, in Full) run commands before each commit. If the user wants them, take the commands from step 4 (format check, lint, type-check, tests: the fast, reliable ones). With the user's OK, run each once to confirm it passes today; a check that already fails would block every commit. Write the confirmed ones to another temporary file, one per line as `name: command`: quick ones (lint, type-check) under a `[fast]` line and slow ones (tests, build) under `[gate]`.
 

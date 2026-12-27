@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent Engineering Kit — stop-gate hook.
+// DayOneKit — stop-gate hook.
 // When the agent is about to finish, runs `sh .agent-kit/check.sh` and, if it fails, tells the agent to keep going
 // with the failure summary. Gives up (and says so loudly) after 3 blocks in a row, so it can never loop forever.
 // Only checks when the working tree changed since the last result, or the agent committed since the last stop, so a
@@ -10,6 +10,9 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
+/** The project's own checks must not inherit the switch run.sh sets for this script. */
+const { BUN_BE_BUN: _, ...CHECK_ENV } = process.env;
 
 const MAX_BLOCKS = 3;
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
@@ -112,12 +115,12 @@ function gate(tool, payload, root, fingerprint, store) {
   // Without a place to keep count, the tool's own "already continued" flag is the loop guard.
   if (!store.writable && tool.isContinuation(payload)) return;
 
-  const check = spawnSync("sh", [".agent-kit/check.sh"], { cwd: root, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
+  const check = spawnSync("sh", [".agent-kit/check.sh"], { cwd: root, env: CHECK_ENV, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
   if (check.error || check.status === null) {
     // Allow the stop (a hook must never trap the agent), but don't let it pass as verified.
     const why = check.error?.code === "ETIMEDOUT" || check.status === null ? `they took longer than ${CHECK_TIMEOUT_MS / 1000} s` : `${check.error?.code ?? "unknown error"}`;
     warn(`couldn't run the project's checks (${why}), so this stop was allowed and the work is NOT verified.`);
-    if (tool.gaveUp) print(tool.gaveUp(`Agent Engineering Kit stop-gate couldn't run the project's checks (${why}). Tell the user the work is NOT verified.`));
+    if (tool.gaveUp) print(tool.gaveUp(`DayOneKit stop-gate couldn't run the project's checks (${why}). Tell the user the work is NOT verified.`));
     return;
   }
   if (check.status === 0 && /^nothing was checked: /m.test(check.stdout)) {
@@ -125,7 +128,7 @@ function gate(tool, payload, root, fingerprint, store) {
     const message = check.stdout.trim();
     if (state.result !== "unchecked") {
       warn(`${message}. This work is NOT verified by the gate.`);
-      if (tool.gaveUp) print(tool.gaveUp(`Agent Engineering Kit stop-gate: ${message}. This work is NOT verified by the gate.`));
+      if (tool.gaveUp) print(tool.gaveUp(`DayOneKit stop-gate: ${message}. This work is NOT verified by the gate.`));
     }
     store.write({ fingerprint, result: "unchecked", blocks: 0 });
     return;
@@ -138,7 +141,7 @@ function gate(tool, payload, root, fingerprint, store) {
   const summary = trim(`${check.stdout}${check.stderr}`);
   if (blocks > MAX_BLOCKS) {
     store.write({ fingerprint, result: "gave-up", blocks: 0 });
-    if (tool.gaveUp) print(tool.gaveUp(`Agent Engineering Kit stop-gate: the project's checks still fail after ${MAX_BLOCKS} attempts, so this stop was allowed. Tell the user the work is NOT verified:\n${summary}`));
+    if (tool.gaveUp) print(tool.gaveUp(`DayOneKit stop-gate: the project's checks still fail after ${MAX_BLOCKS} attempts, so this stop was allowed. Tell the user the work is NOT verified:\n${summary}`));
     return;
   }
   // Without a saved count, the tool's own "already continued" flag is what stops a loop.
@@ -282,7 +285,7 @@ function isPresent(file) {
 
 /** One line on stderr: tools show it to the user or in their logs, never to the agent as an instruction. */
 function warn(message) {
-  process.stderr.write(`Agent Engineering Kit stop-gate ${message}\n`);
+  process.stderr.write(`DayOneKit stop-gate ${message}\n`);
 }
 
 function trim(output) {

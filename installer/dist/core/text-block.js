@@ -1,4 +1,5 @@
 import { eolOf } from "./json-edit.js";
+/** The project's old name, kept on purpose: it's how the installer finds its block in files it wrote before the rename. */
 const MARKER_NAME = "agent-engineering-kit";
 export function markersFor(style) {
     return style === "html"

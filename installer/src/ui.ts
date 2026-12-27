@@ -1,4 +1,5 @@
 import { emitKeypressEvents } from "node:readline";
+import { palette, TAGLINE } from "./brand.js";
 import { createPrompter, InputEndedError } from "./terminal.js";
 
 /**
@@ -21,7 +22,7 @@ export interface UI {
   text(question: string, initial?: string): Promise<string>;
   /** Several lines; an empty line finishes. `help` explains what to type. */
   lines(question: string, initial: string, help: string[]): Promise<string>;
-  /** The closing box. */
+  /** The closing summary. */
   outro(title: string, lines: string[]): void;
   close(): void;
 }
@@ -63,7 +64,7 @@ export function createUI(input: NodeJS.ReadableStream, output: NodeJS.WritableSt
   const tin = input as TerminalIn;
   const tout = output as TerminalOut;
   const interactive = Boolean(tin.isTTY && tout.isTTY && typeof tin.setRawMode === "function" && env.TERM !== "dumb" && !env.CI);
-  return interactive ? interactiveUI(tin, tout, !("NO_COLOR" in env)) : plainUI(input, output);
+  return interactive ? interactiveUI(tin, tout, env) : plainUI(input, output);
 }
 
 // ---------- plain: numbered prompts, exactly what scripts and the scenario tests read ----------
@@ -152,9 +153,15 @@ interface Key {
   ctrl?: boolean;
 }
 
-function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean): UI {
-  const paint = (code: string) => (text: string) => (useColor ? `${ESC}${code}m${text}${ESC}0m` : text);
-  const c = { dim: paint("2"), bold: paint("1"), cyan: paint("36"), green: paint("32"), yellow: paint("33"), red: paint("31"), inverse: paint("7") };
+/** Marks a line of the closing summary as something to copy. */
+const COMMAND_INDENT = "      ";
+
+/** Narrower than this, the logo and the text beside it would be cut. */
+const LOGO_MIN_WIDTH = 64;
+
+function interactiveUI(input: TerminalIn, output: TerminalOut, env: NodeJS.ProcessEnv): UI {
+  const useColor = !("NO_COLOR" in env);
+  const c = palette(env, useColor);
   // Some terminals (and pseudo-terminals) report 0 for an unknown size.
   const width = () => Math.max(40, (output.columns || 80) - 1);
   const height = () => Math.max(12, output.rows || 24);
@@ -180,6 +187,9 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
   const gutter = (lines: string[]) => lines.map((line) => `${bar}  ${line}`);
   /** Plain text for the gutter, wrapped (not cut) so nothing is lost; continuation lines keep the indent. */
   const wrapped = (lines: string[]) => lines.flatMap((line) => wrap(line, width() - 3));
+
+  /** "Stack:   TypeScript" with a quiet label, so the values stand out. */
+  const labelled = (line: string) => line.replace(/^([A-Z][A-Za-z ]*:)(\s{2,})/, (_, label: string, gap: string) => `${c.dim(label)}${gap}`);
 
   // One queue for every key, from the start: keys typed before a prompt is ready are never lost.
   emitKeypressEvents(input);
@@ -226,7 +236,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
     try {
       return await nextKey();
     } catch (error) {
-      if (error instanceof CancelledError) settle([...heading(c.red("■"), question, (t) => t), ...gutter([c.dim("Cancelled")]), bar]);
+      if (error instanceof CancelledError) settle([...heading(c.bad("■"), question, (t) => t), ...gutter([c.dim("Cancelled")]), bar]);
       throw error;
     }
   };
@@ -237,10 +247,10 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
 
   const ask = async <T>(question: string, render: () => string[], onKey: (key: Key) => T | undefined, answer: (value: T) => string): Promise<T> => {
     for (;;) {
-      draw([...heading(c.cyan(S.active), question, c.bold), ...gutter(render())]);
+      draw([...heading(c.accent(S.active), question, c.bold), ...gutter(render())]);
       const value = onKey(await keyFor(question));
       if (value !== undefined) {
-        settle([...heading(c.green(S.done), question, (t) => t), ...gutter(wrapped([answer(value)]).map(c.dim)), bar]);
+        settle([...heading(c.good(S.done), question, (t) => t), ...gutter(wrapped([answer(value)]).map(c.dim)), bar]);
         return value;
       }
     }
@@ -252,7 +262,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
     for (;;) {
       const placeholder = line === "" && done.length === 0 && initial ? c.dim(initial.split("\n")[0] + (initial.includes("\n") ? " …" : "")) : "";
       draw([
-        ...heading(c.cyan(S.active), question, c.bold),
+        ...heading(c.accent(S.active), question, c.bold),
         ...gutter([...help.map(c.dim), ...done, `${line}${placeholder}${c.inverse(" ")}`]),
         `${c.dim(S.end)}  ${c.dim(multiline ? "enter adds a line · empty line finishes · esc cancels" : "enter to accept · esc cancels")}`,
       ]);
@@ -264,7 +274,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
           continue;
         }
         const value = multiline ? (done.length > 0 ? done.join("\n") : initial) : line === "" ? initial : line;
-        settle([...heading(c.green(S.done), question, (t) => t), ...gutter(value === "" ? [c.dim("(none)")] : wrapped(value.split("\n")).map(c.dim)), bar]);
+        settle([...heading(c.good(S.done), question, (t) => t), ...gutter(value === "" ? [c.dim("(none)")] : wrapped(value.split("\n")).map(c.dim)), bar]);
         return value;
       }
       if (key.name === "backspace") line = line.slice(0, -1);
@@ -274,18 +284,26 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
   };
 
   return {
-    intro: (version) => write([`${c.dim(S.start)}  ${c.inverse(" Agent Engineering Kit ")} ${c.dim(version)}`, bar]),
-    section: (title, lines = []) => write([`${c.green(S.done)}  ${title.replace(/:$/, "")}`, ...gutter(wrapped(lines)), bar]),
+    intro(version) {
+      // install.sh has already shown the logo and opened the gutter.
+      if (env.DAYONEKIT_INTRO === "shown") return;
+      if (width() >= LOGO_MIN_WIDTH) {
+        const beside: Record<number, string> = { 1: `${c.bold("DayOneKit")}  ${c.dim(version)}`, 2: TAGLINE, 4: c.dim("Rules, skills, agents and real checks, in any project") };
+        write(["", ...c.logo.map((row, i) => `  ${row}    ${beside[i] ?? ""}`.trimEnd()), ""]);
+      }
+      write([`${c.dim(S.start)}  ${c.bold("DayOneKit setup")}  ${c.dim(version)}`, bar]);
+    },
+    section: (title, lines = []) => write([`${c.good(S.done)}  ${title.replace(/:$/, "")}`, ...gutter(wrapped(lines).map(labelled)), bar]),
     log(lines) {
       const shown = trimBlank(lines);
       if (shown.length > 0) write(gutter(wrapped(shown)));
     },
-    warn: (text) => write([`${c.yellow(S.warn)}  ${c.yellow(text)}`, bar]),
+    warn: (text) => write([`${c.caution(S.warn)}  ${c.caution(text)}`, bar]),
     select(question, choices, { initial = 0 } = {}) {
       let index = initial;
       return ask(
         question,
-        () => [...choices.map((choice, i) => (i === index ? `${c.cyan(S.on)} ${choice.label}${choice.hint ? c.dim(`  ${choice.hint}`) : ""}` : c.dim(`${S.off} ${choice.label}`))), c.dim("↑↓ move · enter select")],
+        () => [...choices.map((choice, i) => (i === index ? `${c.accent(S.on)} ${choice.label}${choice.hint ? c.dim(`  ${choice.hint}`) : ""}` : c.dim(`${S.off} ${choice.label}`))), c.dim("↑↓ move · enter select")],
         (key) => {
           if (key.name === "up" || key.name === "k") index = (index - 1 + choices.length) % choices.length;
           else if (key.name === "down" || key.name === "j") index = (index + 1) % choices.length;
@@ -307,9 +325,9 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
           const rows: { text: string; item?: number }[] = [];
           spec.items.forEach((item, i) => {
             if (item.group && item.group !== spec.items[i - 1]?.group) rows.push({ text: c.dim(item.group) });
-            const box = selected.includes(item.id) ? c.green(S.checked) : c.dim(S.unchecked);
+            const box = selected.includes(item.id) ? c.good(S.checked) : c.dim(S.unchecked);
             const note = c.dim(`${item.description ? "" : item.hint ?? ""}${spec.annotate?.(item.id, selected) ?? ""}`);
-            rows.push({ text: i === cursor ? `${c.cyan(S.pointer)} ${box} ${c.bold(item.label)}${note}` : `  ${box} ${item.label}${note}`, item: i });
+            rows.push({ text: i === cursor ? `${c.accent(S.pointer)} ${box} ${c.bold(item.label)}${note}` : `  ${box} ${item.label}${note}`, item: i });
           });
           const at = rows.findIndex((row) => row.item === cursor);
           const top = Math.min(Math.max(0, at - Math.floor(window / 2)), Math.max(0, rows.length - window));
@@ -318,7 +336,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
           const below = top + window < rows.length ? [c.dim(`  ↓ ${rows.length - top - window} more`)] : [];
           const focused = spec.items[cursor];
           const about = [focused.description ?? "", ...spec.explain(focused.id).slice(1, 2).map((line) => line.trim())].filter(Boolean).flatMap((line) => wrap(line, width() - 7)).slice(0, 3).map((line) => c.dim(`  ${line}`));
-          return [...above, ...shown, ...below, "", ...about, ...(message ? [c.yellow(message)] : []), c.dim(`↑↓ move · space toggle · enter continue · ${selected.length} selected`)];
+          return [...above, ...shown, ...below, "", ...about, ...(message ? [c.caution(message)] : []), c.dim(`↑↓ move · space toggle · enter continue · ${selected.length} selected`)];
         },
         (key) => {
           message = "";
@@ -342,7 +360,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
       let yes = initial;
       return ask(
         question,
-        () => [`${yes ? `${c.cyan(S.on)} Yes` : c.dim(`${S.off} Yes`)}  ${yes ? c.dim(`${S.off} No`) : `${c.cyan(S.on)} No`}`, c.dim("←→ or y/n · enter select")],
+        () => [`${yes ? `${c.accent(S.on)} Yes` : c.dim(`${S.off} Yes`)}  ${yes ? c.dim(`${S.off} No`) : `${c.accent(S.on)} No`}`, c.dim("←→ or y/n · enter select")],
         (key) => {
           if (["left", "right", "up", "down", "tab"].includes(key.name ?? "")) yes = !yes;
           else if (key.name === "y") yes = true;
@@ -359,18 +377,13 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
       // "  - Restart Claude Code:  /plugin install x" → the command on its own line, so it's easy to copy.
       const split = trimBlank(all).flatMap((line) => {
         const step = line.match(/^(\s*- .*?):  (\S.*)$/);
-        return step ? [step[1], `      ${step[2]}`] : [line];
+        return step ? [step[1], `${COMMAND_INDENT}${step[2]}`] : [line];
       });
-      const longest = Math.max(title.length + 4, ...split.map((l) => l.length));
-      const inner = Math.min(width() - 4, longest);
-      const lines = split.flatMap((line) => wrap(line, inner));
-      write([
-        `${c.dim(S.end)}`,
-        "",
-        c.green(`╭─ ${title} ${"─".repeat(Math.max(0, inner - title.length - 1))}╮`),
-        ...lines.map((line) => `${c.green("│")} ${/^ {6}\S/.test(line) ? c.cyan(line.padEnd(inner)) : line.padEnd(inner)} ${c.green("│")}`),
-        c.green(`╰${"─".repeat(inner + 2)}╯`),
-      ]);
+      const isCommand = (line: string) => line.startsWith(COMMAND_INDENT);
+      const lines = split.flatMap((line) => (isCommand(line) ? [line] : wrap(line, width() - 3)));
+      const styled = (line: string) => (isCommand(line) ? c.accent(line) : /^Next steps\b/.test(line) ? c.bold(line) : line);
+      // People copy these commands: no border or gutter around them, and no line break inside (the terminal wraps them itself).
+      output.write(`${[`${c.dim(S.end)}  ${c.good("✓")} ${c.bold(title)}`, "", ...lines.map((line) => (line === "" ? "" : `   ${styled(line)}`)), ""].join("\n")}\n`);
     },
     close() {
       input.off("keypress", onKey);

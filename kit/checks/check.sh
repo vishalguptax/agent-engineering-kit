@@ -1,5 +1,5 @@
 #!/bin/sh
-# Agent Engineering Kit — project checks, for any AI tool (and humans).
+# DayOneKit — project checks, for any AI tool (and humans).
 # Runs the commands in .agent-kit/checks.conf, refuses changes to files listed in .agent-kit/protected, and runs
 # .agent-kit/anti-cheat.sh when it is installed.
 #
@@ -174,10 +174,10 @@ gate_changed() {
   failed=1
 }
 if [ -n "$base" ]; then
-  for file in check.sh anti-cheat.sh stop-gate.mjs checks.conf anti-cheat.allow; do
+  for file in check.sh anti-cheat.sh stop-gate.mjs run.sh checks.conf anti-cheat.allow; do
     if from_ref ".agent-kit/$file" "$tmp/theirs"; then
       cmp -s "$tmp/theirs" ".agent-kit/$file" || gate_changed ".agent-kit/$file" "it differs from $base_ref; if you didn't change it, merge $base_ref first"
-    elif [ -e ".agent-kit/$file" ] && [ "$file" != anti-cheat.sh ] && [ "$file" != stop-gate.mjs ]; then
+    elif [ -e ".agent-kit/$file" ] && [ "$file" != anti-cheat.sh ] && [ "$file" != stop-gate.mjs ] && [ "$file" != run.sh ]; then
       gate_changed ".agent-kit/$file" "it isn't in $base_ref"
     fi
   done

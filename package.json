@@ -1,20 +1,20 @@
 {
-  "name": "agent-engineering-kit",
-  "version": "1.9.1",
-  "description": "Make AI coding agents (Claude Code, Codex, Cursor, Copilot, Gemini CLI and more) ship clean, maintainable code. A safe terminal installer for rules, agents, skills and hooks, for any project.",
+  "name": "dayonekit",
+  "version": "2.0.0",
+  "description": "One shared setup for every AI coding agent on your team (Claude Code, Codex, Cursor, Copilot, Gemini CLI and more): rules, agents, skills and hooks, with a safe terminal installer for any project.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vishalguptax/agent-engineering-kit.git"
+    "url": "git+https://github.com/vishalguptax/dayonekit.git"
   },
   "homepage": "https://agentengineeringkit.vishalg.in",
   "bugs": {
-    "url": "https://github.com/vishalguptax/agent-engineering-kit/issues"
+    "url": "https://github.com/vishalguptax/dayonekit/issues"
   },
   "funding": "https://github.com/sponsors/vishalguptax",
   "type": "module",
   "bin": {
-    "agent-engineering-kit": "installer/dist/index.js"
+    "dayonekit": "installer/dist/index.js"
   },
   "files": [
     "installer/dist",
@@ -26,6 +26,8 @@
   },
   "keywords": [
     "agents-md",
+    "agentic-engineering",
+    "harness-engineering",
     "ai-agents",
     "coding-agent",
     "claude-code",

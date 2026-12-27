@@ -1,6 +1,6 @@
-# Agent Engineering Kit
+# DayOneKit
 
-> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (`npx agent-engineering-kit`) puts it into any project in the format of each of 18 AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.
+> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (`npx dayonekit`) puts it into any project in the format of each of 18 AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.
 
 The installer writes nothing until you confirm, can show every change first, merges AGENTS.md, CLAUDE.md and settings files instead of overwriting them, backs up files it changes, records what it did, and can update or uninstall cleanly. The always-on rules in AGENTS.md cost about 700 tokens per session; the full rulebook is reference that skills and agents open one section at a time.
 
@@ -52,6 +52,6 @@ The installer writes nothing until you confirm, can show every change first, mer
 
 ## Links
 
-- [GitHub repository](https://github.com/vishalguptax/agent-engineering-kit): source, issues, docs (MIT)
-- [npm package](https://www.npmjs.com/package/agent-engineering-kit): `npx agent-engineering-kit`
+- [GitHub repository](https://github.com/vishalguptax/dayonekit): source, issues, docs (MIT)
+- [npm package](https://www.npmjs.com/package/dayonekit): `npx dayonekit`
 - [Install with your AI agent](https://agentengineeringkit.vishalg.in/install.md): the instructions an agent follows to install the kit

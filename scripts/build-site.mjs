@@ -24,12 +24,12 @@ import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
 const LIVE_FILE = path.join(ROOT, "scripts", "live-numbers.json");
-const REPO = "vishalguptax/agent-engineering-kit";
-const PACKAGE = "agent-engineering-kit";
+const REPO = "vishalguptax/dayonekit";
+const PACKAGE = "dayonekit";
 const GITHUB = `https://github.com/${REPO}`;
 const NPM = `https://www.npmjs.com/package/${PACKAGE}`;
 export const SITE_URL = "https://agentengineeringkit.vishalg.in";
-const INSTALL_PROMPT = `Install the Agent Engineering Kit in this project. Read and follow ${SITE_URL}/install.md and ask me before anything that changes my files.`;
+const INSTALL_PROMPT = `Install DayOneKit in this project. Read and follow ${SITE_URL}/install.md and ask me before anything that changes my files.`;
 const AUTHOR = { "@type": "Person", name: "Vishal Gupta", url: "https://vishalg.in" };
 
 // ---------- per-tool setup pages ----------
@@ -380,10 +380,10 @@ function structuredData(page, data) {
     return {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: "Agent Engineering Kit", url: `${SITE_URL}/`, inLanguage: "en", publisher: AUTHOR },
+        { "@type": "WebSite", name: "DayOneKit", url: `${SITE_URL}/`, inLanguage: "en", publisher: AUTHOR },
         {
           "@type": "SoftwareApplication",
-          name: "Agent Engineering Kit",
+          name: "DayOneKit",
           description: page.description,
           url: `${SITE_URL}/`,
           applicationCategory: "DeveloperApplication",
@@ -432,7 +432,7 @@ export function renderHead(page, data) {
     lines.push(
       `<link rel="canonical" href="${url}">`,
       `<meta property="og:type" content="website">`,
-      `<meta property="og:site_name" content="Agent Engineering Kit">`,
+      `<meta property="og:site_name" content="DayOneKit">`,
       `<meta property="og:url" content="${url}">`,
       `<meta property="og:title" content="${escapeHtml(page.title)}">`,
       `<meta property="og:description" content="${escapeHtml(page.description)}">`,
@@ -474,7 +474,7 @@ function navLink(href, label, { current = false, wide = false } = {}) {
 function renderHeader(page) {
   return `
   <header class="top w">
-    <a class="brand" href="/" aria-label="Agent Engineering Kit, home">${iconSvg("tick")}<span>Agent Engineering Kit</span></a>
+    <a class="brand" href="/" aria-label="DayOneKit, home">${iconSvg("tick")}<span>DayOneKit</span></a>
     <nav aria-label="Main">
       ${navLink("/start/", "Docs", { current: inDocs(page) })}
       ${navLink("/guides/", "Guides", { current: page.path.startsWith("/guides/") })}
@@ -743,7 +743,7 @@ function setupBody(id, data, page) {
   const name = setupName(tool);
   const { lead, heading, excerpts, use } = SETUP_KEYWORDS[id];
   const notes = [...(tool.warnings ?? []).map((w) => `If your project has ${w.ifExists.join(" or ")}, the installer warns you: “${w.message}”`), ...(tool.nextSteps ?? [])];
-  const command = id === "generic" ? "npx agent-engineering-kit" : `npx agent-engineering-kit --target . --tools ${id} --dry-run`;
+  const command = id === "generic" ? "npx dayonekit" : `npx dayonekit --target . --tools ${id} --dry-run`;
   return `
     <div class="page-head">
       <p class="crumb"><a href="/setup/">Setup by tool</a></p>
@@ -838,8 +838,10 @@ function installPanel() {
           </ul>
         </div>
         <div class="way" data-way="run" hidden>
-          <p>To update, uninstall, or install without an agent. Needs Node.js 18 or newer.</p>
-          <div class="row line"><code>npx agent-engineering-kit</code><button class="copy" type="button">Copy command</button></div>
+          <p>To update, uninstall, or install without an agent. On macOS, Linux or Git Bash:</p>
+          <div class="row line"><code>curl -fsSL ${SITE_URL}/install.sh | bash</code><button class="copy" type="button">Copy command</button></div>
+          <p>With Node.js 18 or newer:</p>
+          <div class="row line"><code>npx dayonekit</code><button class="copy" type="button">Copy command</button></div>
           <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
         </div>
       </div>
@@ -972,7 +974,7 @@ export function renderRobots() {
 
 export function renderLlms(pages, data) {
   const lines = [
-    "# Agent Engineering Kit",
+    "# DayOneKit",
     "",
     `> An open-source (MIT) kit of rules, sub-agents, skills and hooks that gives AI coding agents the workflow of a careful senior engineer: plan first, make small changes, verify with evidence, simplify and review. A safe installer (\`npx ${PACKAGE}\`) puts it into any project in the format of each of ${data.toolCount} AI coding tools (Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI and more), or any agent that reads AGENTS.md.`,
     "",
@@ -1052,7 +1054,7 @@ function ogHtml(page) {
     fieldHeight: 250,
     css: `.brand{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600}.brand svg{width:46px}
 h1{position:absolute;left:72px;top:158px;max-width:940px;font-size:${page.ogTitle.length > 44 ? 72 : 84}px}`,
-    body: `<div class="brand">${iconSvg("tick")}Agent Engineering Kit</div><h1>${escapeHtml(page.ogTitle)}</h1>`,
+    body: `<div class="brand">${iconSvg("tick")}DayOneKit</div><h1>${escapeHtml(page.ogTitle)}</h1>`,
   });
 }
 
@@ -1066,7 +1068,7 @@ function bannerHtml(dark) {
     css: `.field{left:auto;right:0;width:1980px;height:462px}
 .brand{position:absolute;left:150px;top:112px;display:flex;align-items:center;gap:30px;font-size:58px;font-weight:600}.brand svg{width:92px}
 h1{position:absolute;left:150px;top:240px;font-size:132px}`,
-    body: `<div class="brand">${iconSvg("tick")}Agent Engineering Kit</div><h1>The complete setup<br>for AI coding agents.</h1>`,
+    body: `<div class="brand">${iconSvg("tick")}DayOneKit</div><h1>One shared setup<br>for every AI coding agent.</h1>`,
   });
 }
 
@@ -1130,6 +1132,7 @@ async function main() {
     writeFileSync(file, renderPage(readFileSync(file, "utf8"), page, data));
   }
   writeFileSync(path.join(SITE, "sitemap.xml"), renderSitemap(PAGES));
+  copyFileSync(path.join(ROOT, "install.sh"), path.join(SITE, "install.sh"));
   writeFileSync(path.join(SITE, "install.md"), agentInstructions(readFileSync(path.join(ROOT, "docs/install-with-an-agent.md"), "utf8")));
   writeFileSync(path.join(SITE, "robots.txt"), renderRobots());
   writeFileSync(path.join(SITE, "llms.txt"), renderLlms(PAGES, data));

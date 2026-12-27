@@ -8,6 +8,7 @@ on:
     paths:
       - "website/**"
       - "site/**"
+      - "install.sh"
       - "scripts/build-site.mjs"
       - "scripts/site-content.json"
       - ".github/workflows/pages.yml"

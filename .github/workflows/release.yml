@@ -1,7 +1,7 @@
 name: CI and release
 
-# Every push and PR runs the tests. A push to main whose package.json version isn't on npm yet
-# also publishes it, then tags the commit and creates a GitHub release from the CHANGELOG.
+# Every push and PR runs the tests, and builds and tries the standalone programs. A push to main whose version isn't
+# released yet also tags the commit, creates a GitHub release from the CHANGELOG and publishes to npm.
 # Pushes that don't bump the version only run the tests.
 on:
   push:
@@ -32,23 +32,86 @@ jobs:
         if: matrix.node == 22
         run: node installer/dist/index.js --target . --dry-run | tee plan.txt && grep -q "^Nothing to change" plan.txt
 
-  release:
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # The programs install.sh downloads, for computers without Node: built once, then tried on each system.
+  standalone:
     runs-on: ubuntu-latest
-    concurrency: release # never two publishes at once
-    permissions:
-      contents: write # tag and GitHub release
-      id-token: write # npm Trusted Publishing (OIDC), no stored token
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: installer/package-lock.json
+      - run: npm ci --prefix installer
+      - run: npm run standalone --prefix installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: installer/standalone/
+          compression-level: 0
+          retention-days: 7
 
+  try-standalone:
+    needs: standalone
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, system: linux-x64 }
+          - { runner: ubuntu-24.04-arm, system: linux-arm64 }
+          - { runner: macos-latest, system: darwin-arm64 }
+          - { runner: macos-15-intel, system: darwin-x64 }
+          - { runner: windows-latest, system: windows-x64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: installer/package-lock.json
+      - run: npm ci --prefix installer
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          path: installer/standalone
+      - name: Install, hooks and uninstall without Node
+        run: npm run smoke-standalone --prefix installer -- standalone ${{ matrix.system }}
+      - name: install.sh in a terminal
+        if: runner.os != 'Windows'
+        run: python3 installer/scripts/smoke-terminal.py installer/standalone "$(node -p "require('./package.json').version")"
+      - name: install.sh with options, answering its question
+        if: runner.os != 'Windows'
+        run: python3 installer/scripts/smoke-terminal.py installer/standalone "$(node -p "require('./package.json').version")" --target .
+        env:
+          NO_COLOR: 1
+      - name: install.sh in Git Bash
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          export DAYONEKIT_VERSION=$(node -p "require('./package.json').version") DAYONEKIT_DOWNLOAD_URL="file:///$(cygpath -m "$PWD")/installer/standalone" DAYONEKIT_HOME="$RUNNER_TEMP/kit"
+          bash -s -- --version < install.sh
+      - name: install.sh on Alpine
+        if: matrix.system == 'linux-x64'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          docker run --rm -v "$PWD:/repo:ro" -e DAYONEKIT_VERSION="$version" -e DAYONEKIT_DOWNLOAD_URL=file:///repo/installer/standalone alpine:3 \
+            sh -c 'apk add -q curl libstdc++ && sh -s -- --version < /repo/install.sh'
+
+  # The GitHub release and npm don't wait for each other: a problem with one doesn't hold back the other.
+  release:
+    needs: [test, try-standalone]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: release # never two at once
+    permissions:
+      contents: write # tag and GitHub release
+    steps:
+      - uses: actions/checkout@v4
       - name: Is this version new?
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./package.json').version")
           kit=$(node -p "require('./installer/kit.manifest.json').kitVersion")
@@ -57,30 +120,56 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if npm view "agent-engineering-kit@$version" version >/dev/null 2>&1; then
-            echo "$version is already on npm; nothing to publish."
-            echo "publish=false" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released; nothing to do."
+            echo "isNew=false" >> "$GITHUB_OUTPUT"
           else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "isNew=true" >> "$GITHUB_OUTPUT"
           fi
-
-      # Trusted Publishing needs npm >= 11.5.1.
-      - if: steps.version.outputs.publish == 'true'
-        run: npm install -g npm@latest
-
-      - if: steps.version.outputs.publish == 'true'
-        run: npm ci --prefix installer
-
-      # prepublishOnly rebuilds dist/, regenerates the docs and runs the tests before uploading.
-      - if: steps.version.outputs.publish == 'true'
-        name: Publish to npm
-        run: npm publish
-
-      - if: steps.version.outputs.publish == 'true'
-        name: Tag and create the GitHub release
+      - if: steps.version.outputs.isNew == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          path: standalone
+      - if: steps.version.outputs.isNew == 'true'
+        name: Tag and create the GitHub release, with the programs install.sh downloads
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           awk -v v="$VERSION" '$0 ~ "^## " v " " {found=1; next} found && /^## / {exit} found' CHANGELOG.md > notes.md
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md standalone/*.gz standalone/SHA256SUMS
+
+  npm:
+    needs: [test, try-standalone]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: npm # never two publishes at once
+    permissions:
+      contents: read
+      id-token: write # npm Trusted Publishing (OIDC), no stored token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Is this version new on npm?
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "dayonekit@$version" version >/dev/null 2>&1; then
+            echo "$version is already on npm; nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Trusted Publishing needs npm >= 11.5.1.
+      - if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@latest
+      - if: steps.version.outputs.publish == 'true'
+        run: npm ci --prefix installer
+      # prepublishOnly rebuilds dist/, regenerates the docs and runs the tests before uploading.
+      - if: steps.version.outputs.publish == 'true'
+        name: Publish to npm
+        run: npm publish

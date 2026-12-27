@@ -160,3 +160,8 @@ test("sense ignores a cost line from an older Profile", { skip: !isPosix }, () =
   assert.equal(stderr, "");
   assert.ok(json, "the failing check is reported");
 });
+
+test("sense: the project's checks don't inherit the switch run.sh sets for the hook", { skip: !isPosix }, () => {
+  const dir = project('[fast]\nlint: echo "switch=[$BUN_BE_BUN]"; exit 1\n');
+  assert.match(sense(dir, "claude", claudeEdit(dir), [], { BUN_BE_BUN: "1" }).json.hookSpecificOutput.additionalContext, /switch=\[\]/);
+});

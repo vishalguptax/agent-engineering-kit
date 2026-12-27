@@ -271,3 +271,8 @@ test("security: Antigravity's gate checks the workspace, not a repo the agent's 
   assert.equal(result.json?.decision, "continue", "the workspace's failing checks gate the stop");
   assert.ok(!existsSync(path.join(other, ".agent-kit/ran.log")), "the other repo's checks never ran");
 });
+
+test("stop-gate: the project's checks don't inherit the switch run.sh sets for the hook", { skip: !isPosix }, () => {
+  const dir = project('test: echo "switch=[$BUN_BE_BUN]"; exit 1\n');
+  assert.match(stop(dir, "claude", {}, { BUN_BE_BUN: "1" }).json.reason, /switch=\[\]/);
+});

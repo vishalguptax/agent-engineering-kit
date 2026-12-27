@@ -3,12 +3,12 @@ import { CONFLICT_CHOICES } from "./core/plan.js";
 import { isToolId, TOOL_PROFILES } from "./tools/profiles.js";
 /** The help text; presets come from the manifest, so new ones show up here without an edit. */
 export function usage(presets) {
-    return `Agent Engineering Kit installer
+    return `DayOneKit installer
 
 Usage:
-  npx agent-engineering-kit                    Quick setup in this folder: see what it found, then install
-  npx agent-engineering-kit --terminal         Every choice, step by step
-  npx agent-engineering-kit [options]          Scriptable, no prompts with --yes
+  npx dayonekit                    Quick setup in this folder: see what it found, then install
+  npx dayonekit --terminal         Every choice, step by step
+  npx dayonekit [options]          Scriptable, no prompts with --yes
 
 Options:
   --target <path>          Install into this project folder
@@ -31,6 +31,7 @@ Options:
                            components, project info, checks and the Harness Profile
   --list-tools             Show the supported AI tools and what each one gets
   --list-components        Show every component and preset
+  --version                Show the version
   --help                   Show this help`;
 }
 export function parseCliArgs(argv) {
@@ -53,6 +54,7 @@ export function parseCliArgs(argv) {
             "no-open": { type: "boolean", default: false },
             terminal: { type: "boolean", default: false },
             help: { type: "boolean", default: false },
+            version: { type: "boolean", default: false },
             "list-tools": { type: "boolean", default: false },
             "list-components": { type: "boolean", default: false },
         },
@@ -81,6 +83,7 @@ export function parseCliArgs(argv) {
         checksFile: values.checks,
         isTerminal: values.terminal,
         isHelp: values.help,
+        isVersion: values.version,
         isListTools: values["list-tools"],
         isListComponents: values["list-components"],
     };

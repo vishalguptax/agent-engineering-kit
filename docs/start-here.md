@@ -17,9 +17,9 @@ Not sure? Install the kit and describe what you want. For bigger tasks, the agen
 
 ## Your first 10 minutes
 
-You need [Node.js](https://nodejs.org) 18 or newer, and an AI coding tool such as Claude Code, Cursor or Codex.
+You need an AI coding tool such as Claude Code, Cursor or Codex.
 
-1. **Install.** Open a terminal in your project's folder, run `npx agent-engineering-kit`, and press Enter. It shows what it will add first, and you can undo it at any time.
+1. **Install.** Open a terminal in your project's folder, run `npx dayonekit` (or, without Node.js, `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash`), and press Enter. It shows what it will add first, and you can undo it at any time.
 2. **Restart your AI tool**, so that it reads the new files.
 3. **Ask for something small,** in your own words:
    ```text
@@ -49,10 +49,10 @@ That's all you need. You don't have to learn commands: describe the task, and th
 
 ## New project
 
-1. In an empty folder, run `git init`, then `npx agent-engineering-kit`.
+1. In an empty folder, run `git init`, then `npx dayonekit`.
 2. Tell your agent: *"Start a new project: a booking page for my salon."*
 3. It asks up to 3 questions (what comes first, which stack, where it runs). Then it builds a small app that runs, with one passing test.
-4. Run `npx agent-engineering-kit` again and choose **Update**. If you installed the checks, it offers the commands your new project now has.
+4. Run `npx dayonekit` again and choose **Update**. If you installed the checks, it offers the commands your new project now has.
 
 ## Existing project
 
@@ -64,7 +64,7 @@ Paste the [install prompt](install-with-an-agent.md) into your agent. It reads t
 | A feature | *"Add CSV export"* | `feature`: questions, a plan you approve, then build, test and review |
 | A new module | *"Add a billing module"* | `feature`, copying the structure of your existing modules |
 
-**Left for you:** read the project section in `AGENTS.md`. If you ran `npx agent-engineering-kit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the project-conventions skill to complete the project section of AGENTS.md from this project's files."*
+**Left for you:** read the project section in `AGENTS.md`. If you ran `npx dayonekit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the project-conventions skill to complete the project section of AGENTS.md from this project's files."*
 
 ## Examples by language
 
@@ -95,7 +95,7 @@ Run them yourself at any time with `sh .agent-kit/check.sh`.
   test: go test ./...
   ```
   A section runs inside its folder, and only when something there changed. If `apps/web` uses `packages/ui`, write `[gate apps/web packages/ui]` so that a change in either one tests the web app.
-- **Instructions per package.** Run `npx agent-engineering-kit` inside a package. It adds a short `AGENTS.md` for that package, without a second copy of the rules.
+- **Instructions per package.** Run `npx dayonekit` inside a package. It adds a short `AGENTS.md` for that package, without a second copy of the rules.
 - **Teams.** Everyone shares the root rules. Each team owns its package's `AGENTS.md` and its sections in `checks.conf`; use `CODEOWNERS` to ask for their review.
 - **A package that needs its own rules** can have a separate install: choose **Install a separate kit here**. Some tools only read hooks from the root, so prefer one install.
 
@@ -106,7 +106,7 @@ Run them yourself at any time with `sh .agent-kit/check.sh`.
 Install the kit in each one. Each repository keeps its own settings, so different stacks don't get in each other's way. To give them the same setup, use the same command in each:
 
 ```bash
-npx agent-engineering-kit --target . --preset recommended --tools claude-code,cursor
+npx dayonekit --target . --preset recommended --tools claude-code,cursor
 ```
 
 For a change that spans repositories, make one plan per repository, and start with the one the others depend on.
@@ -127,7 +127,7 @@ Move up one piece of work at a time. A higher level isn't better; it only makes 
 
 ### Level 4: hand over the spec
 
-1. Add the **factory** part (`npx agent-engineering-kit`, then **Customize…**).
+1. Add the **factory** part (`npx dayonekit`, then **Customize…**).
 2. Agree on a plan as usual. Every "Done When" item needs a check that can fail.
 3. Say: *"Use the factory skill for plan 012, and open a pull request."*
 

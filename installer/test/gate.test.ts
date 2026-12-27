@@ -348,3 +348,19 @@ test("a changed submodule runs its folder's checks", { skip }, () => {
   git(path.join(dir, "libs/s"), "commit", "-qam", "bump");
   assert.match(check(dir).stdout, /check sub FAILED/);
 });
+
+test("security: --base reports edits to the hook scripts that run the gate; adding run.sh is fine", { skip }, () => {
+  const dir = repo({ ".agent-kit/checks.conf": "test: true\n", "a.txt": "1\n" });
+  git(dir, "switch", "-qc", "change");
+  copyFileSync(kitFile("hooks/run.sh"), path.join(dir, ".agent-kit/run.sh"));
+  commit(dir, "add run.sh");
+  assert.equal(check(dir, "--base", "main").status, 0, check(dir, "--base", "main").stdout);
+  git(dir, "switch", "-qc", "next");
+  for (const file of ["run.sh", "stop-gate.mjs"]) {
+    write(dir, `.agent-kit/${file}`, file === "run.sh" ? "exit 0\n" : "process.exit(0);\n");
+    commit(dir, `switch off ${file}`);
+    const result = check(dir, "--base", "change");
+    assert.equal(result.status, 1);
+    assert.ok(result.stdout.includes(`gate file changed: .agent-kit/${file} `), result.stdout);
+  }
+});

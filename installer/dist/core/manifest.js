@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { embeddedAsset } from "./assets.js";
 /** installer/ (this file lives in installer/src/core or installer/dist/core). */
 export const INSTALLER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** The installable kit content: <repo>/kit. Its files are read live at runtime, so edits show up immediately. */
@@ -8,6 +9,8 @@ export const KIT_ROOT = path.join(path.dirname(INSTALLER_ROOT), "kit");
 /** Component categories, in the order the installer and docs show them. */
 export const CATEGORIES = ["Rules", "Project instructions", "Agents", "Workflows/Skills", "Hooks & Safety"];
 const SUGGEST_SIGNALS = ["frontend"];
+/** Installed beside the hook scripts on computers without Node (see render/hook-runner.ts). */
+export const HOOK_RUNNER_SOURCE = "hooks/run.sh";
 /** The kit files an artifact is built from, relative to kit/. */
 export function artifactSources(artifact) {
     switch (artifact.kind) {
@@ -17,13 +20,17 @@ export function artifactSources(artifact) {
             return [`agents/${artifact.name}.md`];
         case "secret-guard":
             return [];
+        case "format-hook":
+        case "stop-gate":
+        case "sense-hook":
+            return [artifact.source, HOOK_RUNNER_SOURCE];
         default:
             return [artifact.source];
     }
 }
 const MANIFEST_PATH = path.join(INSTALLER_ROOT, "kit.manifest.json");
 export function loadManifest(manifestPath = MANIFEST_PATH) {
-    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const manifest = JSON.parse((manifestPath === MANIFEST_PATH ? embeddedAsset("installer/kit.manifest.json") : null) ?? readFileSync(manifestPath, "utf8"));
     const problems = validateManifest(manifest);
     if (problems.length > 0) {
         throw new Error(`Invalid ${path.basename(manifestPath)}:\n- ${problems.join("\n- ")}`);

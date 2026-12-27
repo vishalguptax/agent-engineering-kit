@@ -7,7 +7,7 @@
   <meta name="description" content="Set up Gemini CLI to ship clean code: GEMINI.md and AGENTS.md rules, review subagents, workflow skills and a .env guard, from one npx command.">
   <link rel="canonical" href="https://agentengineeringkit.vishalg.in/setup/gemini/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent Engineering Kit">
+  <meta property="og:site_name" content="DayOneKit">
   <meta property="og:url" content="https://agentengineeringkit.vishalg.in/setup/gemini/">
   <meta property="og:title" content="Best Gemini CLI Setup: GEMINI.md, AGENTS.md, Skills, Agents">
   <meta property="og:description" content="Set up Gemini CLI to ship clean code: GEMINI.md and AGENTS.md rules, review subagents, workflow skills and a .env guard, from one npx command.">
@@ -35,12 +35,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <!-- bake:header -->
   <header class="top w">
-    <a class="brand" href="/" aria-label="Agent Engineering Kit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>Agent Engineering Kit</span></a>
+    <a class="brand" href="/" aria-label="DayOneKit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>DayOneKit</span></a>
     <nav aria-label="Main">
       <a href="/start/" aria-current="true">Docs</a>
       <a href="/guides/">Guides</a>
       <a class="wide" href="/changelog/">Changelog</a>
-      <a class="wide" href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a>
+      <a class="wide" href="https://github.com/vishalguptax/dayonekit">GitHub</a>
       <a class="btn" href="/install/">Install</a>
     </nav>
   </header>
@@ -62,7 +62,7 @@
     <section class="section">
       <h2 id="install">Install it</h2>
       <p>This shows what would change and writes nothing. Run it again without <code>--dry-run</code> to install. Or <a href="/install/">let your agent do it</a>.</p>
-      <div class="cmd"><code>npx agent-engineering-kit --target . --tools gemini --dry-run</code><button class="copy" type="button">Copy</button></div>
+      <div class="cmd"><code>npx dayonekit --target . --tools gemini --dry-run</code><button class="copy" type="button">Copy</button></div>
       <ul class="points"><li>Gemini CLI: on the free tier it was replaced by Antigravity CLI on 2026-06-18 (paid and API-key use continue). If you've moved, run the installer again and pick Google Antigravity.</li></ul>
     </section>
 
@@ -100,16 +100,16 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.9.1</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       <li><a href="/setup/">Setup by tool</a></li>
       <li><a href="/guides/">Guides</a></li>
       <li><a href="/changelog/">Changelog</a></li>
-      <li><a href="https://www.npmjs.com/package/agent-engineering-kit">npm</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit#credits">Credits</a></li>
+      <li><a href="https://www.npmjs.com/package/dayonekit">npm</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit">GitHub</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit#credits">Credits</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
     </ul>
   </footer>

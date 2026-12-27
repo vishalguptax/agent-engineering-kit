@@ -1,5 +1,6 @@
 import { renderAgent } from "../render/agent.js";
 import { FORMAT_SCRIPT, formatHookAddition, formatHookSeed } from "../render/hooks.js";
+import { RUN_SCRIPT, viaRunner } from "../render/hook-runner.js";
 import { claudeImportBlock, geminiContextAddition } from "../render/instructions.js";
 import { harnessHookSeed, SENSE_SCRIPT, senseHookAddition, STOP_GATE_SCRIPT, stopHookAddition } from "../render/harness-hooks.js";
 import { secretGuardAddition, secretGuardIgnoreLines } from "../render/secret-guard.js";
@@ -9,6 +10,7 @@ import { TOOL_PROFILES, toolById } from "../tools/profiles.js";
 import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF, PROFILE_READERS, renderHarnessConf } from "./harness.js";
 import { readKitFile } from "./kit.js";
+import { HOOK_RUNNER_SOURCE } from "./manifest.js";
 import { KIT_STATE_DIR } from "./target.js";
 /** The kit's reference files live in its own folder, so a project's docs/ stays the project's. */
 export const RULEBOOK_PATH = `${KIT_STATE_DIR}/RULES.md`;
@@ -24,7 +26,7 @@ function inTarget(target, rel) {
     return target.mode === "global" ? rel.replace(/^\.claude\//, "") : rel;
 }
 /** Every file the selected components need for the selected tools, rendered in each tool's format. */
-export function desiredLayout({ manifest, target, components, tools, checks = "", hookPlacement, harness }) {
+export function desiredLayout({ manifest, target, components, tools, checks = "", hookPlacement, harness, useRunner = false }) {
     const files = new Map();
     const notes = [];
     const allToolIds = tools.map((t) => t.id);
@@ -35,6 +37,11 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
     };
     const copy = (path, content, componentId, toolIds = allToolIds) => add({ kind: "copy", path, content, componentIds: [componentId], toolIds });
     const kitText = (source) => readKitFile(manifest, source, target);
+    const addHook = (file, addition, seed, componentId, tool) => {
+        add({ kind: "json", path: file, additions: [useRunner ? viaRunner(addition) : addition], seed, componentIds: [componentId], toolIds: [tool] });
+        if (useRunner)
+            copy(RUN_SCRIPT, kitText(HOOK_RUNNER_SOURCE), componentId, [tool]);
+    };
     const note = (tool, text) => notes.push(`${tool.name}: ${text}`);
     const skillLocations = chooseLocations(tools, "skills");
     const agentLocations = chooseLocations(tools, "agents");
@@ -108,8 +115,7 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                     for (const { tool, spec } of hooked) {
                         if (formatsInSense(tool))
                             continue;
-                        const addition = formatHookAddition(spec.kind, target.mode);
-                        add({ kind: "json", path: spec.file, additions: [addition], seed: formatHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
+                        addHook(spec.file, formatHookAddition(spec.kind, target.mode), formatHookSeed(spec.kind), component.id, tool.id);
                     }
                     break;
                 }
@@ -142,7 +148,7 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                         break;
                     copy(STOP_GATE_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
                     for (const { tool, spec } of hooked) {
-                        add({ kind: "json", path: spec.file, additions: [stopHookAddition(spec.kind)], seed: harnessHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
+                        addHook(spec.file, stopHookAddition(spec.kind), harnessHookSeed(spec.kind), component.id, tool.id);
                     }
                     break;
                 }
@@ -156,8 +162,7 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                         break;
                     copy(SENSE_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
                     for (const { tool, spec } of hooked) {
-                        const addition = senseHookAddition(spec.kind, formatsInSense(tool));
-                        add({ kind: "json", path: spec.file, additions: [addition], seed: harnessHookSeed(spec.kind), componentIds: [component.id], toolIds: [tool.id] });
+                        addHook(spec.file, senseHookAddition(spec.kind, formatsInSense(tool)), harnessHookSeed(spec.kind), component.id, tool.id);
                     }
                     break;
                 }
@@ -275,11 +280,12 @@ export function knownJsonAdditions(target) {
             ...[...formatsOf("senseHook")].flatMap((format) => [senseHookAddition(format), senseHookAddition(format, true)]),
         ]
         : [];
+    const hooks = [...harness, ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode))];
     return [
-        ...harness,
+        ...hooks,
+        ...hooks.map(viaRunner),
         secretGuardAddition(),
         geminiContextAddition(),
-        ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode)),
         { path: ["hooks", "PostToolUse"], items: [{ hooks: [{ type: "command", command: VERSION_1_HOOK_COMMANDS[target.mode] }] }], identity: "hooks.*.command" },
     ];
 }
@@ -299,7 +305,7 @@ export function installablePaths(manifest, target) {
     const tools = target.mode === "global" ? [toolById("claude-code")] : TOOL_PROFILES;
     const skillNames = [...manifest.components.flatMap((c) => c.artifacts.flatMap((a) => (a.kind === "skill" ? [a.name] : []))), ...manifest.retiredSkills];
     const agents = agentNames(manifest);
-    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT]);
+    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT, RUN_SCRIPT]);
     for (const name of agents)
         paths.add(`${AGENT_REFERENCE_DIR}/${name}.md`);
     for (const tool of tools) {

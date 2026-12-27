@@ -7,7 +7,7 @@
   <meta name="description" content="Keep AI coding agents out of .env files, format every edit with your own formatter, and run your lint and tests before each commit, whichever agent edits.">
   <link rel="canonical" href="https://agentengineeringkit.vishalg.in/safety/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent Engineering Kit">
+  <meta property="og:site_name" content="DayOneKit">
   <meta property="og:url" content="https://agentengineeringkit.vishalg.in/safety/">
   <meta property="og:title" content="Stop AI Coding Agents Reading .env: Guardrails &amp; Hooks">
   <meta property="og:description" content="Keep AI coding agents out of .env files, format every edit with your own formatter, and run your lint and tests before each commit, whichever agent edits.">
@@ -35,12 +35,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <!-- bake:header -->
   <header class="top w">
-    <a class="brand" href="/" aria-label="Agent Engineering Kit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>Agent Engineering Kit</span></a>
+    <a class="brand" href="/" aria-label="DayOneKit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>DayOneKit</span></a>
     <nav aria-label="Main">
       <a href="/start/" aria-current="true">Docs</a>
       <a href="/guides/">Guides</a>
       <a class="wide" href="/changelog/">Changelog</a>
-      <a class="wide" href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a>
+      <a class="wide" href="https://github.com/vishalguptax/dayonekit">GitHub</a>
       <a class="btn" href="/install/">Install</a>
     </nav>
   </header>
@@ -72,7 +72,7 @@
             <div><dt>When it’s used</dt><dd>Automatically, after every file edit in those tools. For other tools, use the optional pre-commit check.</dd></div>
             <div><dt>Example</dt><dd>Nothing to trigger. Edited files simply come out formatted.</dd></div>
             <div><dt>Presets</dt><dd>recommended, minimal, full</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); Your project's formatter (optional)</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Your project's formatter (optional)</dd></div>
           </dl>
         </article>
         <article id="secret-guard">
@@ -117,7 +117,7 @@
             <div><dt>Example</dt><dd>The agent says it's done → the tests fail → &quot;The project's checks fail … (stop-gate block 1 of 3)&quot; → it fixes the test and finishes.</dd></div>
             <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); git</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); git</dd></div>
           </dl>
         </article>
         <article id="sense-hook">
@@ -129,7 +129,7 @@
             <div><dt>Example</dt><dd>The agent edits api.ts → &quot;check lint FAILED: npx eslint src/api.ts … 'user' is never used&quot; → it fixes it right away instead of at the end.</dd></div>
             <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script)</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)</dd></div>
           </dl>
         </article>
       </div>
@@ -187,16 +187,16 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.9.1</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       <li><a href="/setup/">Setup by tool</a></li>
       <li><a href="/guides/">Guides</a></li>
       <li><a href="/changelog/">Changelog</a></li>
-      <li><a href="https://www.npmjs.com/package/agent-engineering-kit">npm</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit#credits">Credits</a></li>
+      <li><a href="https://www.npmjs.com/package/dayonekit">npm</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit">GitHub</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit#credits">Credits</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
     </ul>
   </footer>

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { embeddedAsset } from "./assets.js";
 
 /** installer/ (this file lives in installer/src/core or installer/dist/core). */
 export const INSTALLER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -61,6 +62,9 @@ export interface Manifest {
   components: Component[];
 }
 
+/** Installed beside the hook scripts on computers without Node (see render/hook-runner.ts). */
+export const HOOK_RUNNER_SOURCE = "hooks/run.sh";
+
 /** The kit files an artifact is built from, relative to kit/. */
 export function artifactSources(artifact: Artifact): string[] {
   switch (artifact.kind) {
@@ -70,6 +74,10 @@ export function artifactSources(artifact: Artifact): string[] {
       return [`agents/${artifact.name}.md`];
     case "secret-guard":
       return [];
+    case "format-hook":
+    case "stop-gate":
+    case "sense-hook":
+      return [artifact.source, HOOK_RUNNER_SOURCE];
     default:
       return [artifact.source];
   }
@@ -78,7 +86,7 @@ export function artifactSources(artifact: Artifact): string[] {
 const MANIFEST_PATH = path.join(INSTALLER_ROOT, "kit.manifest.json");
 
 export function loadManifest(manifestPath = MANIFEST_PATH): Manifest {
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Manifest;
+  const manifest = JSON.parse((manifestPath === MANIFEST_PATH ? embeddedAsset("installer/kit.manifest.json") : null) ?? readFileSync(manifestPath, "utf8")) as Manifest;
   const problems = validateManifest(manifest);
   if (problems.length > 0) {
     throw new Error(`Invalid ${path.basename(manifestPath)}:\n- ${problems.join("\n- ")}`);

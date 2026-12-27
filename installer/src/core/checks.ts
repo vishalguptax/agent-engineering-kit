@@ -28,9 +28,14 @@ export const PROTECTED_TEMPLATE = `# Files agents must not change while building
 `;
 
 export const PRE_COMMIT_SCRIPT = `#!/bin/sh
-# Agent Engineering Kit: run the project's checks before each commit (see .agent-kit/checks.conf).
+# DayOneKit: run the project's checks before each commit (see .agent-kit/checks.conf).
 exec ${HOOK_LINE}
 `;
+
+/** Whether a git hook is exactly the kit's, as written now or before the project was renamed (until 1.9.1). */
+export function isKitHook(text: string | null): boolean {
+  return text === PRE_COMMIT_SCRIPT || text === PRE_COMMIT_SCRIPT.replace("# DayOneKit:", "# Agent Engineering Kit:");
+}
 
 /** Whether a checks.conf has at least one command, not only comments and section headers. */
 export function hasCommands(conf: string): boolean {
@@ -72,7 +77,7 @@ export function hookPlacement(target: Target, kitCheckScript: string, kitAntiChe
   if (prefix !== "") return manual("this folder is inside a larger repository, which has one set of git hooks for all of it");
   if (hooksPath !== ".git/hooks") return manual("this checkout keeps its git hooks outside the project folder (a worktree or submodule)");
   const hook = readTargetFile(target, PRE_COMMIT_HOOK);
-  if (hook === PRE_COMMIT_SCRIPT) return { kind: "write" };
+  if (isKitHook(hook)) return { kind: "write" };
   if (hook !== null) return manual("this repo already has a pre-commit hook");
   if (readTargetFile(target, CHECKS_CONF) !== null) {
     return manual(`this project already has its own ${CHECKS_CONF}, which the hook would run on every commit. Read it first`);

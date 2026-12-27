@@ -118,7 +118,7 @@ header.over .btn { background: #fff; color: #0a0c10; } .pitch p { color: #b4bcc7
 .install { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px 90px; width: min(1240px, 100% - 48px); margin: auto; }
 .install ul { margin-top: 26px; font-size: 19px; color: var(--soft); } .install li + li { margin-top: 8px; }
 .ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: 38px; } .ways h3 { font-size: 21px; font-weight: 550; letter-spacing: -.02em; } .ways pre { margin: 12px 0 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; color: var(--soft); } .ways .btn { min-width: 146px; }
-.cmd { display: flex; margin-top: 12px; border-radius: 12px; background: var(--panel); box-shadow: var(--raise); overflow: hidden; } .cmd code { flex: 1; min-width: 0; padding: 17px 18px; font-size: 15px; white-space: nowrap; overflow-x: auto; } .cmd button { width: 88px; font-weight: 550; font-size: 16px; } .cmd button:hover { background: var(--ink); color: var(--bg); }
+.cmd { display: flex; margin-top: 12px; border-radius: 12px; background: var(--panel); box-shadow: var(--raise); overflow: hidden; } .cmd code { flex: 1; min-width: 0; padding: 17px 18px; font-size: 15px; white-space: nowrap; overflow-x: auto; } .cmd button { width: 88px; font-weight: 550; font-size: 16px; } .cmd button:hover { background: var(--ink); color: var(--bg); } .cmd + p { margin-top: 18px; }
 
 
 .faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: 30px 90px; width: min(1240px, 100% - 48px); margin: auto; } .faq h2 { font-size: clamp(32px, 3.4vw, 50px); }
