@@ -256,7 +256,7 @@ test("a forged record can't make uninstall delete the user's own pre-commit hook
 test("a pre-commit hook written under the project's old name is still the kit's", { skip: !isPosix }, () => {
   const dir = repo();
   installChecks(dir, "test: true\n");
-  const old = PRE_COMMIT_SCRIPT.replace("# DayOneKit:", "# Agent Engineering Kit:");
+  const old = PRE_COMMIT_SCRIPT.replace("# DayOneKit:", "# Agent Engineering Kit:").replaceAll(".dayonekit/", ".agent-kit/"); // as kit 1.9.1 wrote it
   assert.notEqual(old, PRE_COMMIT_SCRIPT);
   writeFileSync(path.join(dir, ".git/hooks/pre-commit"), old);
   const record = path.join(dir, ".dayonekit/install.json");
