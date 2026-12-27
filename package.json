@@ -1,6 +1,6 @@
 {
   "name": "dayonekit",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "One shared setup for every AI coding agent on your team (Claude Code, Codex, Cursor, Copilot, Gemini CLI and more): rules, agents, skills and hooks, with a safe terminal installer for any project.",
   "license": "MIT",
   "repository": {
