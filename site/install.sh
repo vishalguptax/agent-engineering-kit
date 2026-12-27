@@ -10,16 +10,19 @@
 # Options for the setup go after "-s --":  … | bash -s -- --target . --preset recommended --yes
 # Settings: DAYONEKIT_VERSION (a version, instead of the latest), DAYONEKIT_HOME (instead of ~/.dayonekit),
 #           DAYONEKIT_DOWNLOAD_URL (a folder with the release files, for a mirror), NO_COLOR.
-# To remove the program: rm -rf ~/.dayonekit
+# To remove the program: rm -rf ~/.dayonekit, and ~/.local/bin/dayonekit if it links there.
+
+# The braces make the shell read the whole script before it runs any of it, so a download cut off halfway runs nothing.
+{
 set -eu
 
 REPO=https://github.com/vishalguptax/dayonekit
 
-# Everything runs from main, called on the last line, so a download cut off halfway runs nothing.
 main() {
   home="${DAYONEKIT_HOME:-$HOME/.dayonekit}"
   program="$home/bin/dayonekit"
   tmp=""
+  new=""
   download_pid=""
   look
   trap cleanup EXIT
@@ -140,6 +143,7 @@ cancelled() {
 cleanup() {
   if [ -n "$download_pid" ]; then kill "$download_pid" 2>/dev/null || true; fi
   if [ -n "$tmp" ]; then rm -rf "$tmp"; fi
+  if [ -n "$new" ]; then rm -f "$new"; fi
   if [ "$fancy" -eq 1 ]; then printf '%s[?25h' "$esc"; fi
 }
 
@@ -175,15 +179,15 @@ find_system() {
   esac
 }
 
-# curl for this script: errors count, redirects are followed, and only over HTTPS (a mirror's own address decides for itself).
-fetch() {
-  if [ -n "${DAYONEKIT_DOWNLOAD_URL:-}" ]; then curl -fsSL "$@"; else curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 "$@"; fi
-}
+# Errors count, redirects are followed, a server that stops answering doesn't hang the install, and everything goes over
+# HTTPS. Only a mirror whose own address isn't HTTPS is let off that.
+curl_options="-fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 30"
+case "${DAYONEKIT_DOWNLOAD_URL:-https://}" in https://*) curl_options="$curl_options --proto =https --proto-redir =https --tlsv1.2" ;; esac
 
 latest_version() {
   active "Looking for the latest version"
   # …/releases/latest redirects to …/releases/tag/v<version>.
-  url=$(fetch -I -o /dev/null -w '%{url_effective}' "$REPO/releases/latest") || fail "Couldn't reach GitHub to find the latest version. Check your connection and try again."
+  url=$(curl $curl_options -I -o /dev/null -w '%{url_effective}' "$REPO/releases/latest") || fail "Couldn't reach GitHub to find the latest version. Check your connection and try again."
   case "$url" in
     */tag/v*) version="${url##*/tag/v}" ;;
     *) fail "Couldn't find a DayOneKit release on GitHub. With Node.js, run: npx dayonekit" ;;
@@ -197,13 +201,13 @@ install_program() {
   active "Downloading DayOneKit $version"
   if [ "$fancy" -eq 1 ]; then printf '%s[?25l' "$esc"; fi
 
-  fetch -o "$tmp/SHA256SUMS" "$from/SHA256SUMS" || fail "Couldn't download DayOneKit $version. Is that version released, and are you online?"
+  curl $curl_options -o "$tmp/SHA256SUMS" "$from/SHA256SUMS" 2> "$tmp/error" || fail "Couldn't download DayOneKit $version$(reason)"
   expected=$(awk -v file="$file" '$2 == file { print $1 }' "$tmp/SHA256SUMS")
   if [ -z "$expected" ]; then fail "DayOneKit $version has no program for this computer ($asset)."; fi
 
-  total=$(fetch -I "$from/$file" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "content-length:" { size = $2 } END { print size + 0 }') || total=0
+  total=$(curl $curl_options -I "$from/$file" 2>/dev/null | tr -d '\r' | awk 'tolower($1) == "content-length:" { size = $2 } END { print size + 0 }') || total=0
   : > "$tmp/$file"
-  fetch -o "$tmp/$file" "$from/$file" 2>/dev/null &
+  curl $curl_options -o "$tmp/$file" "$from/$file" 2> "$tmp/error" &
   download_pid=$!
   while kill -0 "$download_pid" 2>/dev/null; do
     progress "$(($(wc -c < "$tmp/$file")))" "$total"
@@ -211,7 +215,7 @@ install_program() {
   done
   if ! wait "$download_pid"; then
     download_pid=""
-    fail "The download stopped before it finished. Try again."
+    fail "The download didn't finish$(reason)"
   fi
   download_pid=""
   size=$(($(wc -c < "$tmp/$file")))
@@ -221,13 +225,21 @@ install_program() {
   step "Downloaded DayOneKit $version  ${dim}$((size / 1000000)) MB, checksum matches${off}"
 
   mkdir -p "$home/bin" || fail "Couldn't create $home/bin."
-  # Unpacked beside its final place, then moved: a copy that's running is never half-overwritten.
-  new="$program.new$$"
-  if ! gzip -dc "$tmp/$file" > "$new" || ! chmod 755 "$new" || ! mv -f "$new" "$program$exe"; then
-    rm -f "$new"
-    fail "Couldn't write $program$exe. Is there enough free space?"
+  # Unpacked and tried beside its final place, then moved: a working copy is only ever replaced by one that starts.
+  new="$program.new$$$exe"
+  if ! gzip -dc "$tmp/$file" 2> "$tmp/error" > "$new" || ! chmod 755 "$new"; then fail "Couldn't write to $home/bin$(reason)"; fi
+  if ! "$new" --version > /dev/null 2> "$tmp/error"; then
+    case "$asset" in *musl) hint=" On Alpine, run this first: apk add libstdc++" ;; *) hint="" ;; esac
+    fail "DayOneKit $version doesn't start on this computer$(reason)$hint"
   fi
-  if ! "$program$exe" --version >/dev/null 2>&1; then fail "The program was installed in $home/bin but doesn't start on this computer. Please report it: $REPO/issues"; fi
+  mv -f "$new" "$program$exe" || fail "Couldn't write $program$exe."
+  new=""
+}
+
+# The first thing the last command said about its failure, to follow a message: ": curl: (22) … 404".
+reason() {
+  said=$(head -n 1 "$tmp/error" 2>/dev/null || true)
+  if [ -n "$said" ]; then printf ': %s' "$said"; else printf '.'; fi
 }
 
 sha256() {
@@ -244,25 +256,25 @@ sha256() {
 
 # A `dayonekit` command, only where a personal folder for programs is already on the PATH and the name is free.
 link_program() {
-  command="$program$exe"
+  run_as="$program$exe"
   links="$HOME/.local/bin"
   case ":$PATH:" in *":$links:"*) ;; *) return 0 ;; esac
   if [ -n "$exe" ] || [ ! -d "$links" ]; then return 0; fi
   if [ -L "$links/dayonekit" ] && [ "$(readlink "$links/dayonekit")" = "$program" ]; then
-    command=dayonekit
+    run_as=dayonekit
   elif [ ! -e "$links/dayonekit" ] && [ ! -L "$links/dayonekit" ] && ln -s "$program" "$links/dayonekit" 2>/dev/null; then
-    command=dayonekit
+    run_as=dayonekit
   fi
 }
 
 start_setup() {
-  if [ "$#" -gt 0 ]; then
+  if [ ! -t 1 ] || ! (: < /dev/tty) 2>/dev/null; then
+    if [ "$#" -eq 0 ]; then
+      step "Ready. In your project's folder, run: $run_as"
+      return 0
+    fi
     cleanup
     exec "$program$exe" "$@"
-  fi
-  if [ ! -t 1 ] || ! (: < /dev/tty) 2>/dev/null; then
-    step "Ready. In your project's folder, run: $command"
-    return 0
   fi
   # This script arrives on stdin, so the setup reads the keyboard from the terminal itself.
   terminal=/dev/tty
@@ -273,7 +285,9 @@ start_setup() {
   fi
   cleanup
   if [ "$fancy" -eq 1 ]; then DAYONEKIT_INTRO=shown; export DAYONEKIT_INTRO; fi
-  exec "$program$exe" < "$terminal"
+  exec "$program$exe" "$@" < "$terminal"
 }
 
 main "$@"
+exit
+}

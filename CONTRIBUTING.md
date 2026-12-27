@@ -105,7 +105,9 @@ Check every change in a real browser in light mode, dark mode and at phone width
 The repo root is the npm package; `files` in the root `package.json` limits it to the built installer, the manifest and `kit/`.
 1. Bump `version` in `package.json` and `kitVersion` in `installer/kit.manifest.json`, and add a CHANGELOG entry.
 2. Check the contents with `npm pack --dry-run`, and try the tarball: `npx ./dayonekit-<version>.tgz --target /tmp/try --dry-run`.
-3. Run `npm publish`. `prepublishOnly` rebuilds `dist/`, regenerates the docs and runs the tests first.
+3. Merge to `main`. CI runs the tests, builds the programs `install.sh` downloads and tries them on macOS, Linux and Windows, then creates the GitHub release and publishes to npm.
+
+The programs for computers without Node come from `npm run standalone` inside `installer/`, and `npm run smoke-standalone -- standalone linux-x64` tries one. After changing `install.sh`, run `node scripts/build-site.mjs --offline`: the website serves a copy.
 
 ## Pull requests
 

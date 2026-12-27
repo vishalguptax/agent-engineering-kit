@@ -107,12 +107,22 @@ test("run.sh falls back to the DayOneKit program, told not to load the project's
 
   mkdirSync(path.join(dir, ".dayonekit/bin"), { recursive: true });
   writeFileSync(path.join(dir, ".dayonekit/bin/dayonekit"), '#!/bin/sh\necho "bun=$BUN_BE_BUN args=$*"\n', { mode: 0o755 });
-  assert.equal(run({}).stdout.trim(), `bun=1 args=--config=/dev/null --no-env-file ${dir}/.agent-kit/hello.mjs --from claude`);
+  assert.equal(run({}).stdout.trim(), `bun=1 args=--config=/dev/null --no-env-file --tsconfig-override=/dev/null ${dir}/.agent-kit/hello.mjs --from claude`);
+
+  const elsewhere = tempDir("kit elsewhere ");
+  mkdirSync(path.join(elsewhere, "bin"));
+  writeFileSync(path.join(elsewhere, "bin/dayonekit"), "#!/bin/sh\necho custom\n", { mode: 0o755 });
+  assert.equal(run({ DAYONEKIT_HOME: elsewhere }).stdout.trim(), "custom");
 });
 
-test("the project's own checks don't inherit the switch run.sh sets", () => {
-  for (const hook of ["stop-gate.mjs", "sense.mjs"]) {
-    const source = readFileSync(path.join(KIT_ROOT, "hooks", hook), "utf8");
-    assert.match(source, /spawnSync\("sh", \["\.agent-kit\/check\.sh"[^)]*env: CHECK_ENV/, hook);
-  }
+test("with neither Node nor the program, Claude Code tells the user that the stop-gate didn't check the work", { skip: !isPosix }, () => {
+  const { dir } = runnerProject();
+  const bin = tempDir("kit-bin-");
+  for (const tool of ["dirname", "basename"]) writeFileSync(path.join(bin, tool), `#!/bin/sh\nexec /usr/bin/${tool} "$@"\n`, { mode: 0o755 });
+  const run = (args: string[], env: NodeJS.ProcessEnv = {}) => spawnSync("/bin/sh", [path.join(dir, RUNNER), ...args], { input: "{}", encoding: "utf8", env: { PATH: bin, HOME: dir, ...env } });
+  const stop = run(["stop-gate.mjs", "--from", "claude"]);
+  assert.equal(stop.status, 0);
+  assert.match(JSON.parse(stop.stdout).systemMessage, /NOT verified/);
+  assert.equal(run(["stop-gate.mjs", "--from", "codex"]).stdout, "", "a tool whose docs show no such field gets none");
+  assert.equal(run(["stop-gate.mjs", "--from", "claude"], { CURSOR_VERSION: "2" }).stdout, "", "Cursor's own entry speaks there");
 });

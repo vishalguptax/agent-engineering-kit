@@ -1,24 +1,14 @@
 /** The logo and colours of everything DayOneKit prints. install.sh repeats the logo; a test keeps the two the same. */
 
-/** The D with a 1 cut out of it: two pixels per character cell, one above the other. */
-const LOGO_PIXELS = [
-  "#########   ",
-  "########### ",
-  "#####  #### ",
-  "####   #####",
-  "###    #####",
-  "#####  #####",
-  "#####  #####",
-  "#####  #####",
-  "#####  #####",
-  "#####  #### ",
-  "########### ",
-  "#########   ",
+/** The D with a 1 cut out of it. The spaces at the ends line up the text beside it. */
+export const LOGO = [
+  "█████████▄▄ ",
+  "████▀  ████▄",
+  "███▄▄  █████",
+  "█████  █████",
+  "█████  ████▀",
+  "█████████▀▀ ",
 ];
-
-export const LOGO: string[] = Array.from({ length: LOGO_PIXELS.length / 2 }, (_, row) =>
-  [...LOGO_PIXELS[row * 2]].map((top, i) => (top === "#" ? (LOGO_PIXELS[row * 2 + 1][i] === "#" ? "█" : "▀") : LOGO_PIXELS[row * 2 + 1][i] === "#" ? "▄" : " ")).join(""),
-);
 
 export const TAGLINE = "One shared setup for every AI coding agent";
 

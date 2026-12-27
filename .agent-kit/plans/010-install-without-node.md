@@ -21,3 +21,13 @@
 
 ## Left out
 A PowerShell installer: Windows uses `npx`, or `install.sh` in Git Bash.
+
+## Review (2026-12-27)
+Separate reviews for security, hidden errors, test quality and simplicity. All must-fix and should-fix findings were fixed, each with a test where it changes behaviour:
+- A project's `tsconfig.json` could run code through the hooks on a computer without Node. The runtime no longer reads it.
+- A new version that couldn't start replaced a working one. It's now tried first.
+- Options that ask a question (`--terminal`, or no `--yes`) couldn't read the keyboard through `curl | bash`.
+- Download errors hid their reason, a stalled download hung, and cancelling left `curl` running.
+- With neither Node nor the program, the stop-gate was off without the user being told. Claude Code now says so.
+- Bun's packages are pinned by integrity, not only by version.
+- Finding the latest version, the gate's protection of `run.sh`, and `DAYONEKIT_HOME` had no tests.

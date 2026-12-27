@@ -3,7 +3,7 @@
   "kitVersion": "2.0.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-27T17:04:32.124Z",
+  "updatedAt": "2026-12-27T17:36:24.338Z",
   "components": [
     "rules",
     "instructions",
@@ -178,7 +178,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "2363b54f08d29e7961e24c452e4e2061dad615fe29ddad692f41983f89ea1e3b"
+      "installedHash": "64e786040f1b97d2bc0f5da422be71aa2a11bd6ee25271a7c5d8ebc29f8a1d31"
     },
     {
       "path": ".claude/settings.json",
@@ -398,6 +398,7 @@
     ".agent-kit/backup/2026-12-26T10-59-30Z",
     ".agent-kit/backup/2026-12-26T11-01-27Z",
     ".agent-kit/backup/2026-12-27T15-55-28Z",
-    ".agent-kit/backup/2026-12-27T17-04-32Z"
+    ".agent-kit/backup/2026-12-27T17-04-32Z",
+    ".agent-kit/backup/2026-12-27T17-36-24Z"
   ]
 }

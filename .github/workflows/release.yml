@@ -80,6 +80,11 @@ jobs:
       - name: install.sh in a terminal
         if: runner.os != 'Windows'
         run: python3 installer/scripts/smoke-terminal.py installer/standalone "$(node -p "require('./package.json').version")"
+      - name: install.sh with options, answering its question
+        if: runner.os != 'Windows'
+        run: python3 installer/scripts/smoke-terminal.py installer/standalone "$(node -p "require('./package.json').version")" --target .
+        env:
+          NO_COLOR: 1
       - name: install.sh in Git Bash
         if: runner.os == 'Windows'
         shell: bash

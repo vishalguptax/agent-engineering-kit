@@ -11,6 +11,7 @@ Run these inside `installer/`:
 - Build: `npm run build` (commit `installer/dist/`)
 - Regenerate docs: `npm run docs` (commit `docs/components.md`, `docs/supported-tools.md`)
 - Run the quick setup from source: `npm run dev` (in a scratch project folder); dry-run against a scratch dir: `npx tsx src/index.ts --target /tmp/x --dry-run`
+- Programs for computers without Node: `npm run standalone -- --only linux-x64`, then `npm run smoke-standalone -- standalone linux-x64`
 - Website: `npm run dev` or `npm run build` inside `website/` (own packages), then `node scripts/check-site.mjs website/dist` from the repo root
 - Website text (from the repo root): `node scripts/build-site.mjs --offline` refreshes `site/`; its tests run with `npm test`
 
@@ -20,6 +21,7 @@ Run these inside `installer/`:
 - `installer/src/cli.ts` (flags) and `installer/src/wizard.ts` (quick setup + guided steps): the front ends
 - `installer/src/tools/profiles.ts`: per-tool profiles; `installer/src/render/`: per-tool format renderers
 - `installer/kit.manifest.json`: every component and preset
+- `install.sh`: installs without Node; downloads the program that `installer/scripts/build-standalone.ts` builds
 - `installer/test/`: node:test tests and fixtures
 - `docs/`: user docs (`components.md` and `supported-tools.md` are generated)
 - `website/`: the website (Astro and Starlight; homepage drawings in `website/src/home/`). Never add its packages to the installer
@@ -32,7 +34,7 @@ Run these inside `installer/`:
 
 ## Do / Don't (learned from past mistakes)
 - Do update `installer/kit.manifest.json` when adding or removing a kit file; add `globalRewrites` for project-relative paths.
-- Do commit a rebuilt `installer/dist/` and regenerated docs (tests fail if they're stale), and the rebuilt site after changing `CHANGELOG.md`, `kit/`, the manifest or the version (`node scripts/build-site.mjs --offline`).
+- Do commit a rebuilt `installer/dist/` and regenerated docs (tests fail if they're stale), and the rebuilt site after changing `CHANGELOG.md`, `install.sh`, `kit/`, the manifest or the version (`node scripts/build-site.mjs --offline`).
 - Don't add runtime dependencies without opening an issue first.
 - Do write the test first for any logic change, and add a security test for any new file operation.
 

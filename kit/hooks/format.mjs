@@ -9,7 +9,7 @@ import { devNull } from "node:os";
 import path from "node:path";
 
 /** This runtime, for running another script: on a computer without Node that's the DayOneKit program (see run.sh). */
-const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file"] : [process.execPath];
+const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file", `--tsconfig-override=${devNull}`] : [process.execPath];
 
 /** Where each tool puts the edited file's path in its hook payload (from the tools' hook docs). */
 const PAYLOAD_PATHS = {

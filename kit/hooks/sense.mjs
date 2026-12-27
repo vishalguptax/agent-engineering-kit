@@ -12,7 +12,7 @@ import { devNull } from "node:os";
 import path from "node:path";
 
 /** This runtime, for running another script: on a computer without Node that's the DayOneKit program (see run.sh). */
-const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file"] : [process.execPath];
+const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file", `--tsconfig-override=${devNull}`] : [process.execPath];
 
 /** The project's own checks must not inherit the switch run.sh sets for this script. */
 const { BUN_BE_BUN: _, ...CHECK_ENV } = process.env;

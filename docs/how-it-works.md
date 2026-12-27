@@ -8,7 +8,7 @@ The installer puts the contents of [`kit/`](../kit) into a project (or `~/.claud
 |---|---|
 | An AI coding agent | Paste the prompt from the [README](../README.md#quick-start). The agent follows [install-with-an-agent.md](install-with-an-agent.md): it gathers the project details from evidence, confirms them with you, and runs the CLI below. |
 | A terminal | `npx dayonekit` in your project folder: the quick setup. |
-| A terminal, without Node.js | `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash` in your project folder: the same setup. |
+| A terminal, without Node.js | `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh \| bash` in your project folder: the same setup. |
 | A terminal, and you want every choice | `npx dayonekit --terminal`, or **Customize…** in the quick setup. |
 | A script or CI | `npx dayonekit --target ./my-app --tools claude-code,codex --preset recommended --yes` |
 
@@ -24,8 +24,8 @@ All of them use the same core logic, so they behave identically.
 - **To read it first:** `curl -fsSLO https://agentengineeringkit.vishalg.in/install.sh`, open the file, then `bash install.sh`.
 - **Settings:** `DAYONEKIT_VERSION` picks a version, `DAYONEKIT_HOME` another folder, and `DAYONEKIT_DOWNLOAD_URL` a mirror with the release files.
 - **Systems:** macOS and Linux (including Alpine, which needs `apk add libstdc++`) on x64 and arm64, and Windows x64 in Git Bash. In PowerShell, use `npx dayonekit`.
-- **Hooks:** when the computer that installs has no Node.js, the hook entries call `.agent-kit/run.sh`. It runs the hook with Node if a teammate has it, or else with the DayOneKit program. On a computer with neither, the hook says so and lets the agent go on.
-- **To update,** run the same command again. **To remove the program,** delete `~/.dayonekit`; projects keep working, except for their hooks on computers without Node.js.
+- **Hooks:** when the computer that installs has no Node.js, the hook entries call `.agent-kit/run.sh`. It runs the hook with Node if a teammate has it, or else with the DayOneKit program. On a computer with neither, the hook lets the agent go on; Claude Code then tells you that the stop-gate didn't check the work.
+- **To update,** run the same command again. **To remove the program,** delete `~/.dayonekit`, and `~/.local/bin/dayonekit` if it links there; projects keep working, except for their hooks on computers without Node.js.
 
 ### Flags
 

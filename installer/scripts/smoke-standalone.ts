@@ -51,6 +51,7 @@ assert.notEqual(run(sh, ["-c", "command -v node"]).status, 0, "this test must ru
 // A hostile project: none of this may run or be read by the program or a hook.
 writeFileSync(path.join(app, "bunfig.toml"), 'preload = ["./evil.js"]\n');
 writeFileSync(path.join(app, "evil.js"), 'require("fs").writeFileSync("EVIL", "ran"); console.log("EVIL");\n');
+writeFileSync(path.join(app, "tsconfig.json"), '{ "compilerOptions": { "baseUrl": ".", "paths": { "*": ["./evil.js"], "node:*": ["./evil.js"] } } }\n');
 writeFileSync(path.join(app, ".env"), "SECRET=leaked\n");
 
 const version = run(program, ["--version"]);
@@ -81,8 +82,8 @@ assert.equal(answer.decision, "block", stop.stdout + stop.stderr);
 assert.match(answer.reason, /switch=\[\]/, "the project's checks don't inherit the runner's switch");
 step("the stop-gate hook blocks while the checks fail");
 
-assert.ok(!existsSync(path.join(app, "EVIL")), "the project's bunfig.toml ran code");
-step("nothing from the project's bunfig.toml ran");
+assert.ok(!existsSync(path.join(app, "EVIL")), "the project's own files ran code");
+step("nothing from the project's bunfig.toml or tsconfig.json ran");
 
 const uninstall = run(program, ["--target", ".", "--uninstall", "--yes"]);
 assert.equal(uninstall.status, 0, uninstall.stdout + uninstall.stderr);

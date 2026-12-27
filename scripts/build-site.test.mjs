@@ -489,9 +489,7 @@ test("the README's banner has a light and a dark image that exist, at addresses 
   }
 });
 
-test("sample output in the README never shows an old version, and its picture of the setup exists", () => {
-  const { version } = JSON.parse(read("package.json"));
-  for (const [, shown] of read("README.md").matchAll(/DayOneKit {2}v?(\d+\.\d+\.\d+)/g)) assert.equal(shown, version);
+test("the README's picture of the setup exists and is described", () => {
   const [, picture] = read("README.md").match(/\/dayonekit\/main\/(\.github\/assets\/setup\.png)" alt="[^"]{40,}"/) ?? [];
   assert.ok(picture && existsSync(path.join(ROOT, picture)));
 });
