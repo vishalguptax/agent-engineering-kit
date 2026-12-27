@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 2.1.2 — 2026-12-28
+
+- **The new logo in the terminal too:** the setup and `install.sh` show the clearer logo, and `install.ps1` now has the same colours and layout as they do.
+
 ## 2.1.1 — 2026-12-28
 
 - **Uninstall keeps your text after an update:** if you added text or settings to a file the kit shares with you, such as `AGENTS.md` or `.claude/settings.json`, and then updated the kit, uninstall deleted the whole file or put back your original without them. Now it removes only the kit's parts. This also works for projects an older version updated: uninstall with 2.1.1 or newer. Copies of the files it removed are in `.agent-kit/backup/`.

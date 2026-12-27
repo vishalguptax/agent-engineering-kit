@@ -288,7 +288,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, env: NodeJS.Proce
       // install.sh has already shown the logo and opened the gutter.
       if (env.DAYONEKIT_INTRO === "shown") return;
       if (width() >= LOGO_MIN_WIDTH) {
-        const beside: Record<number, string> = { 1: `${c.bold("DayOneKit")}  ${c.dim(version)}`, 2: TAGLINE, 4: c.dim("Rules, skills, agents and real checks, in any project") };
+        const beside: Record<number, string> = { 2: `${c.bold("DayOneKit")}  ${c.dim(version)}`, 3: TAGLINE, 5: c.dim("Rules, skills, agents and real checks, in any project") };
         write(["", ...c.logo.map((row, i) => `  ${row}    ${beside[i] ?? ""}`.trimEnd()), ""]);
       }
       write([`${c.dim(S.start)}  ${c.bold("DayOneKit setup")}  ${c.dim(version)}`, bar]);

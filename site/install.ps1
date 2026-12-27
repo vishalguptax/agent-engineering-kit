@@ -19,7 +19,36 @@
   $ProgressPreference = 'SilentlyContinue' # the progress bar makes Windows PowerShell download many times slower
   $repo = 'https://github.com/vishalguptax/dayonekit'
 
-  function Write-Step($text) { Write-Host "- $text" }
+  # The logo of install.sh and the setup, in letters because this file is ASCII: # is a full block, ^ an upper half, _ a lower half.
+  $logo = '#########_   ', '###^^   ###_ ', '##  _   #####', '#####   #####', '#####   #####', '#####   ###^ ', '#########^   '
+  $shades = '138;172;255', '120;159;255', '103;147;255', '87;134;250', '72;121;243', '58;108;235', '45;95;226'
+  $esc = [char]27
+  $fancy = -not [Console]::IsOutputRedirected -and -not $env:CI -and $Host.UI.SupportsVirtualTerminal
+  $color = $fancy -and $null -eq $env:NO_COLOR
+
+  function Add-Color($code, $text) { if ($color) { "$esc[${code}m$text$esc[0m" } else { $text } }
+
+  function Write-Logo {
+    if (-not $fancy) { Write-Host 'DayOneKit installer'; return }
+    $bar = Add-Color '2' ([string][char]0x2502)
+    if ($Host.UI.RawUI.WindowSize.Width -ge 65) {
+      $beside = @{ 2 = (Add-Color '1' 'DayOneKit'); 3 = 'One shared setup for every AI coding agent'; 5 = (Add-Color '2' 'Rules, skills, agents and real checks, in any project') }
+      Write-Host ''
+      for ($i = 0; $i -lt $logo.Count; $i++) {
+        $row = $logo[$i].Replace('#', [string][char]0x2588).Replace('^', [string][char]0x2580).Replace('_', [string][char]0x2584)
+        Write-Host "  $(Add-Color "38;2;$($shades[$i])" $row)    $($beside[$i])"
+      }
+      Write-Host ''
+    }
+    Write-Host "$(Add-Color '2' ([string][char]0x250C))  $(Add-Color '1' 'DayOneKit setup')"
+    Write-Host $bar
+  }
+
+  function Write-Step($text) {
+    if (-not $fancy) { Write-Host "- $text"; return }
+    Write-Host "$(Add-Color '38;2;52;190;120' ([string][char]0x25C7))  $text"
+    Write-Host (Add-Color '2' ([string][char]0x2502))
+  }
   # Not "exit": under iex that would close the person's window.
   function Stop-Install($text) { throw "$text Nothing in your project was changed." }
 
@@ -42,7 +71,7 @@
   # A 32-bit PowerShell on 64-bit Windows says x86, and names the real processor in the second variable.
   $machine = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
   if ($machine -ne 'AMD64') { Stop-Install "There's no DayOneKit program for Windows on this processor ($machine) yet. With Node.js, run: npx dayonekit." }
-  Write-Host 'DayOneKit installer'
+  Write-Logo
 
   $tls = [Net.ServicePointManager]::SecurityProtocol
   $temp = $null
@@ -111,5 +140,8 @@
     Write-Step "Ready. In your project's folder, run: & `"$program`""
     return
   }
-  & $program @args
+  # The setup leaves out its own logo then. Under iex this is the person's own session, so put it back.
+  $intro = $env:DAYONEKIT_INTRO
+  if ($fancy) { $env:DAYONEKIT_INTRO = 'shown' }
+  try { & $program @args } finally { $env:DAYONEKIT_INTRO = $intro }
 } @args
