@@ -5,7 +5,7 @@ import { RUN_SCRIPT } from "../render/hook-runner.js";
 import { toolById } from "../tools/profiles.js";
 import { unifiedDiff } from "./diff.js";
 import { combineAdded, isEmptyAdded, mergeJson, staleAdded, subtractAdded, unmergeJson } from "./json-merge.js";
-import { ANTI_CHEAT_ALLOW, CHECK_SCRIPT, CHECKS_CONF, hasCommands, hookPlacement, isKitHook, OLD_CHECK_SCRIPT, PRE_COMMIT_HOOK, renderChecksConf } from "./checks.js";
+import { ANTI_CHEAT_ALLOW, CHECK_SCRIPT, CHECKS_CONF, hasCommands, hookPlacement, isKitHook, OLD_CHECK_SCRIPT, PRE_COMMIT_HOOK, PROTECTED_LIST, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { hasNode } from "./node.js";
@@ -82,9 +82,9 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
         plan.notes.push(...layout.notes);
         for (const file of layout.files)
             attempt(() => plan.actions.push(planFile(file, { manifest, target, record, projectInfo, notes: plan.notes })));
-        const confAction = plan.actions.find((a) => a.path === CHECKS_CONF && a.kind === "SKIP");
+        const confAction = plan.actions.find((a) => a.path === CHECKS_CONF && (a.kind === "SKIP" || a.kind === "UPDATE"));
         if (confAction && needsCommands && checks && hasCommands(checks)) {
-            const after = `${currentConf.trimEnd()}\n\n${checks.trim()}\n`;
+            const after = `${confAction.after.trimEnd()}\n\n${checks.trim()}\n`;
             Object.assign(confAction, fileAction({ ...confAction, kind: "APPEND", after, summary: "It has no commands yet, so yours are added at the end." }));
         }
         if (isBeforeRename(record))
@@ -147,7 +147,7 @@ export function fileAction(fields) {
     return { ...fields, diff: unifiedDiff(fields.before, fields.after) };
 }
 function renameFolderIn(text) {
-    return text.replaceAll(`${OLD_STATE_DIR}/`, `${KIT_STATE_DIR}/`);
+    return text.replace(/\.agent-kit(?![\w-])/g, KIT_STATE_DIR);
 }
 /** Instructions around the kit's block, such as where plans go, must point agents at the folder that exists. */
 function withNewFolderName(text, record) {
@@ -194,12 +194,17 @@ function oldNameNotes(target, actions) {
     const workflows = quietly(() => readdirSync(resolveInside(target.root, ".github/workflows")).map((name) => `.github/workflows/${name}`), []);
     // The kit's own scripts name the old folder on purpose; a file of the kit counts only when the user's version of it stays.
     const isKitScript = (a) => a.kind !== "CONFLICT" && a.path.endsWith(".sh");
-    const planned = new Map(actions.filter((a) => !isKitScript(a)).map((a) => [a.path, a.kind === "CONFLICT" ? a.before : a.after]));
+    const planned = new Map(actions.filter((a) => !isKitScript(a)).map((a) => [a.path, a.kind === "CONFLICT" ? (a.kept ?? a.before) : a.after]));
     const text = (file) => (planned.has(file) ? planned.get(file) : quietly(() => readTargetFile(target, file), null));
     const files = [...new Set([...FILES_NAMING_THE_FOLDER, ...workflows, ...planned.keys()])].filter((file) => text(file)?.includes(OLD_STATE_DIR));
+    const notes = [];
+    const isNamedIn = (file) => actions.some((a) => a.path === file && a.before?.includes(`${OLD_STATE_DIR}/`) && a.before.split("\n").some((line) => !line.startsWith("#") && line.includes(OLD_STATE_DIR)));
+    if (isNamedIn(CHECKS_CONF) || isNamedIn(PROTECTED_LIST)) {
+        notes.push(`Your check commands or protected files name ${OLD_STATE_DIR}. If this project runs the CI gate, the pull request with this update can't pass it yet: see "Updating to 3.0" in https://github.com/vishalguptax/dayonekit/blob/main/docs/ci-gate.md.`);
+    }
     if (files.length === 0)
-        return [];
-    return [`These files still name ${OLD_STATE_DIR}, and the installer doesn't change them. Replace it with ${KIT_STATE_DIR} yourself, first of all in CODEOWNERS and CI: ${files.join(", ")}.`];
+        return notes;
+    return [...notes, `These files still name ${OLD_STATE_DIR}, and the installer doesn't change them. Replace it with ${KIT_STATE_DIR} yourself, first of all in CODEOWNERS and CI: ${files.join(", ")}.`];
 }
 function planFile(file, context) {
     switch (file.kind) {
@@ -234,7 +239,9 @@ function planCopy(file, { target, record }) {
     if (entry && hashText(current) === entry.installedHash) {
         return fileAction({ ...base, kind: "UPDATE", summary: "The kit's version changed and you haven't edited this file, so it will be updated." });
     }
-    return fileAction({ ...base, kind: "CONFLICT", summary: "Your file differs from the kit's version. Choose what to keep." });
+    // A kept file must still find the folder: an edited check.sh would otherwise look for its commands in the old one and check nothing.
+    const renamed = isBeforeRename(record) ? renameFolderIn(current) : current;
+    return fileAction({ ...base, kind: "CONFLICT", summary: "Your file differs from the kit's version. Choose what to keep.", ...(renamed === current ? {} : { kept: renamed }) });
 }
 /**
  * Brings a JSON config to the desired kit entries: entries the kit added before but no longer wants are removed

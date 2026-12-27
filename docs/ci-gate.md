@@ -51,6 +51,14 @@ jobs:
    ```
    This matters: GitHub runs a pull request's own version of the workflow, so without it a pull request could remove the gate.
 
+## Updating to 3.0
+
+Kit 3.0 renamed `.agent-kit/` to `.dayonekit/`. The pull request with that update changes the gate's own files, so a person reviews it and adds the `gate-change-ok` label. Afterwards, replace `.agent-kit` with `.dayonekit` in this workflow and in `CODEOWNERS`. Until you do, the workflow keeps working, because the update leaves a copy of `check.sh` at the old path.
+
+The gate runs that pull request with the **base branch's** commands and protected list. If those name files in `.agent-kit/`, it fails even with the label:
+- **In `protected`:** first merge a small pull request that removes those lines, then add them back with the new name after the update.
+- **In `checks.conf`:** keep a copy of the script the command runs at its old path until the update is merged.
+
 ## What it checks
 
 Everything since the branch left the base branch, whether or not it's committed:

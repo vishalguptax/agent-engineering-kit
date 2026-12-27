@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { KIT_STATE_DIR, OLD_STATE_DIR, readTargetFile } from "./target.js";
+import { OLD_STATE_DIR, readTargetFile } from "./target.js";
 export const CHECK_SCRIPT = ".dayonekit/check.sh";
 /** Where check.sh was before 3.0. Teammates' git hooks and CI still call it there, so an update keeps a copy. */
 export const OLD_CHECK_SCRIPT = `${OLD_STATE_DIR}/check.sh`;
@@ -28,12 +28,16 @@ export const PROTECTED_TEMPLATE = `# Files agents must not change while building
 `;
 export const PRE_COMMIT_SCRIPT = `#!/bin/sh
 # DayOneKit: run the project's checks before each commit (see .dayonekit/checks.conf).
+# A branch from before the kit's 3.0 update still has it in .agent-kit.
+root=$(git rev-parse --show-toplevel)
+if [ ! -f "$root/${CHECK_SCRIPT}" ] && [ -f "$root/${OLD_CHECK_SCRIPT}" ]; then exec sh "$root/${OLD_CHECK_SCRIPT}" --staged; fi
 exec ${HOOK_LINE}
 `;
-/** Whether a git hook is exactly the kit's, as written now, before 3.0 renamed the folder, or until 1.9.1 under the old name. */
+/** The hook as kits before 3.0 wrote it; until 1.9.1 under the project's old name. */
+const HOOKS_BEFORE_3 = ["DayOneKit", "Agent Engineering Kit"].map((name) => `#!/bin/sh\n# ${name}: run the project's checks before each commit (see ${OLD_STATE_DIR}/checks.conf).\nexec sh "$(git rev-parse --show-toplevel)/${OLD_CHECK_SCRIPT}" --staged\n`);
+/** Whether a git hook is exactly the kit's, as written now or by an earlier version. */
 export function isKitHook(text) {
-    const before3 = PRE_COMMIT_SCRIPT.replaceAll(`${KIT_STATE_DIR}/`, `${OLD_STATE_DIR}/`);
-    return text !== null && [PRE_COMMIT_SCRIPT, before3, before3.replace("# DayOneKit:", "# Agent Engineering Kit:")].includes(text);
+    return text !== null && [PRE_COMMIT_SCRIPT, ...HOOKS_BEFORE_3].includes(text);
 }
 /** Whether a checks.conf has at least one command, not only comments and section headers. */
 export function hasCommands(conf) {

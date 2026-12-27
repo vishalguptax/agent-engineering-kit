@@ -63,7 +63,8 @@
 <li><strong><code>dayonekit: allow</code></strong> is the new way to allow one line in the anti-cheat checks. <code>agent-kit: allow</code> still works.</li>
 <li><strong>Hooks and CI keep working:</strong> if you use the kit's checks, a copy of <code>check.sh</code> stays in <code>.agent-kit/</code>, because teammates' git hooks and your CI still call it there. Once nothing does, delete it, and updates won't bring it back.</li>
 <li><strong>What you need to change yourself:</strong> Update lists files of yours that still name <code>.agent-kit</code>. Start with <code>CODEOWNERS</code>: until it names <code>.dayonekit/</code>, nobody has to review changes to your checks.</li>
-<li><strong>The CI check on the pull request that updates the kit</strong> reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate.</li>
+<li><strong>The CI check on the pull request that updates the kit</strong> reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate. See <a href="https://github.com/vishalguptax/dayonekit/blob/main/docs/ci-gate.md#updating-to-30">Updating to 3.0</a>.</li>
+<li><strong>A run that fails partway puts everything back,</strong> so an update or uninstall either finishes or changes nothing.</li>
 </ul>
 <h2 id="v2-1-2">2.1.2 <span class="date">2026-12-28</span></h2>
 <ul>

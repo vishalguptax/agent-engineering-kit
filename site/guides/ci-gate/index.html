@@ -55,7 +55,7 @@
     <div class="prose">
 <p><strong>Why:</strong> the checks on your computer help the agent, but they can be bypassed. <code>git commit --no-verify</code> skips the pre-commit hook, a fresh clone doesn't have it, and an agent can edit <code>.dayonekit/checks.conf</code>. CI is the place it can't reach.</p>
 <p><strong>What you need:</strong> the kit's <strong>Pre-commit checks</strong> part (and <strong>Anti-cheat</strong>, if you want it) installed, committed, and on your main branch.</p>
-<nav class="sheet" aria-label="On this page"><p>On this page</p><ol><li><a href="#github-actions">GitHub Actions</a></li><li><a href="#make-it-count">Make it count</a></li><li><a href="#what-it-checks">What it checks</a></li><li><a href="#when-you-mean-to-change-the-gate">When you mean to change the gate</a></li><li><a href="#what-it-cant-catch">What it can't catch</a></li></ol></nav>
+<nav class="sheet" aria-label="On this page"><p>On this page</p><ol><li><a href="#github-actions">GitHub Actions</a></li><li><a href="#make-it-count">Make it count</a></li><li><a href="#updating-to-30">Updating to 3.0</a></li><li><a href="#what-it-checks">What it checks</a></li><li><a href="#when-you-mean-to-change-the-gate">When you mean to change the gate</a></li><li><a href="#what-it-cant-catch">What it can't catch</a></li></ol></nav>
 <h2 id="github-actions">GitHub Actions</h2>
 <p>Save this as <code>.github/workflows/agent-gate.yml</code>, and change the marked step to install your project:</p>
 <pre class="code-block"><code>name: Agent gate
@@ -94,6 +94,13 @@ jobs:
 /.github/workflows/   @your-team</code></pre>
 <p>This matters: GitHub runs a pull request's own version of the workflow, so without it a pull request could remove the gate.</p></li>
 </ol>
+<h2 id="updating-to-30">Updating to 3.0</h2>
+<p>Kit 3.0 renamed <code>.agent-kit/</code> to <code>.dayonekit/</code>. The pull request with that update changes the gate's own files, so a person reviews it and adds the <code>gate-change-ok</code> label. Afterwards, replace <code>.agent-kit</code> with <code>.dayonekit</code> in this workflow and in <code>CODEOWNERS</code>. Until you do, the workflow keeps working, because the update leaves a copy of <code>check.sh</code> at the old path.</p>
+<p>The gate runs that pull request with the <strong>base branch's</strong> commands and protected list. If those name files in <code>.agent-kit/</code>, it fails even with the label:</p>
+<ul>
+<li><strong>In <code>protected</code>:</strong> first merge a small pull request that removes those lines, then add them back with the new name after the update.</li>
+<li><strong>In <code>checks.conf</code>:</strong> keep a copy of the script the command runs at its old path until the update is merged.</li>
+</ul>
 <h2 id="what-it-checks">What it checks</h2>
 <p>Everything since the branch left the base branch, whether or not it's committed:</p>
 <ul>

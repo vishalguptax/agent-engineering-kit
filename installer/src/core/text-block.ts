@@ -21,8 +21,8 @@ export function upsertBlock(existing: string | null, content: string, style: Com
   const block = [start, ...content.replace(/\r\n/g, "\n").trimEnd().split("\n"), end, ""].join(eol);
   if (existing === null) return { text: block, changed: true };
 
-  const hasBoth = findNamed(existing, style, MARKER_NAME) !== null && findNamed(existing, style, OLD_MARKER_NAME) !== null;
-  const single = hasBoth ? cut(existing, findNamed(existing, style, OLD_MARKER_NAME)!) : existing;
+  const second = findSecond(existing, style);
+  const single = second ? cut(existing, second) : existing;
   const found = findBlock(single, style);
   if (found) {
     const text = single.slice(0, found.start) + block + single.slice(found.end);
@@ -34,9 +34,18 @@ export function upsertBlock(existing: string | null, content: string, style: Com
 
 /** Removes the kit's block and the blank line that was added in front of it. */
 export function removeBlock(text: string, style: CommentStyle = "html"): { text: string; found: boolean } {
-  let rest = text;
-  for (let found = findBlock(rest, style); found; found = findBlock(rest, style)) rest = cut(rest, found);
-  return { text: rest, found: rest !== text };
+  const second = findSecond(text, style);
+  const single = second ? cut(text, second) : text;
+  const found = findBlock(single, style);
+  return found ? { text: cut(single, found), found: true } : { text, found: false };
+}
+
+/** A block with the old markers next to one with the current ones, unless it's an example in a code fence. */
+function findSecond(text: string, style: CommentStyle): { start: number; end: number } | null {
+  if (!findNamed(text, style, MARKER_NAME) || !text.includes(markersFor(style, OLD_MARKER_NAME).start)) return null;
+  const before = text.slice(0, text.indexOf(markersFor(style, OLD_MARKER_NAME).start));
+  const isInFence = (before.match(/^ *(```|~~~)/gm) ?? []).length % 2 === 1;
+  return isInFence ? null : findNamed(text, style, OLD_MARKER_NAME);
 }
 
 function cut(text: string, block: { start: number; end: number }): string {

@@ -11,7 +11,8 @@ The kit's folder and markers now use the project's name. Run `npx dayonekit@late
 - **`dayonekit: allow`** is the new way to allow one line in the anti-cheat checks. `agent-kit: allow` still works.
 - **Hooks and CI keep working:** if you use the kit's checks, a copy of `check.sh` stays in `.agent-kit/`, because teammates' git hooks and your CI still call it there. Once nothing does, delete it, and updates won't bring it back.
 - **What you need to change yourself:** Update lists files of yours that still name `.agent-kit`. Start with `CODEOWNERS`: until it names `.dayonekit/`, nobody has to review changes to your checks.
-- **The CI check on the pull request that updates the kit** reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate.
+- **The CI check on the pull request that updates the kit** reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate. See [Updating to 3.0](docs/ci-gate.md#updating-to-30).
+- **A run that fails partway puts everything back,** so an update or uninstall either finishes or changes nothing.
 
 ## 2.1.2 — 2026-12-28
 

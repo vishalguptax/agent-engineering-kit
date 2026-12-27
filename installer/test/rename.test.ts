@@ -30,6 +30,12 @@ const git = (dir: string, ...args: string[]) => {
   return result.stdout;
 };
 
+/** The git hook as 2.1 wrote it. */
+const OLD_HOOK = `#!/bin/sh
+# DayOneKit: run the project's checks before each commit (see .agent-kit/checks.conf).
+exec sh "$(git rev-parse --show-toplevel)/.agent-kit/check.sh" --staged
+`;
+
 const toOld = (text: string) =>
   text.replaceAll(".dayonekit/", ".agent-kit/").replaceAll("dayonekit:start", "agent-engineering-kit:start").replaceAll("dayonekit:end", "agent-engineering-kit:end").replaceAll('"dayonekit-', '"agent-kit-').replaceAll("hooks/dayonekit.json", "hooks/agent-kit.json");
 
@@ -39,7 +45,7 @@ function makeOld(target: Target, version = "2.1.2") {
   const record = JSON.parse(readFileSync(recordPath, "utf8"));
   for (const entry of [...record.filesCreated, ...record.filesModified]) {
     const file = path.join(target.root, entry.path);
-    const text = toOld(readFileSync(file, "utf8"));
+    const text = entry.path === ".git/hooks/pre-commit" ? OLD_HOOK : toOld(readFileSync(file, "utf8"));
     writeFileSync(file, text);
     entry.installedHash = hashText(text);
   }
@@ -249,4 +255,69 @@ test("old markers are replaced, and a second block from an older installer is re
   assert.equal(upsertBlock(`# Mine\n\n${block}\n${old}`, "new\n").text, `# Mine\n\n${block}`);
   assert.equal(removeBlock(`# Mine\n\n${block}\n${old}`).text, "# Mine\n");
   assert.throws(() => upsertBlock("<!-- agent-engineering-kit:start -->\nhalf\n", "new\n"), /agent-engineering-kit markers/);
+});
+
+test("an edited check.sh that the user keeps still checks after the update", () => {
+  const target = oldProject({ tools: ["claude-code"], isGit: true });
+  put(target.root, ".agent-kit/checks.conf", "test: false\n");
+  // Its content is today's script under the old folder name, plus the user's edit.
+  put(target.root, ".agent-kit/check.sh", `${read(target.root, ".agent-kit/check.sh")}# mine\n`);
+  const result = update(target, ["claude-code"]);
+  assert.deepEqual(result.keptConflicts, [".dayonekit/check.sh"]);
+  assert.match(read(target.root, ".dayonekit/check.sh"), /# mine\n$/);
+  const checked = spawnSync("sh", [".dayonekit/check.sh"], { cwd: target.root, encoding: "utf8" });
+  assert.match(checked.stdout, /check test FAILED/);
+  assert.equal(checked.status, 1);
+  applyPlan({ manifest, plan: planUninstall(manifest, target) });
+  assert.match(read(target.root, ".dayonekit/check.sh"), /# mine/, "still the user's, so uninstall keeps it");
+});
+
+test("an update that can't be finished changes nothing, and works on the next try", () => {
+  const target = oldProject();
+  const before = snapshotTree(target.root, [".agent-kit/backup"]);
+  const planned = plan(target, TOOLS);
+  // The last file can't be written, because its folder is a file: everything before it is already in place by then.
+  const last = planned.actions.at(-1)!;
+  planned.actions.push({ ...last, path: "CLAUDE.md/x", kind: "CREATE", before: null, after: "x", dropEntry: false });
+  assert.throws(() => applyPlan({ manifest, plan: planned }), (error: Error) => !/Putting the files back failed/.test(error.message));
+  assert.deepEqual(snapshotTree(target.root, [".agent-kit/backup"]), before);
+  update(target);
+  applyPlan({ manifest, plan: planUninstall(manifest, target) });
+  assert.deepEqual(Object.keys(snapshotTree(target.root, [".dayonekit/backup"])).filter((name) => !name.endsWith("/")), []);
+});
+
+test("after the update, commits on a branch that still has the old kit run its checks", () => {
+  const target = oldProject({ tools: ["claude-code"], isGit: true });
+  put(target.root, ".agent-kit/checks.conf", "test: echo old-branch\n");
+  git(target.root, "add", "-A");
+  git(target.root, "commit", "-qnm", "old kit");
+  git(target.root, "checkout", "-qb", "update");
+  update(target, ["claude-code"]);
+  git(target.root, "add", "-A");
+  git(target.root, "commit", "-qnm", "update");
+  git(target.root, "checkout", "-q", "main");
+  const hook = spawnSync("sh", [".git/hooks/pre-commit"], { cwd: target.root, encoding: "utf8" });
+  assert.equal(hook.status, 0, hook.stderr);
+  assert.match(hook.stdout, /checks passed: test/);
+});
+
+test("commands given with the update are added to an old checks.conf that has none", () => {
+  const target = oldProject({ tools: ["claude-code"] });
+  put(target.root, ".agent-kit/checks.conf", "# Run them with: sh .agent-kit/check.sh\n");
+  update(target, ["claude-code"]);
+  assert.equal(read(target.root, ".dayonekit/checks.conf"), "# Run them with: sh .dayonekit/check.sh\n\n[fast]\nlint: true\n");
+});
+
+test("the update warns when a command or protected line would fail the CI gate", () => {
+  const target = oldProject();
+  assert.ok(!plan(target, TOOLS).notes.some((n) => n.includes("CI gate")));
+  put(target.root, ".agent-kit/protected", ".agent-kit/checks.conf\n");
+  assert.ok(plan(target, TOOLS).notes.some((n) => n.includes("CI gate")));
+});
+
+test("old markers in a code example are left alone", () => {
+  const example = "```md\n<!-- agent-engineering-kit:start -->\nMY TEXT\n<!-- agent-engineering-kit:end -->\n```\n";
+  const text = `# Mine\n\n<!-- dayonekit:start -->\nnew\n<!-- dayonekit:end -->\n\n${example}`;
+  assert.equal(upsertBlock(text, "new\n").text, text);
+  assert.ok(removeBlock(text).text.includes("MY TEXT"));
 });

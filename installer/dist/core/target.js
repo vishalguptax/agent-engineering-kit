@@ -58,18 +58,23 @@ export function moveProblem(target) {
         return null;
     return `The kit's folder is now called ${KIT_STATE_DIR}/, but this project has both ${OLD_STATE_DIR}/ (with the install record) and ${KIT_STATE_DIR}/. Move your files from ${KIT_STATE_DIR}/ into ${OLD_STATE_DIR}/, remove ${KIT_STATE_DIR}/ and run the installer again.`;
 }
-/** Gives the old folder its new name. One rename, so an interrupted update never leaves half of it behind. */
+/** Gives the old folder its new name; false when there is none. One rename, so it's never left half moved. */
 export function moveOldFolder(target) {
     if (!usesOldFolder(target))
-        return;
+        return false;
     const from = resolveInside(target.root, OLD_STATE_DIR);
     const to = resolveInside(target.root, KIT_STATE_DIR);
     try {
         renameSync(from, to);
+        return true;
     }
     catch (error) {
         throw new Error(`Nothing was changed: ${OLD_STATE_DIR}/ couldn't be renamed to ${KIT_STATE_DIR}/ (${error.code}). Close programs that use files in it, then run the installer again.`);
     }
+}
+/** Undoes moveOldFolder after a failed update. */
+export function moveFolderBack(target) {
+    renameSync(resolveInside(target.root, KIT_STATE_DIR), resolveInside(target.root, OLD_STATE_DIR));
 }
 /**
  * Current contents of a target file, or null if it doesn't exist.
