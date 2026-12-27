@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSite } from "./check-site.mjs";
+import { installCommands, installTabs } from "./install-commands.mjs";
 import {
   PAGES,
   SITE_URL,
@@ -475,16 +476,26 @@ test("the README's picture of the setup exists and is described", () => {
   assert.ok(picture && existsSync(path.join(ROOT, picture)));
 });
 
-test("/install.sh is the repository's own install.sh, and every page shows the same command for it", () => {
-  assert.equal(read("site/install.sh"), read("install.sh"));
-  const command = "curl -fsSL https://dayonekit.vishalg.in/install.sh | bash";
-  for (const file of ["install.sh", "README.md", "docs/start-here.md", "docs/how-it-works.md", "docs/manual-install.md", "site/index.html", "site/install/index.html", "website/src/pages/index.astro"]) assert.ok(read(file).includes(command), file);
+test("the site serves the repository's own install scripts, and every page shows the same commands for them", () => {
+  const commands = installCommands(SITE_URL).map(({ parts }) => parts.map(([, text]) => text).join(""));
+  assert.deepEqual(commands, ["curl -fsSL https://dayonekit.vishalg.in/install.sh | bash", "irm https://dayonekit.vishalg.in/install.ps1 | iex", "npx dayonekit"]);
+  const text = (file) => read(file).replace(/<[^>]+>/g, "");
+  for (const file of ["README.md", "docs/start-here.md", "docs/manual-install.md", "site/index.html", "site/install/index.html"]) for (const command of commands) assert.ok(text(file).includes(command), `${file}: ${command}`);
+  for (const [i, script] of ["install.sh", "install.ps1"].entries()) {
+    assert.equal(read(`site/${script}`), read(script));
+    assert.ok(read(script).includes(commands[i]), script);
+  }
+  assert.ok(read("website/src/pages/index.astro").includes("installTabs("), "the homepage shows the same tabs");
 });
 
-test("/install.ps1 is the repository's own install.ps1, and every page shows the same command for it", () => {
-  assert.equal(read("site/install.ps1"), read("install.ps1"));
-  const command = "irm https://dayonekit.vishalg.in/install.ps1 | iex";
-  for (const file of ["install.ps1", "README.md", "docs/start-here.md", "docs/install-with-an-agent.md", "docs/manual-install.md", "site/index.html", "site/install/index.html", "website/src/pages/index.astro"]) assert.ok(read(file).includes(command), file);
+test("the install tabs work without scripts and with a screen reader: one open panel, each tied to its tab", () => {
+  const html = installTabs(SITE_URL);
+  const tabs = [...html.matchAll(/role="tab" id="([^"]+)"[^>]* aria-controls="([^"]+)" aria-selected="(true|false)"/g)];
+  assert.equal(tabs.length, 3);
+  for (const [i, [, id, panel, selected]] of tabs.entries()) {
+    assert.match(html, new RegExp(`role="tabpanel" id="${panel}" aria-labelledby="${id}"${i === 0 ? ">" : " hidden>"}`));
+    assert.equal(selected, String(i === 0));
+  }
 });
 
 test("the npm package doesn't ship the site or the build script", () => {
@@ -494,7 +505,7 @@ test("the npm package doesn't ship the site or the build script", () => {
 
 test("the Pages workflow builds, checks and deploys website/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["docs/install-with-an-agent.md", "install.sh", "install.ps1", "website/**", "site/**", "scripts/build-site.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "install.sh", "install.ps1", "website/**", "site/**", "scripts/build-site.mjs", "scripts/install-commands.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);

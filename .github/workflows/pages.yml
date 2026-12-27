@@ -11,6 +11,7 @@ on:
       - "install.sh"
       - "install.ps1"
       - "scripts/build-site.mjs"
+      - "scripts/install-commands.mjs"
       - "scripts/site-content.json"
       - ".github/workflows/pages.yml"
       # The build reads these, so a change to them changes the site too.
