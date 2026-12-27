@@ -25,4 +25,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://agentengineeringkit.vishalg.in/sitemap.xml
+Sitemap: https://dayonekit.vishalg.in/sitemap.xml

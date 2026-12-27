@@ -186,7 +186,7 @@ test("renderHead has canonical, Open Graph, Twitter card and valid JSON-LD", () 
     }
     assert.match(head, new RegExp(`<link rel="canonical" href="${url}">`));
     assert.match(head, new RegExp(`<meta property="og:url" content="${url}">`));
-    assert.match(head, /<meta property="og:image" content="https:\/\/agentengineeringkit\.vishalg\.in\/og\/[a-z-]+\.png">/);
+    assert.match(head, /<meta property="og:image" content="https:\/\/dayonekit\.vishalg\.in\/og\/[a-z-]+\.png">/);
     assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
     const blocks = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const types = blocks.flatMap((b) => (b["@graph"] ?? [b]).map((n) => n["@type"]));
@@ -259,7 +259,7 @@ test("/install.md says exactly what docs/install-with-an-agent.md says, with lin
 
 test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
   const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install DayOneKit in this project\.[^<]*)<\/code>/)?.[1]);
-  assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\s/);
+  assert.match(prompts[0], /Read and follow https:\/\/dayonekit\.vishalg\.in\/install\.md\s/);
   assert.equal(prompts[0], prompts[1]);
 });
 
@@ -402,7 +402,7 @@ test("checkSite reports each kind of problem", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "aek-check-"));
   try {
     writeFileSync(path.join(dir, "index.html"), '<title>T</title><meta name="description" content="D"><h1>a</h1><h1>b</h1><a href="/gone/">x</a><a href="#nope">y</a><img src="/gone.png">');
-    writeFileSync(path.join(dir, "two.html"), `<title>T</title><meta name="description" content="${"D".repeat(156)}"><meta property="og:image" content="https://agentengineeringkit.vishalg.in/og/gone.png"><h1 id="a">a</h1><p id="a">Six skills</p><a href="/#elsewhere">z</a>`);
+    writeFileSync(path.join(dir, "two.html"), `<title>T</title><meta name="description" content="${"D".repeat(156)}"><meta property="og:image" content="https://dayonekit.vishalg.in/og/gone.png"><h1 id="a">a</h1><p id="a">Six skills</p><a href="/#elsewhere">z</a>`);
     writeFileSync(path.join(dir, "style.css"), "a{src:url(/fonts/gone.woff2)}");
     writeFileSync(path.join(dir, "site.webmanifest"), '{"icons":[{"src":"/icon-gone.png"}]}');
     mkdirSync(path.join(dir, "changelog"));
@@ -422,7 +422,7 @@ test("robots.txt allows every crawler, names the AI crawlers and points at the s
   for (const bot of ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "*"]) {
     assert.match(robots, new RegExp(`User-agent: ${bot.replace("*", "\\*")}\\nAllow: /`));
   }
-  assert.match(robots, /Sitemap: https:\/\/agentengineeringkit\.vishalg\.in\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: https:\/\/dayonekit\.vishalg\.in\/sitemap\.xml/);
   assert.doesNotMatch(robots, /Disallow/);
 });
 
@@ -496,7 +496,7 @@ test("the README's picture of the setup exists and is described", () => {
 
 test("/install.sh is the repository's own install.sh, and every page shows the same command for it", () => {
   assert.equal(read("site/install.sh"), read("install.sh"));
-  const command = "curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash";
+  const command = "curl -fsSL https://dayonekit.vishalg.in/install.sh | bash";
   for (const file of ["install.sh", "README.md", "docs/start-here.md", "docs/how-it-works.md", "docs/manual-install.md", "site/index.html", "site/install/index.html", "website/src/pages/index.astro"]) assert.ok(read(file).includes(command), file);
 });
 
@@ -529,7 +529,7 @@ test("IndexNow: the deploy pings with the key that site/<key>.txt serves, only o
 });
 
 test("site/CNAME names the custom domain", () => {
-  assert.equal(read("site/CNAME").trim(), "agentengineeringkit.vishalg.in");
+  assert.equal(read("site/CNAME").trim(), "dayonekit.vishalg.in");
   assert.ok(existsSync(path.join(ROOT, "site/.nojekyll")));
 });
 
@@ -552,7 +552,7 @@ test("renderMarkdown renders tables and code blocks, also inside a list item, es
 test("a page from docs/ links to other site pages where they exist, and to GitHub otherwise", () => {
   const page = { doc: "docs/start-here.md" };
   const html = docBody(page, "# T\n\nSee [gate](ci-gate.md), [habits](working-habits.md) and [part](#a-part).\n\n## A part\nText.\n");
-  assert.match(html, /href="https:\/\/agentengineeringkit\.vishalg\.in\/guides\/ci-gate\/"/);
+  assert.match(html, /href="https:\/\/dayonekit\.vishalg\.in\/guides\/ci-gate\/"/);
   assert.match(html, /blob\/main\/docs\/working-habits\.md"/);
   assert.match(html, /href="#a-part"[\s\S]*<h2 id="a-part">/);
 });

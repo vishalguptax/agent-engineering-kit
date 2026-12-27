@@ -1,7 +1,7 @@
 #!/bin/sh
 # DayOneKit installer: https://github.com/vishalguptax/dayonekit
 #
-#   curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash
+#   curl -fsSL https://dayonekit.vishalg.in/install.sh | bash
 #
 # What it does: downloads the DayOneKit program for this computer from its GitHub release, checks its SHA-256,
 # puts it in ~/.dayonekit/bin and starts the setup in the current folder. It needs no Node.js, uses no sudo and

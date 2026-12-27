@@ -6,7 +6,7 @@ const { pages } = JSON.parse(readFileSync(new URL("./src/generated/pages.json", 
 const link = (path) => ({ label: pages.find((p) => p.path === path).nav, link: path });
 
 export default defineConfig({
-  site: "https://agentengineeringkit.vishalg.in",
+  site: "https://dayonekit.vishalg.in",
   trailingSlash: "always",
   build: { inlineStylesheets: "always" },
   integrations: [

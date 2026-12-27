@@ -75,10 +75,10 @@ jobs:
         if: github.event_name == 'push'
         env:
           INDEXNOW_KEY: 79c2001290f5ea7fb79977088a7dfa3a
-          SITE: https://agentengineeringkit.vishalg.in
+          SITE: https://dayonekit.vishalg.in
         run: |
           urls=$(curl -sf "$SITE/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
-          body=$(jq -nc --arg key "$INDEXNOW_KEY" --arg loc "$SITE/$INDEXNOW_KEY.txt" --argjson urls "$urls" '{host: "agentengineeringkit.vishalg.in", key: $key, keyLocation: $loc, urlList: $urls}')
+          body=$(jq -nc --arg key "$INDEXNOW_KEY" --arg loc "$SITE/$INDEXNOW_KEY.txt" --argjson urls "$urls" '{host: "dayonekit.vishalg.in", key: $key, keyLocation: $loc, urlList: $urls}')
           status=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$body")
           echo "IndexNow answered $status"
           case "$status" in 200|202) ;; *) echo "::warning title=IndexNow::the ping answered $status";; esac
