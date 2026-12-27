@@ -226,6 +226,64 @@ test("uninstall after the user edited files removes only the kit's parts and kee
   assert.ok(!existsSync(path.join(dir, "AGENTS.md")));
 });
 
+for (const kind of ["empty", "agents-only", "existing-settings"] as FixtureKind[]) {
+  test(`(${kind}) uninstall keeps what the user added before an update, though the update hashed it too`, () => {
+    const dir = makeFixture(kind);
+    const target = projectTarget(dir);
+    const without = resolveSelection(manifest, recommended.filter((id) => id !== "format-hook")).selected;
+    const tools: ToolId[] = ["claude-code", "codex"];
+    install(target, without, {}, tools);
+    for (const file of ["AGENTS.md", "CLAUDE.md", ".gitignore"]) if (existsSync(path.join(dir, file))) writeFileSync(path.join(dir, file), read(dir, file) + "\n# Mine: deploy on Tuesdays\n");
+    const settings = JSON.parse(read(dir, ".claude/settings.json"));
+    settings.permissions.allow = [...(settings.permissions.allow ?? []), "Bash(mine)"];
+    writeFileSync(path.join(dir, ".claude/settings.json"), JSON.stringify(settings, null, 2) + "\n");
+    const edited = ["AGENTS.md", "CLAUDE.md", ".gitignore"].filter((file) => existsSync(path.join(dir, file)));
+    const agents = path.join(dir, "AGENTS.md");
+    writeFileSync(agents, read(dir, "AGENTS.md").replace(MARKER_END, `An older kit's line.\n${MARKER_END}`));
+
+    applyPlan({ manifest, plan: plan(target, recommended, tools), now: new Date(Date.now() + 60_000) });
+    uninstall(target);
+
+    for (const file of edited) {
+      assert.match(read(dir, file), /# Mine: deploy on Tuesdays/, file);
+      assert.ok(!read(dir, file).includes("agent-engineering-kit:"), `${file}: the kit's block is gone`);
+    }
+    assert.ok(JSON.parse(read(dir, ".claude/settings.json")).permissions.allow.includes("Bash(mine)"));
+  });
+
+  test(`(${kind}) without edits, uninstall after an update still restores the original tree exactly`, () => {
+    const target = projectTarget(makeFixture(kind));
+    const original = snapshotTree(target.root);
+    const tools: ToolId[] = ["claude-code", "codex", "cursor", "gemini", "windsurf", "kiro", "copilot", "antigravity"];
+    install(target, resolveSelection(manifest, recommended.filter((id) => id !== "format-hook")).selected, {}, tools);
+    const later = new Date(Date.now() + 60_000);
+    applyPlan({ manifest, plan: plan(target, recommended, tools), now: later });
+    assert.equal(readRecord(target, manifest)!.updatedAt, later.toISOString());
+    uninstall(target);
+    assert.deepEqual(userTree(target.root, original), original);
+  });
+}
+
+test("uninstall keeps the user's text in a file an update by an older version hashed, even after one more update", () => {
+  for (const updatesAgain of [false, true]) {
+    const dir = makeFixture("empty");
+    const target = projectTarget(dir);
+    install(target, recommended, {}, ["codex"]);
+    const mine = "\nDeploy only on Tuesdays.\n";
+    writeFileSync(path.join(dir, "AGENTS.md"), read(dir, "AGENTS.md") + mine);
+    const file = path.join(dir, ".agent-kit/install.json");
+    const record = JSON.parse(readFileSync(file, "utf8"));
+    Object.assign(record, { kitVersion: "2.1.0", updatedAt: new Date(Date.now() + 60_000).toISOString() });
+    record.filesCreated.find((e: { path: string }) => e.path === "AGENTS.md").installedHash = hashText(read(dir, "AGENTS.md"));
+    writeFileSync(file, JSON.stringify(record));
+
+    if (updatesAgain) install(target, recommended.filter((id) => id !== "verifier"), {}, ["codex"]);
+    uninstall(target);
+    assert.match(read(dir, "AGENTS.md"), /Deploy only on Tuesdays/, `updates again: ${updatesAgain}`);
+    assert.ok(!read(dir, "AGENTS.md").includes(MARKER_START));
+  }
+});
+
 test("deselecting a component removes its files and only its entries in a shared settings file", () => {
   const target = projectTarget(makeFixture("empty"));
   install(target);

@@ -1,7 +1,7 @@
 import { isKitHook } from "./checks.js";
 import { unmergeJson } from "./json-merge.js";
 import { fileAction, pathBlockers } from "./plan.js";
-import { hashText, readRecord } from "./record.js";
+import { hashText, hasUnreliableHashes, readRecord } from "./record.js";
 import { removeBlock } from "./text-block.js";
 import { readTargetFile } from "./target.js";
 /** Plans a full uninstall from the install record. Touches only files the record lists. */
@@ -29,9 +29,9 @@ export function planRemovals(target, record, stillWanted) {
         ...record.filesModified.map((e) => [e, "modified"]),
     ];
     const isWanted = (path) => stillWanted.has(path) || (path.endsWith(".kit-new") && stillWanted.has(path.slice(0, -".kit-new".length)));
-    return entries.filter(([entry]) => !isWanted(entry.path)).map(([entry, kind]) => planEntryRemoval(target, entry, kind));
+    return entries.filter(([entry]) => !isWanted(entry.path)).map(([entry, kind]) => planEntryRemoval(target, entry, kind, hasUnreliableHashes(record)));
 }
-function planEntryRemoval(target, entry, kind) {
+function planEntryRemoval(target, entry, kind, isUnreliable) {
     const current = readTargetFile(target, entry.path);
     const base = { path: entry.path, componentIds: entry.componentIds, toolIds: entry.toolIds, before: current, dropEntry: true };
     const remove = (after, summary) => fileAction({ ...base, after, kind: after === current ? "SKIP" : "REMOVE", summary });
@@ -42,17 +42,24 @@ function planEntryRemoval(target, entry, kind) {
     // The record could be forged, and git hooks aren't tracked, so a hook is deleted only if it is exactly the kit's.
     if (entry.path.startsWith(".git/") && !isKitHook(current))
         return remove(current, "Kept: this git hook isn't the kit's.");
-    const isUnchanged = hashText(current) === entry.installedHash;
+    const isShared = entry.block !== undefined || entry.jsonAdded !== undefined;
+    const isUnchanged = hashText(current) === entry.installedHash && !(isShared && isUnreliable);
+    const original = entry.originalBackup ? readTargetFile(target, entry.originalBackup) : null;
     if (isUnchanged && kind === "created")
         return remove(null, "Delete: the kit created this file and you haven't changed it.");
-    if (isUnchanged && entry.originalBackup) {
-        const original = readTargetFile(target, entry.originalBackup);
-        if (original !== null)
-            return remove(original, `Restore your original from ${entry.originalBackup}.`);
-    }
-    if (entry.jsonAdded)
-        return remove(unmergeJson(current, entry.jsonAdded, entry.path), "You edited this file since install, so only the kit's entries are removed.");
-    if (entry.block)
-        return remove(removeBlock(current, entry.block).text, "You edited this file since install, so only the kit's marked block is removed.");
-    return remove(current, "Kept: you edited this file after install, so it's yours now.");
+    if (isUnchanged && original !== null)
+        return remove(original, `Restore your original from ${entry.originalBackup}.`);
+    if (!isShared)
+        return remove(current, "Kept: you edited this file after install, so it's yours now.");
+    const rest = entry.jsonAdded ? unmergeJson(current, entry.jsonAdded, entry.path) : removeBlock(current, entry.block).text;
+    if (kind === "created" && isSameContent(rest, entry.jsonAdded ? "{}" : "", entry))
+        return remove(null, "Delete: the kit created this file and nothing of yours is in it.");
+    if (original !== null && isSameContent(rest, original, entry))
+        return remove(original, `Restore your original from ${entry.originalBackup}.`);
+    return remove(rest, entry.jsonAdded ? "Only the kit's entries are removed; the rest of this file stays." : "Only the kit's marked block is removed; the rest of this file stays.");
+}
+/** Compares text, not parsed values, so a comment the user added to a JSON file counts as a change. */
+function isSameContent(a, b, { jsonAdded }) {
+    const plain = (text) => (jsonAdded ? text.replace(/\s+/g, "") : text.trim());
+    return plain(a) === plain(b);
 }
