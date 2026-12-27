@@ -1,0 +1,15 @@
+<button class="mode" type="button" role="switch" aria-checked="false" aria-label="Dark mode"><i></i></button>
+<script>
+  // Starlight reads the same key before the first paint, so the choice holds on every page.
+  const root = document.documentElement;
+  const switches = document.querySelectorAll(".mode");
+  const show = () => switches.forEach((el) => el.setAttribute("aria-checked", String(root.dataset.theme === "dark")));
+  switches.forEach((el) =>
+    el.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("starlight-theme", root.dataset.theme);
+      show();
+    }),
+  );
+  show();
+</script>

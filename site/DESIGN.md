@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Agent Engineering Kit site
-description: Visual system for agentengineeringkit.vishalg.in. Plain pages, large quiet type, one green, and pictures built from small squares that fall into order. Tokens are implemented in site/style.css; colors with a -dark suffix are the dark-mode values.
+description: The look of the site before 1.9.1. The live site is built from website/ and styled in website/src/styles/docs.css and website/src/home/home.css; site/ now only holds page text. Plain pages, large quiet type, one green, and pictures built from small squares that fall into order. Tokens are implemented in site/style.css; colors with a -dark suffix are the dark-mode values.
 colors:
   background: "#ffffff"
   text: "#101312"

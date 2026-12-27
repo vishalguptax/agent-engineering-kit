@@ -11,7 +11,8 @@ Run these inside `installer/`:
 - Build: `npm run build` (commit `installer/dist/`)
 - Regenerate docs: `npm run docs` (commit `docs/components.md`, `docs/supported-tools.md`)
 - Run the quick setup from source: `npm run dev` (in a scratch project folder); dry-run against a scratch dir: `npx tsx src/index.ts --target /tmp/x --dry-run`
-- Website (from the repo root): `node scripts/build-site.mjs` (`--offline` skips live numbers and images); its tests run with `npm test`
+- Website: `npm run dev` or `npm run build` inside `website/` (own packages), then `node scripts/check-site.mjs website/dist` from the repo root
+- Website text (from the repo root): `node scripts/build-site.mjs --offline` refreshes `site/`; its tests run with `npm test`
 
 ## Key Directories
 - `kit/`: what gets installed (agents, checks, hooks, instructions, rules, skills, templates)
@@ -21,7 +22,8 @@ Run these inside `installer/`:
 - `installer/kit.manifest.json`: every component and preset
 - `installer/test/`: node:test tests and fixtures
 - `docs/`: user docs (`components.md` and `supported-tools.md` are generated)
-- `site/`: the website (static HTML; `site/DESIGN.md` is its design system); `scripts/build-site.mjs` fills its `bake:` regions; page titles, descriptions, FAQs and per-tool search terms are in `scripts/site-content.json`
+- `website/`: the website (Astro and Starlight; homepage drawings in `website/src/home/`). Never add its packages to the installer
+- `site/`: the text of the website's pages, which `website/scripts/prepare.mjs` reads; `scripts/build-site.mjs` fills its `bake:` regions; page titles, descriptions, FAQs and per-tool search terms are in `scripts/site-content.json`
 
 ## Conventions
 - Kit content is written for every tool: no Claude-only syntax; canonical frontmatter only.

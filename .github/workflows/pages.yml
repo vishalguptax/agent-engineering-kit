@@ -1,11 +1,12 @@
 name: Deploy site to GitHub Pages
 
-# Builds site/ (live numbers, generated pages, Open Graph images) and deploys it. The built files exist only in
+# Builds website/ (Astro and Starlight) from the text in site/, with live numbers and share images, and deploys it. The built files exist only in
 # the deployed artifact; nothing is committed back. The schedule refreshes the live numbers without a site edit.
 on:
   push:
     branches: [main]
     paths:
+      - "website/**"
       - "site/**"
       - "scripts/build-site.mjs"
       - "scripts/site-content.json"
@@ -40,16 +41,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Build the site (live numbers, generated pages, images)
-        run: node scripts/build-site.mjs
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --prefix website
+      - name: Build the site (live numbers, pages, images, search)
+        run: npm run build --prefix website
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Check the built site
-        run: node scripts/check-site.mjs
+        run: node scripts/check-site.mjs website/dist
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: website/dist
 
   deploy:
     needs: build

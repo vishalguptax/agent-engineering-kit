@@ -1,0 +1,13 @@
+# Made by scripts/prepare.mjs and scripts/pictures.mjs
+node_modules/
+dist/
+.astro/
+src/generated/
+public/og/
+public/*.png
+public/*.txt
+public/*.xml
+public/install.md
+public/CNAME
+public/.nojekyll
+public/site.webmanifest

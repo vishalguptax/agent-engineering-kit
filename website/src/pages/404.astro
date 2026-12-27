@@ -1,0 +1,12 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { pages } from "../generated/pages.json";
+
+const page = pages.find((p) => p.path === "/404.html")!;
+---
+
+<StarlightPage
+  frontmatter={{ title: page.heading, description: page.description, template: "splash", pagefind: false, head: [{ tag: "title", content: page.title }, { tag: "link", attrs: { rel: "canonical", href: new URL("/404.html", Astro.site).href } }, { tag: "meta", attrs: { name: "robots", content: "noindex" } }] }}
+>
+  <Fragment set:html={page.body} />
+</StarlightPage>

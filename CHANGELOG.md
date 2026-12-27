@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.9.1 — 2026-12-27
+
+A new website, and a way to support the project. The installer and the kit's files work as in 1.9.0.
+
+- **A new website.** The homepage shows a change going from plan to ship, and the docs now have search, a menu of every page and a dark mode that you can switch. Every address stays the same.
+- **A new logo**, on the website, the icons and the README.
+- **You can sponsor the project** on [GitHub Sponsors](https://github.com/sponsors/vishalguptax). The kit stays free and open source.
+
 ## 1.9.0 — 2026-12-27
 
 The setup now fits your project, however you install it.

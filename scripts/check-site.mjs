@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the built site/ as a visitor or a search engine would see it, and lists every problem it finds.
 //
-// node scripts/check-site.mjs
+// node scripts/check-site.mjs [folder]    site/ when no folder is given
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -78,8 +78,9 @@ export function checkSite(dir) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const problems = checkSite(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site"));
+  const dir = process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site");
+  const problems = checkSite(dir);
   for (const problem of problems) console.error(problem);
-  console.log(problems.length ? `${problems.length} problem(s)` : "site/: no problems found");
+  console.log(problems.length ? `${problems.length} problem(s)` : `${dir}: no problems found`);
   process.exit(problems.length ? 1 : 0);
 }

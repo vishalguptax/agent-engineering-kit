@@ -1,0 +1,19 @@
+---
+import { stars, downloads, version } from "../generated/pages.json";
+const github = "https://github.com/vishalguptax/agent-engineering-kit";
+---
+
+<footer class="foot">
+  <ul>
+    <li><a href="/start/">Start here</a></li>
+    <li><a href="/setup/">Setup by tool</a></li>
+    <li><a href="/guides/">Guides</a></li>
+    <li><a href="/changelog/">Changelog</a></li>
+    <li><a href={github}>GitHub{stars ? ` (${stars} stars)` : ""}</a></li>
+    <li><a href="https://www.npmjs.com/package/agent-engineering-kit">npm{downloads ? ` (${downloads} a week)` : ""}</a></li>
+    <li><a href="https://github.com/sponsors/vishalguptax">Sponsor</a></li>
+    <li><a href={`${github}#credits`}>Credits</a></li>
+    <li><a href="/llms.txt">llms.txt</a></li>
+  </ul>
+  <p>Version {version}. By <a href="https://vishalg.in">Vishal Gupta</a>. MIT licence.</p>
+</footer>
