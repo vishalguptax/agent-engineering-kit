@@ -14,7 +14,14 @@ export default defineConfig({
       title: "Agent Engineering Kit",
       disable404Route: true,
       credits: false,
-      head: [{ tag: "link", attrs: { rel: "preload", href: "/fonts/mona.woff2", as: "font", type: "font/woff2", crossorigin: true } }],
+      head: [
+        { tag: "link", attrs: { rel: "preload", href: "/fonts/mona.woff2", as: "font", type: "font/woff2", crossorigin: true } },
+        { tag: "link", attrs: { rel: "icon", href: "/favicon-32.png", sizes: "32x32", type: "image/png" } },
+        { tag: "link", attrs: { rel: "apple-touch-icon", href: "/apple-touch-icon.png" } },
+        { tag: "link", attrs: { rel: "manifest", href: "/site.webmanifest" } },
+        { tag: "meta", attrs: { name: "theme-color", content: "#f5f7f9", media: "(prefers-color-scheme: light)" } },
+        { tag: "meta", attrs: { name: "theme-color", content: "#090c12", media: "(prefers-color-scheme: dark)" } },
+      ],
       customCss: ["./src/styles/docs.css"],
       components: {
         Header: "./src/components/Header.astro",
