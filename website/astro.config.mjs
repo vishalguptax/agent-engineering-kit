@@ -22,7 +22,7 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "theme-color", content: "#f5f7f9", media: "(prefers-color-scheme: light)" } },
         { tag: "meta", attrs: { name: "theme-color", content: "#090c12", media: "(prefers-color-scheme: dark)" } },
       ],
-      customCss: ["./src/styles/docs.css", "./src/styles/shell.css"],
+      customCss: ["./src/styles/docs.css", "./src/styles/shell.css", "./src/styles/diagrams.css"],
       components: {
         Header: "./src/components/Header.astro",
         Footer: "./src/components/Footer.astro",
@@ -30,7 +30,7 @@ export default defineConfig({
         ThemeSelect: "./src/components/ThemeSwitch.astro",
       },
       sidebar: [
-        { label: "Start", items: ["/start/", "/install/", "/how-it-works/"].map(link) },
+        { label: "Start", items: ["/start/", "/install/", "/how-it-works/", "/architecture/"].map(link) },
         { label: "What’s inside", items: ["/rules/", "/skills/", "/agents/", "/safety/"].map(link) },
         { label: "Your tool", items: [link("/tools/"), link("/setup/"), { label: "Setup pages", collapsed: true, items: pages.filter((p) => /^\/setup\/.+/.test(p.path)).map((p) => ({ label: p.heading.replace(/^The best (.*) setup$/, "$1"), link: p.path })) }] },
         { label: "Guides", items: pages.filter((p) => p.path.startsWith("/guides/")).map((p) => link(p.path)) },

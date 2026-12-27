@@ -19,6 +19,7 @@ import { presetSelection } from "../installer/dist/core/resolve.js";
 import { projectTarget } from "../installer/dist/core/target.js";
 import { capabilitiesOf } from "../installer/dist/tools/capabilities.js";
 import { TOOL_PROFILES } from "../installer/dist/tools/profiles.js";
+import { diagram, diagramNames } from "./diagrams.mjs";
 import { installTabs } from "./install-commands.mjs";
 import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 
@@ -465,7 +466,7 @@ export function renderHead(page, data) {
 }
 
 // The docs' side list, in reading order. Tool setup pages belong to it too, under Tools.
-const DOCS = ["/start/", "/install/", "/rules/", "/agents/", "/skills/", "/safety/", "/tools/", "/how-it-works/"].map((docPath) => PAGES.find((p) => p.path === docPath));
+const DOCS = ["/start/", "/install/", "/rules/", "/agents/", "/skills/", "/safety/", "/tools/", "/how-it-works/", "/architecture/"].map((docPath) => PAGES.find((p) => p.path === docPath));
 const inDocs = (page) => DOCS.includes(page) || page.section === "/tools/";
 
 function navLink(href, label, { current = false, wide = false } = {}) {
@@ -885,6 +886,7 @@ const BLOCKS = {
   doc: (_, page) => docBody(page),
   "tool-list": toolList,
   "install-panel": installPanel,
+  ...Object.fromEntries(diagramNames.map((name) => [`diagram-${name}`, () => diagram(name)])),
   side: renderSide,
   faq: faqBlock,
   "always-on": (d) => `\n${renderMarkdown(d.rulesBlock.replace(/^## .*\n/, ""))}\n      `,

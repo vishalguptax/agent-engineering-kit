@@ -302,6 +302,16 @@
       "llms": "Where files go, how existing files are merged, backups, the install record, update, uninstall and the safety checks."
     },
     {
+      "path": "/architecture/",
+      "file": "site/architecture/index.html",
+      "og": "architecture",
+      "nav": "How agents work",
+      "title": "Harness Engineering: How AI Agents Work in Your Project",
+      "description": "Animated flowcharts of how an AI agent fixes a bug, builds a feature or starts a project, and the rules, hooks and reviews that keep it honest.",
+      "ogTitle": "How agents work in your project.",
+      "llms": "Harness engineering in flowcharts: how an agent picks a way of working, fixes a bug, starts a project, builds a feature, which subagents review it, and how checks send it back."
+    },
+    {
       "path": "/guides/",
       "file": "site/guides/index.html",
       "og": "guides",
