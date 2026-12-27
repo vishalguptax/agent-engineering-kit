@@ -259,7 +259,7 @@ test("/install.md says exactly what docs/install-with-an-agent.md says, with lin
 
 test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
   const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install the Agent Engineering Kit in this project\.[^<]*)<\/code>/)?.[1]);
-  assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\./);
+  assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\s/);
   assert.equal(prompts[0], prompts[1]);
 });
 

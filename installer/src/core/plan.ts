@@ -9,8 +9,9 @@ import { HARNESS_CONF, type HarnessAnswers } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { desiredLayout, type DesiredFile } from "./layout.js";
 import type { Manifest } from "./manifest.js";
-import { resolveInside } from "./paths.js";
-import { extractProjectTemplate, hasProjectSection, renderProjectSection, type ProjectInfo } from "./project-info.js";
+import { PathSafetyError, resolveInside } from "./paths.js";
+import { detectStack } from "./packages.js";
+import { extractProjectTemplate, hasProjectSection, prefillTemplate, renderProjectSection, suggestProjectInfo, type ProjectInfo } from "./project-info.js";
 import { findEntry, hasLegacyRecord, hashText, readRecord, type InstallRecord } from "./record.js";
 import { hasBlock, insertBeforeBlock, upsertBlock, type CommentStyle } from "./text-block.js";
 import { absolute, readTargetFile, type Target } from "./target.js";
@@ -282,7 +283,7 @@ function planHub(file: Extract<DesiredFile, { kind: "block" }>, { manifest, targ
   if (!changed && !userContent) return fileAction({ ...fields, after: text, kind: "SKIP", summary: "The kit's block is already up to date." });
   const withInfo = userContent ? " Your project info goes above it." : "";
   if (current === null) {
-    const summary = base === null ? `Create ${file.path} with the kit's block.` : `Create ${file.path} with a project section to fill in, plus the kit's block.`;
+    const summary = base === null ? `Create ${file.path} with the kit's block.` : `Create ${file.path} with a project section (stack and commands filled in where found), plus the kit's block.`;
     return fileAction({ ...fields, after: text, kind: "CREATE", summary: `${summary}${withInfo}`, userContent });
   }
   const summary = hasBlock(current, file.style) ? "Replace the kit's block with the current version." : `Append the kit's block to the end of ${file.path}.`;
@@ -291,7 +292,14 @@ function planHub(file: Extract<DesiredFile, { kind: "block" }>, { manifest, targ
 
 function projectTemplate(manifest: Manifest, target: Target): string | null {
   const rulebook = manifest.components.flatMap((c) => c.artifacts).find((a) => a.kind === "rulebook");
-  return rulebook?.kind === "rulebook" ? extractProjectTemplate(readKitFile(manifest, rulebook.source, target)) : null;
+  const template = rulebook?.kind === "rulebook" ? extractProjectTemplate(readKitFile(manifest, rulebook.source, target)) : null;
+  if (template === null) return null;
+  try {
+    return prefillTemplate(template, suggestProjectInfo(target, detectStack(target.root)));
+  } catch (error) {
+    if (!(error instanceof PathSafetyError)) throw error;
+    return template; // A project file is a symlink, which isn't followed, so nothing is pre-filled.
+  }
 }
 
 /** Where kit 1.0 and 1.1 had the feature skill write plans. */

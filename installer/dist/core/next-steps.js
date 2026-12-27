@@ -21,8 +21,8 @@ export function nextSteps(scan, selected, tools) {
             steps.push({ text });
     if (scan.target.mode === "project" && selected.includes("instructions")) {
         steps.push({
-            text: "Fill in the project section of AGENTS.md, or ask your agent to do it",
-            command: "Use the project-conventions skill to fill in the project section of AGENTS.md.",
+            text: "Make it fit this project: paste this into your AI agent",
+            command: "Use the project-conventions skill to complete the project section of AGENTS.md from this project's files. Show me the draft before you save it.",
         });
     }
     return steps;

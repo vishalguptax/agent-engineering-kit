@@ -31,7 +31,7 @@
   <script type="module" src="/app.js" onerror="document.documentElement.classList.remove('js')"></script>
   <link rel="modulepreload" href="/squares.js">
   <script type="module" src="/home.js"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Agent Engineering Kit","url":"https://agentengineeringkit.vishalg.in/","inLanguage":"en","publisher":{"@type":"Person","name":"Vishal Gupta","url":"https://vishalg.in"}},{"@type":"SoftwareApplication","name":"Agent Engineering Kit","description":"Set up Claude Code, Codex, Cursor and 15 more AI coding agents with one prompt: rules, skills, sub-agents and a workflow from plan to ship. Open source.","url":"https://agentengineeringkit.vishalg.in/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"1.8.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://www.npmjs.com/package/agent-engineering-kit","sameAs":["https://github.com/vishalguptax/agent-engineering-kit","https://www.npmjs.com/package/agent-engineering-kit"],"author":{"@type":"Person","name":"Vishal Gupta","url":"https://vishalg.in"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I set up an AI coding agent in my project?","acceptedAnswer":{"@type":"Answer","text":"Paste the install prompt into your agent, or run npx agent-engineering-kit in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm."}},{"@type":"Question","name":"What is a good Claude Code setup?","acceptedAnswer":{"@type":"Answer","text":"A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format. What it installs, and what Claude Code’s creator does."}},{"@type":"Question","name":"Does the same setup work for Codex and Cursor?","acceptedAnswer":{"@type":"Answer","text":"Yes. The same rules, skills and agents are written in each tool’s own format. Where a tool can’t support a part, the installer tells you."}},{"@type":"Question","name":"What is an AI software factory?","acceptedAnswer":{"@type":"Answer","text":"A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way. Levels, evidence and how to start."}},{"@type":"Question","name":"How do I use AI coding agents properly?","acceptedAnswer":{"@type":"Answer","text":"Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge. The habits, and one change from plan to commit."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Agent Engineering Kit","url":"https://agentengineeringkit.vishalg.in/","inLanguage":"en","publisher":{"@type":"Person","name":"Vishal Gupta","url":"https://vishalg.in"}},{"@type":"SoftwareApplication","name":"Agent Engineering Kit","description":"Set up Claude Code, Codex, Cursor and 15 more AI coding agents with one prompt: rules, skills, sub-agents and a workflow from plan to ship. Open source.","url":"https://agentengineeringkit.vishalg.in/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"1.9.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://www.npmjs.com/package/agent-engineering-kit","sameAs":["https://github.com/vishalguptax/agent-engineering-kit","https://www.npmjs.com/package/agent-engineering-kit"],"author":{"@type":"Person","name":"Vishal Gupta","url":"https://vishalg.in"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I set up an AI coding agent in my project?","acceptedAnswer":{"@type":"Answer","text":"Paste the install prompt into your agent, or run npx agent-engineering-kit in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm."}},{"@type":"Question","name":"What is a good Claude Code setup?","acceptedAnswer":{"@type":"Answer","text":"A short instructions file, a plan before code, checks the agent can run itself, separate reviewers, and a guard on your secrets. The kit installs all of these in Claude Code’s own format. What it installs, and what Claude Code’s creator does."}},{"@type":"Question","name":"Does the same setup work for Codex and Cursor?","acceptedAnswer":{"@type":"Answer","text":"Yes. The same rules, skills and agents are written in each tool’s own format. Where a tool can’t support a part, the installer tells you."}},{"@type":"Question","name":"What is an AI software factory?","acceptedAnswer":{"@type":"Answer","text":"A setup where agents plan, build, test and review a change from an approved spec, and people decide what gets built and what gets merged. The kit’s optional factory skill works this way. Levels, evidence and how to start."}},{"@type":"Question","name":"How do I use AI coding agents properly?","acceptedAnswer":{"@type":"Answer","text":"Approve a plan first, keep changes small, make the agent prove its work with real checks, and review before you merge. The habits, and one change from plan to commit."}}]}]}</script>
   <!-- /bake:head --></head>
 <body class="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -110,21 +110,21 @@
       <!-- bake:install-panel -->
       <div class="get">
         <div class="pick" role="group" aria-label="How to install">
-          <button type="button" data-way="ask" aria-pressed="true">Ask your agent</button>
+          <button type="button" data-way="ask" aria-pressed="true">Ask your agent (recommended)</button>
           <button type="button" data-way="run" aria-pressed="false">Run it yourself</button>
         </div>
         <div class="way" data-way="ask">
           <p>Paste this prompt into your coding agent.</p>
-          <div class="prompt" id="prompt"><code>Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md. Ask me before anything that changes my files.</code></div>
+          <div class="prompt" id="prompt"><code>Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.</code></div>
           <div class="row"><button class="more" type="button" aria-expanded="false" aria-controls="prompt">Show full prompt</button><button class="copy" type="button">Copy prompt</button></div>
           <ul class="then">
-            <li>It reads your project to learn its stack and commands</li>
+            <li>It reads your project first, so the setup fits it</li>
             <li>It shows you every change it wants to make</li>
             <li>It installs only after you say yes</li>
           </ul>
         </div>
         <div class="way" data-way="run" hidden>
-          <p>Run this in your project folder. Needs Node.js 18 or newer.</p>
+          <p>To update, uninstall, or install without an agent. Needs Node.js 18 or newer.</p>
           <div class="row line"><code>npx agent-engineering-kit</code><button class="copy" type="button">Copy command</button></div>
           <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
         </div>
@@ -182,7 +182,7 @@
 
   <!-- bake:footer -->
   <div class="close"><footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.8.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.9.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

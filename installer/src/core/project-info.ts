@@ -1,4 +1,5 @@
 import { markersFor } from "./text-block.js";
+import { checksIn } from "./suggest-checks.js";
 import { projectScripts } from "./scan.js";
 import { readTargetFile, type Target } from "./target.js";
 
@@ -21,6 +22,9 @@ export interface ProjectInfo {
 export const PROJECT_HEADING = /^## Project Overview\b/m;
 
 const MAX_SUGGESTED_COMMANDS = 12;
+
+/** Script names come from the project, which may be an untrusted clone, and end up in instructions agents follow. */
+const PLAIN_SCRIPT_NAME = /^[\w@.:/+-]+$/;
 
 /** Whether CLAUDE.md or AGENTS.md already has a project section. Unreadable files (e.g. symlinks) count as no. */
 export function hasProjectSection(target: Target): boolean {
@@ -67,7 +71,17 @@ export function suggestProjectInfo(target: Target, stack: string[], repository =
 
 function suggestCommands(target: Target, repository: string): string[] {
   const { scripts, makeTargets } = projectScripts(target, repository);
-  return [...[...scripts].map(([name, command]) => `- ${name}: \`${command}\``), ...makeTargets.map((name) => `- ${name}: \`make ${name}\``)].slice(0, MAX_SUGGESTED_COMMANDS);
+  const commands = [...[...scripts].filter(([name]) => PLAIN_SCRIPT_NAME.test(name)), ...makeTargets.map((name) => [name, `make ${name}`])];
+  if (commands.length === 0) commands.push(...checksIn(target, repository).filter((c) => c.language !== "js").map((c) => [c.name, c.command]));
+  return commands.map(([name, command]) => `- ${name}: \`${command}\``).slice(0, MAX_SUGGESTED_COMMANDS);
+}
+
+/** The template with the stack and commands found in the project; everything else stays open for the user or their agent. */
+export function prefillTemplate(template: string, { stack, commands }: ProjectInfo): string {
+  let text = template.replace(/\r\n/g, "\n");
+  if (stack) text = text.replace(/^- Tech stack:$/m, () => `- Tech stack: ${stack}`);
+  if (commands) text = text.replace(/^(## Commands\n)(?:- .*\n)+/m, (_, heading: string) => `${heading}${commands}\n`);
+  return text;
 }
 
 /** The "Project-Specific Section Template" code block from Appendix A of the rules file. */
