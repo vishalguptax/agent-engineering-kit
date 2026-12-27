@@ -8,6 +8,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { INSTALLER_ROOT } from "../src/core/manifest.js";
+import { LOGO, TAGLINE } from "../src/brand.js";
 import { tempDir } from "./fixtures.js";
 
 const SCRIPT = readFileSync(path.join(INSTALLER_ROOT, "..", "install.ps1"), "utf8");
@@ -133,4 +134,10 @@ test("a download that fails says why, and a new program that can't start never r
   assert.match(broken.stderr, /doesn't start on this computer/);
   assert.deepEqual(readFileSync(installed(home)), program);
   assert.deepEqual(readdirSync(path.join(home, "bin")), ["dayonekit.exe"]);
+});
+
+test("install.ps1 and the setup show the same logo and tagline", () => {
+  const rows = SCRIPT.match(/\$logo = (.+)/)![1].match(/'[^']+'/g)!.map((row) => row.slice(1, -1).replaceAll("#", "█").replaceAll("^", "▀").replaceAll("_", "▄"));
+  assert.deepEqual(rows, LOGO);
+  assert.ok(SCRIPT.includes(TAGLINE));
 });

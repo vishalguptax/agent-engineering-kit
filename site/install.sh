@@ -57,7 +57,7 @@ look() {
   fi
   esc=$(printf '\033')
   accent='' good='' bad='' dim='' bold='' off=''
-  l1='' l2='' l3='' l4='' l5='' l6=''
+  l1='' l2='' l3='' l4='' l5='' l6='' l7=''
   if [ "$fancy" -eq 1 ] && [ -z "${NO_COLOR+set}" ]; then
     dim="${esc}[2m" bold="${esc}[1m" off="${esc}[0m"
     case "${COLORTERM:-}" in
@@ -65,16 +65,17 @@ look() {
         accent="${esc}[38;2;91;140;255m" good="${esc}[38;2;52;190;120m" bad="${esc}[38;2;240;98;98m"
         l1="${esc}[38;2;138;172;255m" l2="${esc}[38;2;120;159;255m" l3="${esc}[38;2;103;147;255m"
         l4="${esc}[38;2;87;134;250m" l5="${esc}[38;2;72;121;243m" l6="${esc}[38;2;58;108;235m"
+        l7="${esc}[38;2;45;95;226m"
         ;;
       *)
         case "$TERM" in
           *256*)
             accent="${esc}[38;5;69m" good="${esc}[38;5;78m" bad="${esc}[38;5;203m"
-            l1="${esc}[38;5;111m" l2="$l1" l3="$accent" l4="$accent" l5="$accent" l6="${esc}[38;5;63m"
+            l1="${esc}[38;5;111m" l2="$l1" l3="$accent" l4="$accent" l5="$accent" l6="${esc}[38;5;63m" l7="${esc}[38;5;63m"
             ;;
           *)
             accent="${esc}[36m" good="${esc}[32m" bad="${esc}[31m"
-            l1="$accent" l2="$accent" l3="$accent" l4="$accent" l5="$accent" l6="$accent"
+            l1="$accent" l2="$accent" l3="$accent" l4="$accent" l5="$accent" l6="$accent" l7="$accent"
             ;;
         esac
         ;;
@@ -91,12 +92,13 @@ logo() {
   if [ "${columns:-80}" -ge 65 ] 2>/dev/null; then
     cat <<LOGO
 
-  ${l1}█████████▄▄${off}
-  ${l2}████▀  ████▄${off}    ${bold}DayOneKit${off}
-  ${l3}███▄▄  █████${off}    One shared setup for every AI coding agent
-  ${l4}█████  █████${off}
-  ${l5}█████  ████▀${off}    ${dim}Rules, skills, agents and real checks, in any project${off}
-  ${l6}█████████▀▀${off}
+  ${l1}█████████▄${off}
+  ${l2}███▀▀   ███▄${off}
+  ${l3}██  ▄   █████${off}    ${bold}DayOneKit${off}
+  ${l4}█████   █████${off}    One shared setup for every AI coding agent
+  ${l5}█████   █████${off}
+  ${l6}█████   ███▀${off}     ${dim}Rules, skills, agents and real checks, in any project${off}
+  ${l7}█████████▀${off}
 
 LOGO
   fi

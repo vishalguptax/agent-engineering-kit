@@ -1,12 +1,13 @@
-/** The logo and colours of everything DayOneKit prints. install.sh repeats the logo; a test keeps the two the same. */
-/** The D with a 1 cut out of it. The spaces at the ends line up the text beside it. */
+/** The logo and colours of everything DayOneKit prints. install.sh and install.ps1 repeat the logo; tests keep them the same. */
+/** The D with a 1 cut out of it: .github/assets/logo.svg, two units a block. The spaces at the ends line up the text beside it. */
 export const LOGO = [
-    "█████████▄▄ ",
-    "████▀  ████▄",
-    "███▄▄  █████",
-    "█████  █████",
-    "█████  ████▀",
-    "█████████▀▀ ",
+    "█████████▄   ",
+    "███▀▀   ███▄ ",
+    "██  ▄   █████",
+    "█████   █████",
+    "█████   █████",
+    "█████   ███▀ ",
+    "█████████▀   ",
 ];
 export const TAGLINE = "One shared setup for every AI coding agent";
 const SHADES = {
@@ -23,6 +24,7 @@ const LOGO_SHADES = [
     ["87;134;250", 69, 36],
     ["72;121;243", 69, 36],
     ["58;108;235", 63, 36],
+    ["45;95;226", 63, 36],
 ];
 /** The painters for this terminal; with `useColor` off they leave text as it is. */
 export function palette(env, useColor) {
