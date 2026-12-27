@@ -10,6 +10,10 @@ Agent Engineering Kit is now **DayOneKit**: one shared setup for every AI coding
 - **Your existing install keeps working.** The `.agent-kit/` folder and the `agent-engineering-kit:start` and `:end` markers in `AGENTS.md` keep their names on purpose: that's how the installer finds and updates its own part of your files.
 - **Scripts and CI:** replace `agent-engineering-kit` with `dayonekit` in the command. The options are the same.
 - **A new logo:** a D with a 1 cut out of it, for day one.
+- **Install without Node.js:** `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash` works on macOS, Linux and Git Bash on Windows. It downloads one program, checks it and starts the same setup. `npx dayonekit` stays.
+- **Hooks without Node.js:** when the computer that installs has none, hooks run through `.agent-kit/run.sh`, with whatever each teammate has. Installs made with Node don't change.
+- **A new look for the setup,** with the logo and brand colours. The commands at the end have no border around them, so they copy cleanly.
+- **`--version`** prints the version.
 
 ## 1.9.1 — 2026-12-27
 

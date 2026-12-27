@@ -72,7 +72,7 @@
             <div><dt>When it’s used</dt><dd>Automatically, after every file edit in those tools. For other tools, use the optional pre-commit check.</dd></div>
             <div><dt>Example</dt><dd>Nothing to trigger. Edited files simply come out formatted.</dd></div>
             <div><dt>Presets</dt><dd>recommended, minimal, full</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); Your project's formatter (optional)</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Your project's formatter (optional)</dd></div>
           </dl>
         </article>
         <article id="secret-guard">
@@ -117,7 +117,7 @@
             <div><dt>Example</dt><dd>The agent says it's done → the tests fail → &quot;The project's checks fail … (stop-gate block 1 of 3)&quot; → it fixes the test and finishes.</dd></div>
             <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script); git</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); git</dd></div>
           </dl>
         </article>
         <article id="sense-hook">
@@ -129,7 +129,7 @@
             <div><dt>Example</dt><dd>The agent edits api.ts → &quot;check lint FAILED: npx eslint src/api.ts … 'user' is never used&quot; → it fixes it right away instead of at the end.</dd></div>
             <div><dt>Presets</dt><dd>full</dd></div>
             <div><dt>Also installs</dt><dd>Pre-commit checks</dd></div>
-            <div><dt>Needs</dt><dd>Node.js 18+ (the hook is a small Node script)</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)</dd></div>
           </dl>
         </article>
       </div>

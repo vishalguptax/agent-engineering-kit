@@ -232,7 +232,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A small Node script plus an after-edit hook for the tools that document one (Claude Code, Cursor, Windsurf). After each edit it runs the formatter your project already has (Prettier, Biome, ruff, gofmt, rustfmt, …). It never blocks the agent and does nothing if no formatter is found.
 - **When it's used:** Automatically, after every file edit in those tools. For other tools, use the optional pre-commit check.
 - **Example:** `Nothing to trigger. Edited files simply come out formatted.`
-- **Needs (not installed by the tool):** Node.js 18+ (the hook is a small Node script); Your project's formatter (optional)
+- **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Your project's formatter (optional)
 - **Installs:** `.agent-kit/format.mjs` and an after-edit hook for each tool that documents one
 
 ### Secret guard
@@ -273,7 +273,7 @@ Dependencies are added automatically; required components are always installed.
 - **When it's used:** Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.
 - **Example:** `The agent says it's done → the tests fail → "The project's checks fail … (stop-gate block 1 of 3)" → it fixes the test and finishes.`
 - **Also installs:** Pre-commit checks
-- **Needs (not installed by the tool):** Node.js 18+ (the hook is a small Node script); git
+- **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); git
 - **Installs:** `.agent-kit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)
 
 ### Continuous checks hook
@@ -284,5 +284,5 @@ Dependencies are added automatically; required components are always installed.
 - **When it's used:** After every file edit, when .agent-kit/harness.conf says "verification: continuous" or "mode: strict".
 - **Example:** `The agent edits api.ts → "check lint FAILED: npx eslint src/api.ts … 'user' is never used" → it fixes it right away instead of at the end.`
 - **Also installs:** Pre-commit checks
-- **Needs (not installed by the tool):** Node.js 18+ (the hook is a small Node script)
+- **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)
 - **Installs:** `.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)

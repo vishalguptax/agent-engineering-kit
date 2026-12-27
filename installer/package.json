@@ -17,6 +17,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "tsx --test test/*.test.ts",
     "docs": "tsx scripts/components-doc.ts && tsx scripts/tools-doc.ts",
+    "standalone": "tsx scripts/build-standalone.ts",
+    "smoke-standalone": "tsx scripts/smoke-standalone.ts",
     "audit-profiles": "tsx scripts/audit-profiles.ts"
   },
   "devDependencies": {

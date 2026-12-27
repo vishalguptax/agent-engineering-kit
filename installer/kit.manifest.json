@@ -338,7 +338,7 @@
         { "kind": "format-hook", "source": "hooks/format.mjs" }
       ],
       "dependsOn": [],
-      "external": ["Node.js 18+ (the hook is a small Node script)", "Your project's formatter (optional)"],
+      "external": ["Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)", "Your project's formatter (optional)"],
       "required": false
     },
     {
@@ -406,7 +406,7 @@
         { "kind": "stop-gate", "source": "hooks/stop-gate.mjs" }
       ],
       "dependsOn": ["checks"],
-      "external": ["Node.js 18+ (the hook is a small Node script)", "git"],
+      "external": ["Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)", "git"],
       "required": false
     },
     {
@@ -423,7 +423,7 @@
         { "kind": "sense-hook", "source": "hooks/sense.mjs" }
       ],
       "dependsOn": ["checks"],
-      "external": ["Node.js 18+ (the hook is a small Node script)"],
+      "external": ["Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)"],
       "required": false
     },
     {

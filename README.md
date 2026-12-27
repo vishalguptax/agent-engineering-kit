@@ -29,36 +29,23 @@ Your agent reads the project first, so the setup **fits it**: what it does, its 
 
 ### Without an agent, to update, or in CI
 
-The prompt uses this installer, and you can run it yourself. You need [Node.js](https://nodejs.org) 18 or newer. In your project's folder:
+The prompt uses this installer, and you can run it yourself. In your project's folder, on macOS, Linux or Git Bash on Windows:
+
+```sh
+curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash
+```
+
+It needs nothing else: [the script](install.sh) downloads one program (about 50 MB), checks its SHA-256, puts it in `~/.dayonekit` and starts the setup. If you have [Node.js](https://nodejs.org) 18 or newer, this does the same without the download:
 
 ```sh
 npx dayonekit
 ```
 
-It fills in the stack and commands it can detect. For the rest, it ends with one line to paste into your agent.
-
 It shows what it found and what it will install, then asks one question:
 
-```text
-┌   DayOneKit  2.0.0
-│
-◇  Found in ~/code/my-app
-│  Tools found:  Claude Code, Cursor
-│  Stack:        TypeScript, JavaScript/Node.js (pnpm)
-│  Checks:       lint, typecheck, test (from your project's files)
-│
-◇  Will install the Recommended set
-│  Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), 7 agents, 9
-│  skills, Auto-format hook, Secret guard
-│  → 33 file(s) created, 1 merged or updated, nothing of yours overwritten
-│
-◆  What next?
-│  ● Install  (Enter)
-│  ○ Customize…
-│  ○ Show the changes first
-│  ○ Cancel
-│  ↑↓ move · enter select
-```
+<img src="https://raw.githubusercontent.com/vishalguptax/dayonekit/main/.github/assets/setup.png" alt="The DayOneKit setup in a terminal: it found Claude Code and Cursor, a TypeScript project and its lint, typecheck and test commands, and offers Install, Customize, Show the changes first, or Cancel." width="760">
+
+It fills in the stack and commands it can detect. For the rest, it ends with one line to paste into your agent.
 
 Nothing is written before you answer. Files that change are backed up first, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten.
 
@@ -200,7 +187,7 @@ dayonekit/
 
 ## Notes
 
-- **`npx` downloads only the installer and the kit** (about 120 kB, no dependencies).
+- **`npx` downloads only the installer and the kit** (about 120 kB, no dependencies). `install.sh` downloads a program that carries its own runtime, which is why it's bigger and needs no Node.js.
 - **The installer needs nothing extra.** It doesn't install Matt Pocock's skills or run any plugin command; the final screen gives you the commands to paste. Once running, it makes no network calls.
 - **Renamed Matt Pocock skills:** Matt's repo changes often. If a skill used by `/feature` gets renamed, update [`kit/skills/feature/SKILL.md`](kit/skills/feature/SKILL.md). `/feature` falls back to §2 of the rulebook if a skill is missing.
 - **Windows:** the installer and the format hook run on Node, so they work as is. The optional pre-commit check is a POSIX `sh` script, which Git for Windows provides.

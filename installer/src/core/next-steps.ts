@@ -1,4 +1,5 @@
 import { toolById, type ToolId } from "../tools/profiles.js";
+import { hasNode } from "./node.js";
 import type { ScanResult } from "./scan.js";
 
 export interface NextStep {
@@ -17,7 +18,7 @@ export function nextSteps(scan: ScanResult, selected: string[], tools: ToolId[])
     if (tool.mattSkillsCommand) steps.push({ text: `Install Matt Pocock's skills in ${tool.name}`, command: tool.mattSkillsCommand, isDone: hasMatt });
   }
   if (skillTools.some((tool) => !tool.mattSkillsCommand)) {
-    steps.push({ text: "Install Matt Pocock's skills for your other tools (it asks which ones)", command: "npx skills@latest add mattpocock/skills", isDone: hasMatt });
+    steps.push({ text: "Install Matt Pocock's skills for your other tools (it asks which ones" + (hasNode() ? ")" : "; needs Node.js)"), command: "npx skills@latest add mattpocock/skills", isDone: hasMatt });
   }
   if (steps.length > 0) {
     const where = scan.target.mode === "global" ? "Set them up once in each repo you work in" : "Set them up once in this repo";

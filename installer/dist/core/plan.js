@@ -1,12 +1,14 @@
 import { existsSync, readdirSync } from "node:fs";
 import os from "node:os";
 import { findCollisions } from "../tools/collisions.js";
+import { RUN_SCRIPT } from "../render/hook-runner.js";
 import { toolById } from "../tools/profiles.js";
 import { unifiedDiff } from "./diff.js";
 import { combineAdded, isEmptyAdded, mergeJson, staleAdded, subtractAdded, unmergeJson } from "./json-merge.js";
 import { CHECKS_CONF, hasCommands, hookPlacement, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF } from "./harness.js";
 import { readKitFile } from "./kit.js";
+import { hasNode } from "./node.js";
 import { desiredLayout } from "./layout.js";
 import { PathSafetyError, resolveInside } from "./paths.js";
 import { detectStack } from "./packages.js";
@@ -21,7 +23,7 @@ export const CONFLICT_CHOICES = ["keep", "kit", "kit-new"];
  * Works out every change needed so the target holds exactly what the selected components need for the selected
  * tools: new and changed files, and removal of kit files that are no longer needed. Reads files, never writes.
  */
-export function planInstall({ manifest, target, selected, tools: toolIds, projectInfo, homeDir = os.homedir(), checks, harness }) {
+export function planInstall({ manifest, target, selected, tools: toolIds, projectInfo, homeDir = os.homedir(), checks, harness, nodeAvailable = hasNode() }) {
     const plan = { target, selected, tools: toolIds, actions: [], blockers: [], notes: [], updatesRecord: false };
     if (target.mode === "global" && toolIds.some((id) => id !== "claude-code")) {
         return { ...plan, blockers: ["Global installs (~/.claude) are for Claude Code only. Install other tools per project."] };
@@ -62,6 +64,8 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
             checks: checks ?? suggested,
             hookPlacement: checksArtifact ? hookPlacement(target, readKitFile(manifest, checksArtifact.source, target), antiCheatScript(manifest, components, target)) : undefined,
             harness,
+            // Sticky: once a project uses run.sh, a teammate with Node keeps it.
+            useRunner: !nodeAvailable || findEntry(record, RUN_SCRIPT) !== undefined,
         });
         const profile = layout.files.find((f) => f.path === HARNESS_CONF);
         const existingProfile = profile ? readTargetFile(target, HARNESS_CONF) : null;

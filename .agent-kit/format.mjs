@@ -5,7 +5,11 @@
 // It never blocks the agent: whatever happens, it exits 0.
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, readFileSync, realpathSync } from "node:fs";
+import { devNull } from "node:os";
 import path from "node:path";
+
+/** This runtime, for running another script: on a computer without Node that's the DayOneKit program (see run.sh). */
+const RUNTIME = process.versions.bun ? [process.execPath, `--config=${devNull}`, "--no-env-file"] : [process.execPath];
 
 /** Where each tool puts the edited file's path in its hook payload (from the tools' hook docs). */
 const PAYLOAD_PATHS = {
@@ -44,9 +48,9 @@ function formatterFor(file, root) {
   const has = (relative) => existsSync(path.join(root, relative));
   if (WEB_EXTENSIONS.test(file)) {
     const biome = packageBin(root, "@biomejs/biome", "biome");
-    if (biome && (has("biome.json") || has("biome.jsonc"))) return [process.execPath, biome, "format", "--write", file];
+    if (biome && (has("biome.json") || has("biome.jsonc"))) return [...RUNTIME, biome, "format", "--write", file];
     const prettier = packageBin(root, "prettier", "prettier");
-    return prettier ? [process.execPath, prettier, "--write", "--ignore-unknown", file] : null;
+    return prettier ? [...RUNTIME, prettier, "--write", "--ignore-unknown", file] : null;
   }
   const extension = path.extname(file).toLowerCase();
   const byExtension = {

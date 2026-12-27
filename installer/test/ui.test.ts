@@ -8,6 +8,7 @@ import { readRecord } from "../src/core/record.js";
 import { presetSelection } from "../src/core/resolve.js";
 import { projectTarget } from "../src/core/target.js";
 import { InputEndedError } from "../src/terminal.js";
+import { LOGO } from "../src/brand.js";
 import { CancelledError, createUI, wrap } from "../src/ui.js";
 import { runSetup, runWizard } from "../src/wizard.js";
 import { makeFixture, tempDir } from "./fixtures.js";
@@ -135,13 +136,13 @@ async function interactive(run: typeof runSetup, keys: string[], cwd: string, ho
   return { code, text: plainText(printed) };
 }
 
-test("interactive quick setup: Enter installs, with the summary box at the end", async () => {
+test("interactive quick setup: Enter installs, with the summary at the end", async () => {
   const dir = makeFixture("existing-settings");
   const { code, text } = await interactive(runSetup, [KEY.enter], dir);
   assert.equal(code, 0, text);
-  assert.match(text, /┌  {2}?.*DayOneKit/);
+  assert.match(text, /┌  DayOneKit setup/);
   assert.match(text, /◇  Found in .*\n│  Tools found: +Claude Code/);
-  assert.match(text, /╭─ Installed/);
+  assert.match(text, /└  ✓ Installed\n/);
   assert.match(text, /Done: \d+ file\(s\) changed/);
   assert.deepEqual(readRecord(projectTarget(dir), manifest)!.components.sort(), presetSelection(manifest, "recommended").sort());
 });
@@ -163,7 +164,7 @@ test("interactive guided steps: a whole install by keys (folder, tools, preset, 
   assert.equal(code, 0, text);
   assert.match(text, /◇  Where should the kit go\?\n│  A project folder/);
   assert.match(text, /◇  Start from a preset:?\n│  Minimal/);
-  assert.match(text, /╭─ Installed/);
+  assert.match(text, /└  ✓ Installed\n/);
   assert.deepEqual(readRecord(projectTarget(dir), manifest)!.components.sort(), presetSelection(manifest, "minimal").sort());
 });
 
@@ -174,16 +175,36 @@ test("wrap keeps every word, splits words longer than the line, and keeps list i
   assert.deepEqual(wrap("/a/very/long/path/without/spaces", 10).join(""), "/a/very/long/path/without/spaces");
 });
 
-test("the closing box wraps long lines and puts each next-step command on its own line", () => {
+test("the closing summary wraps long lines, and puts each next-step command on its own line with nothing around it to copy", () => {
   const t = terminal([], { columns: 60, rows: 30 });
-  t.ui.outro("Installed", ["", "Done: 3 file(s) changed.", "Backup of the files that changed: /a/very/long/folder/name/that/does/not/fit/in/the/box", "  - Install the skills:  /plugin install mattpocock-skills@claude-plugins-official"]);
-  const lines = t.text().split("\n").filter((l) => l.startsWith("│") || l.startsWith("╭") || l.startsWith("╰"));
-  const widths = new Set(lines.map((l) => l.length));
-  assert.equal(widths.size, 1, `every box line is the same width: ${[...widths]}`);
-  assert.ok(lines.some((l) => /^│ {7}\/plugin install/.test(l)), lines.join("\n"));
-  assert.ok(lines.some((l) => /^│   - Install the skills +│$/.test(l)), "the step text and its command are on separate lines");
-  assert.ok(t.text().replace(/[│ \n]/g, "").includes("/a/very/long/folder/name/that/does/not/fit/in/the/box"), "the path is all there");
+  t.ui.outro("Installed", ["", "Done: 3 file(s) changed.", "Backup of the files that changed: /a/very/long/folder/name/that/does/not/fit/on/one/line", "  - Install the skills:  /plugin install mattpocock-skills@claude-plugins-official"]);
+  const lines = t.text().split("\n");
+  assert.equal(lines[0], "└  ✓ Installed");
+  assert.ok(lines.every((line) => line.length <= 59 || line.includes("/plugin")), lines.join("\n"));
+  assert.ok(lines.includes("         /plugin install mattpocock-skills@claude-plugins-official"), "a command is never broken over two lines");
+  assert.ok(lines.includes("     - Install the skills"), "the step text and its command are on separate lines");
+  assert.doesNotMatch(lines.slice(1).join("\n"), /[│╭╮╰╯]/);
+  assert.ok(t.text().replace(/\s/g, "").includes("/a/very/long/folder/name/that/does/not/fit/on/one/line"), "the path is all there");
   t.ui.close();
+});
+
+test("the opening shows the logo in the terminal's own number of colours, and skips it when narrow or already shown", () => {
+  const intro = (env: NodeJS.ProcessEnv, columns = 100) => {
+    const t = terminal([], { columns, rows: 30 }, env);
+    t.ui.intro("9.9.9");
+    t.ui.close();
+    return t;
+  };
+  const full = intro({ TERM: "xterm-256color", COLORTERM: "truecolor" });
+  for (const row of LOGO) assert.ok(full.text().includes(row.trimEnd()), row);
+  assert.match(full.output(), /\u001b\[38;2;/);
+  assert.match(full.text(), /┌  DayOneKit setup  9\.9\.9/);
+  const indexed = intro({ TERM: "xterm-256color" }).output();
+  assert.match(indexed, /\u001b\[38;5;/);
+  assert.doesNotMatch(indexed, /38;2;/);
+  assert.doesNotMatch(intro({ TERM: "xterm" }).output(), /\u001b\[38;/);
+  assert.doesNotMatch(intro({ TERM: "xterm-256color" }, 50).text(), /█/);
+  assert.equal(intro({ TERM: "xterm-256color", DAYONEKIT_INTRO: "shown" }).text(), "");
 });
 
 test("the interactive list shows group headings, short rows, and the focused item's description underneath", async () => {

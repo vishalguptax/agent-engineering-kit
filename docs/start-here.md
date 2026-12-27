@@ -17,9 +17,9 @@ Not sure? Install the kit and describe what you want. For bigger tasks, the agen
 
 ## Your first 10 minutes
 
-You need [Node.js](https://nodejs.org) 18 or newer, and an AI coding tool such as Claude Code, Cursor or Codex.
+You need an AI coding tool such as Claude Code, Cursor or Codex.
 
-1. **Install.** Open a terminal in your project's folder, run `npx dayonekit`, and press Enter. It shows what it will add first, and you can undo it at any time.
+1. **Install.** Open a terminal in your project's folder, run `npx dayonekit` (or, without Node.js, `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash`), and press Enter. It shows what it will add first, and you can undo it at any time.
 2. **Restart your AI tool**, so that it reads the new files.
 3. **Ask for something small,** in your own words:
    ```text

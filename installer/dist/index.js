@@ -24,6 +24,10 @@ async function main() {
         console.log(help);
         return 0;
     }
+    if (options.isVersion) {
+        console.log(manifest.kitVersion);
+        return 0;
+    }
     if (options.isListTools) {
         console.log(describeTools().join("\n"));
         return 0;

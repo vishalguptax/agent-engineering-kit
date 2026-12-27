@@ -62,6 +62,10 @@
 <li><strong>Your existing install keeps working.</strong> The <code>.agent-kit/</code> folder and the <code>agent-engineering-kit:start</code> and <code>:end</code> markers in <code>AGENTS.md</code> keep their names on purpose: that's how the installer finds and updates its own part of your files.</li>
 <li><strong>Scripts and CI:</strong> replace <code>agent-engineering-kit</code> with <code>dayonekit</code> in the command. The options are the same.</li>
 <li><strong>A new logo:</strong> a D with a 1 cut out of it, for day one.</li>
+<li><strong>Install without Node.js:</strong> <code>curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash</code> works on macOS, Linux and Git Bash on Windows. It downloads one program, checks it and starts the same setup. <code>npx dayonekit</code> stays.</li>
+<li><strong>Hooks without Node.js:</strong> when the computer that installs has none, hooks run through <code>.agent-kit/run.sh</code>, with whatever each teammate has. Installs made with Node don't change.</li>
+<li><strong>A new look for the setup,</strong> with the logo and brand colours. The commands at the end have no border around them, so they copy cleanly.</li>
+<li><strong><code>--version</code></strong> prints the version.</li>
 </ul>
 <h2 id="v1-9-1">1.9.1 <span class="date">2026-12-27</span></h2>
 <p>A new website, and a way to support the project. The installer and the kit's files work as in 1.9.0.</p>

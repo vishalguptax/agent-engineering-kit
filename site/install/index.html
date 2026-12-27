@@ -57,7 +57,7 @@
     <div class="page-head">
       <svg data-icon="done" viewBox="0 0 90 90" aria-hidden="true"><rect x="0.7" y="0.7" width="8.6" height="8.6"/><rect x="10.7" y="0.7" width="8.6" height="8.6"/><rect x="20.7" y="0.7" width="8.6" height="8.6"/><rect x="30.7" y="0.7" width="8.6" height="8.6"/><rect x="40.7" y="0.7" width="8.6" height="8.6"/><rect x="50.7" y="0.7" width="8.6" height="8.6"/><rect x="60.7" y="0.7" width="8.6" height="8.6"/><rect x="70.7" y="0.7" width="8.6" height="8.6"/><rect x="80.7" y="0.7" width="8.6" height="8.6"/><rect x="0.7" y="10.7" width="8.6" height="8.6"/><rect x="80.7" y="10.7" width="8.6" height="8.6"/><rect x="0.7" y="20.7" width="8.6" height="8.6"/><rect x="70.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="80.7" y="20.7" width="8.6" height="8.6"/><rect x="0.7" y="30.7" width="8.6" height="8.6"/><rect x="60.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="80.7" y="30.7" width="8.6" height="8.6"/><rect x="0.7" y="40.7" width="8.6" height="8.6"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="80.7" y="40.7" width="8.6" height="8.6"/><rect x="0.7" y="50.7" width="8.6" height="8.6"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="80.7" y="50.7" width="8.6" height="8.6"/><rect x="0.7" y="60.7" width="8.6" height="8.6"/><rect x="30.7" y="60.7" width="8.6" height="8.6" class="a"/><rect x="80.7" y="60.7" width="8.6" height="8.6"/><rect x="0.7" y="70.7" width="8.6" height="8.6"/><rect x="80.7" y="70.7" width="8.6" height="8.6"/><rect x="0.7" y="80.7" width="8.6" height="8.6"/><rect x="10.7" y="80.7" width="8.6" height="8.6"/><rect x="20.7" y="80.7" width="8.6" height="8.6"/><rect x="30.7" y="80.7" width="8.6" height="8.6"/><rect x="40.7" y="80.7" width="8.6" height="8.6"/><rect x="50.7" y="80.7" width="8.6" height="8.6"/><rect x="60.7" y="80.7" width="8.6" height="8.6"/><rect x="70.7" y="80.7" width="8.6" height="8.6"/><rect x="80.7" y="80.7" width="8.6" height="8.6"/></svg>
       <h1>Install it in a couple of minutes.</h1>
-      <p class="lead">You need Node.js 18 or newer, and nothing else. <code>npx</code> downloads only the installer and the kit, about 120 kB with no dependencies. Whichever way you run it, nothing is written until you say yes.</p>
+      <p class="lead">Paste one prompt into your agent, or run one command yourself. The command needs nothing installed first, and with Node.js you can use <code>npx dayonekit</code> instead. Whichever way you choose, you see every change before it’s written.</p>
     </div>
 
     <section class="section">
@@ -80,7 +80,9 @@
           </ul>
         </div>
         <div class="way" data-way="run" hidden>
-          <p>To update, uninstall, or install without an agent. Needs Node.js 18 or newer.</p>
+          <p>To update, uninstall, or install without an agent. On macOS, Linux or Git Bash:</p>
+          <div class="row line"><code>curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash</code><button class="copy" type="button">Copy command</button></div>
+          <p>With Node.js 18 or newer:</p>
           <div class="row line"><code>npx dayonekit</code><button class="copy" type="button">Copy command</button></div>
           <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
         </div>
@@ -100,7 +102,7 @@
 
     <section class="section">
       <h2 id="yourself-title">What you see when you run it.</h2>
-      <p>Run it in your project folder. There’s nothing to clone or install first.</p>
+      <p>Run it in your project folder. There’s nothing to clone or install first. Without Node.js, <a href="/install.sh">the install script</a> downloads one program of about 50 MB, checks its SHA-256 and keeps it in <code>~/.dayonekit</code>.</p>
       <ol class="steps-list">
         <li><strong>What it found:</strong> the AI tools the project uses, the stack, and check commands from your scripts.</li>
         <li><strong>What it will install:</strong> the Recommended set, and how many files it creates or merges. Files you’ve changed are kept.</li>
@@ -117,6 +119,7 @@
           <thead><tr><th scope="col">You have</th><th scope="col">Run</th></tr></thead>
           <tbody>
             <tr><td>A project folder</td><td><code>npx dayonekit</code> (the quick setup)</td></tr>
+            <tr><td>A project folder, without Node.js</td><td><code>curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash</code></td></tr>
             <tr><td>Every choice (folder or global, tools, parts, project info, Profile)</td><td><code>npx dayonekit --terminal</code>, or Customize in the quick setup</td></tr>
             <tr><td>A script or CI</td><td><code>npx dayonekit --target ./my-app --tools claude-code,codex --preset recommended --yes</code></td></tr>
             <tr><td>A clone of the repo</td><td><code>node installer/dist/index.js</code></td></tr>
@@ -158,7 +161,7 @@
 
     <section class="section">
       <h2 id="releases-title">Published from <code>main</code>, by CI.</h2>
-      <p>Every pull request and every push to <code>main</code> runs the tests on Node 18 and 22. When the version in <code>package.json</code> isn’t on npm yet, GitHub Actions publishes it using npm Trusted Publishing, so no npm token is stored, then tags the commit and creates a GitHub release from the changelog. The current version is <span data-bake="version">2.0.0</span>. <a href="/changelog/">What changed in each release.</a></p>
+      <p>Every pull request and every push to <code>main</code> runs the tests on Node 18 and 22, and tries the programs that <code>install.sh</code> downloads on macOS, Linux and Windows. When the version is new, GitHub Actions creates a GitHub release with those programs and their checksums, and publishes to npm using Trusted Publishing, so no npm token is stored. The current version is <span data-bake="version">2.0.0</span>. <a href="/changelog/">What changed in each release.</a></p>
     </section>
 
     <section class="section">

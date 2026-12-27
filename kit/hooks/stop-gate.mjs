@@ -11,6 +11,9 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+/** The project's own checks must not inherit the switch run.sh sets for this script. */
+const { BUN_BE_BUN: _, ...CHECK_ENV } = process.env;
+
 const MAX_BLOCKS = 3;
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const MAX_LINES = 40;
@@ -112,7 +115,7 @@ function gate(tool, payload, root, fingerprint, store) {
   // Without a place to keep count, the tool's own "already continued" flag is the loop guard.
   if (!store.writable && tool.isContinuation(payload)) return;
 
-  const check = spawnSync("sh", [".agent-kit/check.sh"], { cwd: root, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
+  const check = spawnSync("sh", [".agent-kit/check.sh"], { cwd: root, env: CHECK_ENV, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
   if (check.error || check.status === null) {
     // Allow the stop (a hook must never trap the agent), but don't let it pass as verified.
     const why = check.error?.code === "ETIMEDOUT" || check.status === null ? `they took longer than ${CHECK_TIMEOUT_MS / 1000} s` : `${check.error?.code ?? "unknown error"}`;
