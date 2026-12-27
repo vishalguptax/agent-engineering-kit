@@ -1,7 +1,8 @@
 #!/bin/sh
 # DayOneKit — anti-cheat checks, run by .agent-kit/check.sh when this file is installed.
 # Fails when the change adds a suppression comment, skips a test, or deletes a test file: the shortcuts an agent can
-# take to make checks pass without fixing anything. Only new lines count; Markdown and .agent-kit/ are ignored.
+# take to make checks pass without fixing anything. Only new lines count; Markdown, .agent-kit/ and
+# Codex agents (.codex/agents/*.toml) are ignored.
 #
 #   sh .agent-kit/anti-cheat.sh            look at all uncommitted changes
 #   sh .agent-kit/anti-cheat.sh --staged   look at what is about to be committed
@@ -87,7 +88,8 @@ added_lines | LC_ALL=C awk -F '\t' -v markers="$markers" '
   {
     file = $1
     text = substr($0, length($1) + length($2) + 3)
-    if (file ~ /^\.agent-kit\// || file ~ /\.(md|mdx)$/ || (markers && text ~ /agent-kit: allow/)) next
+    # Codex agents are instructions, like Markdown, only in TOML, and the ones from the kit name the shortcuts to look for.
+    if (file ~ /^\.agent-kit\// || file ~ /\.(md|mdx)$/ || file ~ /^\.codex\/agents\/[^\/]+\.toml$/ || (markers && text ~ /agent-kit: allow/)) next
     if (text ~ /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|type:[ \t]*ignore|noqa|pylint:[ \t]*disable|rubocop:disable|nolint|@SuppressWarnings/) {
       print "anti-cheat: new suppression: " file ":" $2 ": " text
       found = 1
