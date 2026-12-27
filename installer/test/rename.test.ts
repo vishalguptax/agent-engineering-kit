@@ -174,7 +174,7 @@ test("the kept check.sh goes away for good once someone deletes it, and fresh in
 });
 
 test("the update names the user's files that still say .agent-kit", () => {
-  const target = oldProject();
+  const target = oldProject({ isGit: true });
   put(target.root, ".github/CODEOWNERS", "/.agent-kit/ @team\n");
   put(target.root, ".github/workflows/gate.yml", "run: sh .agent-kit/check.sh\n");
   const note = plan(target, TOOLS).notes.find((n) => n.includes("still name"))!;

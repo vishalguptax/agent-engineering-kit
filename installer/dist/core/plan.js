@@ -193,7 +193,7 @@ function oldNameNotes(target, actions) {
     };
     const workflows = quietly(() => readdirSync(resolveInside(target.root, ".github/workflows")).map((name) => `.github/workflows/${name}`), []);
     // The kit's own scripts name the old folder on purpose; a file of the kit counts only when the user's version of it stays.
-    const isKitScript = (a) => a.kind !== "CONFLICT" && a.path.endsWith(".sh");
+    const isKitScript = (a) => a.kind !== "CONFLICT" && (a.path.endsWith(".sh") || a.path === PRE_COMMIT_HOOK);
     const planned = new Map(actions.filter((a) => !isKitScript(a)).map((a) => [a.path, a.kind === "CONFLICT" ? (a.kept ?? a.before) : a.after]));
     const text = (file) => (planned.has(file) ? planned.get(file) : quietly(() => readTargetFile(target, file), null));
     const files = [...new Set([...FILES_NAMING_THE_FOLDER, ...workflows, ...planned.keys()])].filter((file) => text(file)?.includes(OLD_STATE_DIR));
