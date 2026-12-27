@@ -43,9 +43,9 @@ Run these inside `installer/`:
 - One concern per PR; describe what, why, how tested, risks.
 - Check website changes in a browser: light, dark, phone width.
 
-<!-- agent-engineering-kit:start -->
+<!-- dayonekit:start -->
 ## Engineering rules (DayOneKit)
-These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
+These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.dayonekit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**
 - If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.
@@ -75,6 +75,6 @@ These rules apply to every task; this file's other instructions and the project'
 
 **Workflows**
 - Skills, if installed. New project: **new-project**, before any file. Feature or multi-file change: **feature**. Small fix: **quick-fix**. Before done: **verify-change**. Commit: **ship-change**.
-- When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.agent-kit/agents/X.md` and do that work yourself, in a separate pass.
+- When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.dayonekit/agents/X.md` and do that work yourself, in a separate pass.
 - When I correct a mistake, propose a lasting fix with the **learn** skill.
-<!-- agent-engineering-kit:end -->
+<!-- dayonekit:end -->

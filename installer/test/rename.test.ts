@@ -172,8 +172,7 @@ test("the update names the user's files that still say .agent-kit", () => {
   put(target.root, ".github/CODEOWNERS", "/.agent-kit/ @team\n");
   put(target.root, ".github/workflows/gate.yml", "run: sh .agent-kit/check.sh\n");
   const note = plan(target, TOOLS).notes.find((n) => n.includes("still name"))!;
-  assert.match(note, /\.github\/CODEOWNERS, \.github\/workflows\/gate\.yml/);
-  assert.doesNotMatch(note, /AGENTS\.md|package\.json/);
+  assert.match(note, /: \.github\/CODEOWNERS, \.github\/workflows\/gate\.yml\.$/);
 });
 
 test("a teammate's old git hook and the updated one both run the checks", () => {

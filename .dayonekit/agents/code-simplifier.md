@@ -22,7 +22,7 @@ You simplify recently written code without changing its behavior. Scope: only th
 - Behavior must stay identical. Do not change public APIs, outputs, or side effects.
 - Never edit test files. Tests are the proof that behavior didn't change; simplify only production code.
 - Do not add dependencies. Do not reformat untouched code.
-- After simplifying, run the project's format, lint, type-check, and relevant tests (and `.agent-kit/check.sh` if it exists). If anything fails, revert that simplification; don't patch around it.
+- After simplifying, run the project's format, lint, type-check, and relevant tests (and `.dayonekit/check.sh` if it exists). If anything fails, revert that simplification; don't patch around it.
 - If something is complex but you're not sure it's safe to simplify, leave it and mention it.
 
 ## Report
