@@ -2,6 +2,16 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 1.9.0 — 2026-12-27
+
+The setup now fits your project, however you install it.
+
+- **A new `AGENTS.md` starts with your stack and commands.** Running `npx agent-engineering-kit` used to leave that section empty. It now fills in what your project's files show, and leaves the rest open. An `AGENTS.md` you already have gets no new facts.
+- **The last step is one line to paste into your agent.** It completes the project section from your code and shows you a draft first.
+- **The install prompt is now the recommended way to start.** `npx agent-engineering-kit` stays for updating, uninstalling, CI and installing without an agent.
+- **Fixed the link in the install prompt.** It ended with a full stop, which some tools read as part of the address and got a "not found" page.
+- **Script names with unusual characters are left out** of the commands written to `AGENTS.md`, so a downloaded project can't slip instructions in through one.
+
 ## 1.8.0 — 2026-12-26
 
 The agent now knows how to check any kind of project, not only APIs, command-line tools, web pages and libraries.

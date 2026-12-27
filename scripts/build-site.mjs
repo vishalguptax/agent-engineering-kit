@@ -29,7 +29,7 @@ const PACKAGE = "agent-engineering-kit";
 const GITHUB = `https://github.com/${REPO}`;
 const NPM = `https://www.npmjs.com/package/${PACKAGE}`;
 export const SITE_URL = "https://agentengineeringkit.vishalg.in";
-const INSTALL_PROMPT = `Install the Agent Engineering Kit in this project. Read and follow ${SITE_URL}/install.md. Ask me before anything that changes my files.`;
+const INSTALL_PROMPT = `Install the Agent Engineering Kit in this project. Read and follow ${SITE_URL}/install.md and ask me before anything that changes my files.`;
 const AUTHOR = { "@type": "Person", name: "Vishal Gupta", url: "https://vishalg.in" };
 
 // ---------- per-tool setup pages ----------
@@ -824,7 +824,7 @@ function installPanel() {
   return `
       <div class="get">
         <div class="pick" role="group" aria-label="How to install">
-          <button type="button" data-way="ask" aria-pressed="true">Ask your agent</button>
+          <button type="button" data-way="ask" aria-pressed="true">Ask your agent (recommended)</button>
           <button type="button" data-way="run" aria-pressed="false">Run it yourself</button>
         </div>
         <div class="way" data-way="ask">
@@ -832,13 +832,13 @@ function installPanel() {
           <div class="prompt" id="prompt"><code>${escapeHtml(INSTALL_PROMPT)}</code></div>
           <div class="row"><button class="more" type="button" aria-expanded="false" aria-controls="prompt">Show full prompt</button><button class="copy" type="button">Copy prompt</button></div>
           <ul class="then">
-            <li>It reads your project to learn its stack and commands</li>
+            <li>It reads your project first, so the setup fits it</li>
             <li>It shows you every change it wants to make</li>
             <li>It installs only after you say yes</li>
           </ul>
         </div>
         <div class="way" data-way="run" hidden>
-          <p>Run this in your project folder. Needs Node.js 18 or newer.</p>
+          <p>To update, uninstall, or install without an agent. Needs Node.js 18 or newer.</p>
           <div class="row line"><code>npx agent-engineering-kit</code><button class="copy" type="button">Copy command</button></div>
           <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
         </div>

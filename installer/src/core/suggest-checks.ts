@@ -57,7 +57,7 @@ function isCovered(target: Target, root: Check[], { name, language }: Check): bo
   }
 }
 
-function checksIn(target: Target, repository: string): Check[] {
+export function checksIn(target: Target, repository: string): Check[] {
   const { scripts, makeTargets } = projectScripts(target, repository);
   const checks: Check[] = [];
   const pick = (tier: Check["tier"], name: string, candidates: string[]) => {

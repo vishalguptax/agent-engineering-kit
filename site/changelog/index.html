@@ -50,11 +50,20 @@
     <main id="main">
     <div class="page-head">
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.8.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">1.9.0</span>. This page is generated from <a href="https://github.com/vishalguptax/agent-engineering-kit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v1-9-0">1.9.0 <span class="date">2026-12-27</span></h2>
+<p>The setup now fits your project, however you install it.</p>
+<ul>
+<li><strong>A new <code>AGENTS.md</code> starts with your stack and commands.</strong> Running <code>npx agent-engineering-kit</code> used to leave that section empty. It now fills in what your project's files show, and leaves the rest open. An <code>AGENTS.md</code> you already have gets no new facts.</li>
+<li><strong>The last step is one line to paste into your agent.</strong> It completes the project section from your code and shows you a draft first.</li>
+<li><strong>The install prompt is now the recommended way to start.</strong> <code>npx agent-engineering-kit</code> stays for updating, uninstalling, CI and installing without an agent.</li>
+<li><strong>Fixed the link in the install prompt.</strong> It ended with a full stop, which some tools read as part of the address and got a &quot;not found&quot; page.</li>
+<li><strong>Script names with unusual characters are left out</strong> of the commands written to <code>AGENTS.md</code>, so a downloaded project can't slip instructions in through one.</li>
+</ul>
 <h2 id="v1-8-0">1.8.0 <span class="date">2026-12-26</span></h2>
 <p>The agent now knows how to check any kind of project, not only APIs, command-line tools, web pages and libraries.</p>
 <ul>
@@ -299,7 +308,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.8.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.9.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

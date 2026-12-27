@@ -56,7 +56,7 @@ That's all you need. You don't have to learn commands: describe the task, and th
 
 ## Existing project
 
-Run `npx agent-engineering-kit` in the project's folder. It finds your stack, AI tools and commands, and never overwrites your files.
+Paste the [install prompt](install-with-an-agent.md) into your agent. It reads the project first, so the setup fits it, and it never overwrites your files.
 
 | You want | Tell your agent | What happens |
 |---|---|---|
@@ -64,7 +64,7 @@ Run `npx agent-engineering-kit` in the project's folder. It finds your stack, AI
 | A feature | *"Add CSV export"* | `feature`: questions, a plan you approve, then build, test and review |
 | A new module | *"Add a billing module"* | `feature`, copying the structure of your existing modules |
 
-**Left for you:** the project section in `AGENTS.md`. Ask your agent: *"Fill in the project section of AGENTS.md from the code."* Then read it.
+**Left for you:** read the project section in `AGENTS.md`. If you ran `npx agent-engineering-kit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the project-conventions skill to complete the project section of AGENTS.md from this project's files."*
 
 ## Examples by language
 

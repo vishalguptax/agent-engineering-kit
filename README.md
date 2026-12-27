@@ -17,24 +17,28 @@
 
 ## Quick start
 
-**Ask your agent.** Paste this into your coding agent, in your project:
+Paste this into your coding agent, in your project:
 
 ```text
-Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md. Ask me before anything that changes my files.
+Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.
 ```
 
-It reads your project to learn its stack and commands, asks only what the code can't tell it, shows you every change, and installs after you say yes.
+Your agent reads the project first, so the setup **fits it**: what it does, its stack, real commands, folders and conventions. It asks only what the code can't tell it, shows you every change, and installs after you say yes.
 
-**Or run it yourself.** You need [Node.js](https://nodejs.org) 18 or newer. In your project's folder:
+### Without an agent, to update, or in CI
+
+The prompt uses this installer, and you can run it yourself. You need [Node.js](https://nodejs.org) 18 or newer. In your project's folder:
 
 ```sh
 npx agent-engineering-kit
 ```
 
+It fills in the stack and commands it can detect. For the rest, it ends with one line to paste into your agent.
+
 It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.8.0
+┌   Agent Engineering Kit  1.9.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor

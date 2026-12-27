@@ -49,7 +49,7 @@ function isCovered(target, root, { name, language }) {
             return true;
     }
 }
-function checksIn(target, repository) {
+export function checksIn(target, repository) {
     const { scripts, makeTargets } = projectScripts(target, repository);
     const checks = [];
     const pick = (tier, name, candidates) => {
