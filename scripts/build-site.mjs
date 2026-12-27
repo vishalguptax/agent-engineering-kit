@@ -1132,6 +1132,7 @@ async function main() {
     writeFileSync(file, renderPage(readFileSync(file, "utf8"), page, data));
   }
   writeFileSync(path.join(SITE, "sitemap.xml"), renderSitemap(PAGES));
+  copyFileSync(path.join(ROOT, "install.sh"), path.join(SITE, "install.sh"));
   writeFileSync(path.join(SITE, "install.md"), agentInstructions(readFileSync(path.join(ROOT, "docs/install-with-an-agent.md"), "utf8")));
   writeFileSync(path.join(SITE, "robots.txt"), renderRobots());
   writeFileSync(path.join(SITE, "llms.txt"), renderLlms(PAGES, data));
