@@ -94,7 +94,8 @@ test("security: a wrong or missing checksum stops install.ps1 and nothing is ins
 });
 
 test("security: install.ps1 cut off anywhere runs nothing", { skip }, async () => {
-  const code = SCRIPT.indexOf("& {\n");
+  const code = SCRIPT.search(/^& \{/m); // a checkout on Windows can have \r\n line ends
+  assert.ok(code > 0);
   const cuts = [0.1, 0.4, 0.7, 0.95].map((part) => code + 4 + Math.floor((SCRIPT.length - code - 4) * part));
   const results = await Promise.all(
     cuts.map((cut) => {
