@@ -31,3 +31,5 @@ Separate reviews for security, hidden errors, test quality and simplicity. All m
 - With neither Node nor the program, the stop-gate was off without the user being told. Claude Code now says so.
 - Bun's packages are pinned by integrity, not only by version.
 - Finding the latest version, the gate's protection of `run.sh`, and `DAYONEKIT_HOME` had no tests.
+
+A second review of those fixes found no security problem and one bug: `install.sh` chose the musl program on a glibc computer that has the `musl` package. It now asks `ldd`.

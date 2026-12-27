@@ -16,6 +16,6 @@ done
 echo "DayOneKit: $name didn't run, because this computer has neither Node.js nor the DayOneKit program." >&2
 # Claude Code shows this to the user. Cursor and Devin also run Claude's hooks, but have their own entry.
 if [ "$name $*" = "stop-gate.mjs --from claude" ] && [ -z "${CURSOR_VERSION:-}${DEVIN_PROJECT_DIR:-}" ]; then
-  echo '{"systemMessage":"DayOneKit stop-gate: the checks did not run, because this computer has neither Node.js nor the DayOneKit program. This work is NOT verified by the gate."}'
+  echo '{"systemMessage":"DayOneKit stop-gate: the checks cannot run on this computer when Claude stops, because it has neither Node.js nor the DayOneKit program. The work is NOT verified by the gate."}'
 fi
 exit 0

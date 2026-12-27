@@ -149,6 +149,14 @@ cleanup() {
 
 # ---------- the work ----------
 
+# Alpine and a few others use the musl C library. Its loader can also be installed beside glibc, so ask ldd first.
+uses_musl() {
+  if command -v ldd >/dev/null 2>&1; then
+    case "$(ldd --version 2>&1 || true)" in *musl*) return 0 ;; *) return 1 ;; esac
+  fi
+  ls /lib/ld-musl-* >/dev/null 2>&1
+}
+
 find_system() {
   exe=''
   machine=$(uname -m)
@@ -167,7 +175,7 @@ find_system() {
     Linux)
       asset="linux-$arch"
       system_name="Linux on $arch"
-      if ls /lib/ld-musl-* >/dev/null 2>&1; then asset="$asset-musl"; fi
+      if uses_musl; then asset="$asset-musl"; fi
       ;;
     MINGW* | MSYS* | CYGWIN*)
       if [ "$arch" != x64 ]; then fail "There's no DayOneKit program for Windows on $arch yet. With Node.js, run: npx dayonekit"; fi
@@ -229,7 +237,7 @@ install_program() {
   new="$program.new$$$exe"
   if ! gzip -dc "$tmp/$file" 2> "$tmp/error" > "$new" || ! chmod 755 "$new"; then fail "Couldn't write to $home/bin$(reason)"; fi
   if ! "$new" --version > /dev/null 2> "$tmp/error"; then
-    case "$asset" in *musl) hint=" On Alpine, run this first: apk add libstdc++" ;; *) hint="" ;; esac
+    case "$asset" in *musl) hint=" (On Alpine, run this first: apk add libstdc++)" ;; *) hint="" ;; esac
     fail "DayOneKit $version doesn't start on this computer$(reason)$hint"
   fi
   mv -f "$new" "$program$exe" || fail "Couldn't write $program$exe."
@@ -238,7 +246,7 @@ install_program() {
 
 # The first thing the last command said about its failure, to follow a message: ": curl: (22) … 404".
 reason() {
-  said=$(head -n 1 "$tmp/error" 2>/dev/null || true)
+  said=$(sed -n '/./{p;q;}' "$tmp/error" 2>/dev/null || true)
   if [ -n "$said" ]; then printf ': %s' "$said"; else printf '.'; fi
 }
 
