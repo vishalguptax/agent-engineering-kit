@@ -194,6 +194,18 @@ function recordProblems(record: InstallRecord, manifest: Manifest, target: Targe
   return problems;
 }
 
+/** Files the kit shares with the user: it owns a marked block or some JSON entries in them. */
+export function sharedEntries(record: InstallRecord): RecordEntry[] {
+  return [...record.filesCreated, ...record.filesModified].filter((entry) => entry.block !== undefined || entry.jsonAdded !== undefined);
+}
+
+/** Before 2.1.1, an update hashed a shared file with the user's own edits in it, as if the kit had written them. */
+export function hasUnreliableHashes(record: InstallRecord): boolean {
+  const [major, minor, patch] = record.kitVersion.split(".").map((part) => Number.parseInt(part, 10));
+  const isOld = !(major > 2 || (major === 2 && (minor > 1 || (minor === 1 && patch >= 1))));
+  return isOld && record.updatedAt !== record.installedAt;
+}
+
 /** Folders the installer may create: its own folder, Claude's folder, and every folder above an installable path. */
 function creatableDirs(files: Set<string>, target: Target): Set<string> {
   const dirs = new Set<string>([KIT_STATE_DIR, claudeDirRel(target)]);

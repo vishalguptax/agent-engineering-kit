@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 2.1.1 — 2026-12-28
+
+- **Uninstall keeps your text after an update:** if you added text or settings to a file the kit shares with you, such as `AGENTS.md` or `.claude/settings.json`, and then updated the kit, uninstall deleted the whole file or put back your original without them. Now it removes only the kit's parts. This also works for projects an older version updated: uninstall with 2.1.1 or newer. Copies of the files it removed are in `.agent-kit/backup/`.
+
 ## 2.1.0 — 2026-12-28
 
 - **Install from PowerShell, without Node.js:** `irm https://dayonekit.vishalg.in/install.ps1 | iex` works on Windows x64. It downloads the same program as `install.sh`, checks it and starts the same setup. The checks, and the hooks on a computer without Node.js, also need Git for Windows; the script says so when it's missing.
