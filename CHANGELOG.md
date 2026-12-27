@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 2.0.1 — 2026-12-28
+
+The website moved to [dayonekit.vishalg.in](https://dayonekit.vishalg.in). The installer and the kit's files work as in 2.0.0.
+
+- **New address in the install prompt and command:** `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash`.
+
 ## 2.0.0 — 2026-12-27
 
 Agent Engineering Kit is now **DayOneKit**: one shared setup for every AI coding agent on your team. The rules, skills and checks work as in 1.9.1.

@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const SITE_URL = "https://agentengineeringkit.vishalg.in";
+const SITE_URL = "https://dayonekit.vishalg.in";
 
 // Wording and styling of the old design, and mistakes that were on the old site.
 const LEFTOVERS = [/newsreader/i, /jetbrains-mono/i, /#d1401f|#b5341a|#f2a33a/i, /§0\d/, /class="label"/, /six skills/i, /the best your/i];

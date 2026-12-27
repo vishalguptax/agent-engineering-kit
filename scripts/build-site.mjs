@@ -28,7 +28,7 @@ const REPO = "vishalguptax/dayonekit";
 const PACKAGE = "dayonekit";
 const GITHUB = `https://github.com/${REPO}`;
 const NPM = `https://www.npmjs.com/package/${PACKAGE}`;
-export const SITE_URL = "https://agentengineeringkit.vishalg.in";
+export const SITE_URL = "https://dayonekit.vishalg.in";
 const INSTALL_PROMPT = `Install DayOneKit in this project. Read and follow ${SITE_URL}/install.md and ask me before anything that changes my files.`;
 const AUTHOR = { "@type": "Person", name: "Vishal Gupta", url: "https://vishalg.in" };
 

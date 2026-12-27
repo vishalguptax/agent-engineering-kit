@@ -8,7 +8,7 @@ The installer puts the contents of [`kit/`](../kit) into a project (or `~/.claud
 |---|---|
 | An AI coding agent | Paste the prompt from the [README](../README.md#quick-start). The agent follows [install-with-an-agent.md](install-with-an-agent.md): it gathers the project details from evidence, confirms them with you, and runs the CLI below. |
 | A terminal | `npx dayonekit` in your project folder: the quick setup. |
-| A terminal, without Node.js | `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh \| bash` in your project folder: the same setup. |
+| A terminal, without Node.js | `curl -fsSL https://dayonekit.vishalg.in/install.sh \| bash` in your project folder: the same setup. |
 | A terminal, and you want every choice | `npx dayonekit --terminal`, or **Customize…** in the quick setup. |
 | A script or CI | `npx dayonekit --target ./my-app --tools claude-code,codex --preset recommended --yes` |
 
@@ -20,8 +20,8 @@ All of them use the same core logic, so they behave identically.
 
 `install.sh` finds your system, downloads the DayOneKit program for it from the GitHub release, checks its SHA-256 against the release's `SHA256SUMS`, and puts it in `~/.dayonekit/bin`. Then it starts the setup in the current folder. It uses no `sudo` and doesn't edit your shell profile; if `~/.local/bin` is already on your `PATH`, it adds a `dayonekit` command there.
 
-- **Flags** go after `-s --`: `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash -s -- --target . --preset recommended --yes`.
-- **To read it first:** `curl -fsSLO https://agentengineeringkit.vishalg.in/install.sh`, open the file, then `bash install.sh`.
+- **Flags** go after `-s --`: `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash -s -- --target . --preset recommended --yes`.
+- **To read it first:** `curl -fsSLO https://dayonekit.vishalg.in/install.sh`, open the file, then `bash install.sh`.
 - **Settings:** `DAYONEKIT_VERSION` picks a version, `DAYONEKIT_HOME` another folder, and `DAYONEKIT_DOWNLOAD_URL` a mirror with the release files.
 - **Systems:** macOS and Linux (including Alpine, which needs `apk add libstdc++`) on x64 and arm64, and Windows x64 in Git Bash. In PowerShell, use `npx dayonekit`.
 - **Hooks:** when the computer that installs has no Node.js, the hook entries call `.agent-kit/run.sh`. It runs the hook with Node if a teammate has it, or else with the DayOneKit program. On a computer with neither, the hook lets the agent go on; Claude Code then tells you that the stop-gate didn't check the work.

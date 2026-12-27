@@ -1,13 +1,13 @@
 {
   "name": "dayonekit",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "One shared setup for every AI coding agent on your team (Claude Code, Codex, Cursor, Copilot, Gemini CLI and more): rules, agents, skills and hooks, with a safe terminal installer for any project.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vishalguptax/dayonekit.git"
   },
-  "homepage": "https://agentengineeringkit.vishalg.in",
+  "homepage": "https://dayonekit.vishalg.in",
   "bugs": {
     "url": "https://github.com/vishalguptax/dayonekit/issues"
   },

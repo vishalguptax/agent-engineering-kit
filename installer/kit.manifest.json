@@ -1,5 +1,5 @@
 {
-  "kitVersion": "2.0.0",
+  "kitVersion": "2.0.1",
   "ignore": ["**/.DS_Store"],
   "globalRewrites": [
     {

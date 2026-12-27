@@ -19,7 +19,7 @@ Not sure? Install the kit and describe what you want. For bigger tasks, the agen
 
 You need an AI coding tool such as Claude Code, Cursor or Codex.
 
-1. **Install.** Open a terminal in your project's folder, run `npx dayonekit` (or, without Node.js, `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash`), and press Enter. It shows what it will add first, and you can undo it at any time.
+1. **Install.** Open a terminal in your project's folder, run `npx dayonekit` (or, without Node.js, `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash`), and press Enter. It shows what it will add first, and you can undo it at any time.
 2. **Restart your AI tool**, so that it reads the new files.
 3. **Ask for something small,** in your own words:
    ```text
@@ -113,7 +113,7 @@ For a change that spans repositories, make one plan per repository, and start wi
 
 ## How much to hand over
 
-People often describe AI coding in levels, from typing everything yourself to a "[software factory](https://agentengineeringkit.vishalg.in/guides/ai-software-factory/)". The kit works at level 3 unless you choose otherwise.
+People often describe AI coding in levels, from typing everything yourself to a "[software factory](https://dayonekit.vishalg.in/guides/ai-software-factory/)". The kit works at level 3 unless you choose otherwise.
 
 | Level | You | The agent | With the kit |
 |---|---|---|---|

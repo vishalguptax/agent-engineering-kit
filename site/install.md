@@ -2,7 +2,7 @@
 
 > **Human:** paste this into your coding agent (Claude Code, Codex, Cursor, Copilot, Gemini CLI, …) in your project:
 >
-> *Install DayOneKit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.*
+> *Install DayOneKit in this project. Read and follow https://dayonekit.vishalg.in/install.md and ask me before anything that changes my files.*
 
 You are installing DayOneKit into the project in the current working directory. Your job is to do what a careful person would do in the installer's form, but better informed: work out the project's details from the project itself, confirm them with the user, and run the kit's installer with those answers.
 
@@ -22,10 +22,10 @@ Run `node --version`. With 18 or newer, `KIT` is `npx dayonekit@latest`.
 If Node is missing or older, the kit has a program that doesn't need it. It downloads about 50 MB into `~/.dayonekit`, so ask the user first, then run this, which installs only the program and changes nothing in the project:
 
 ```sh
-curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash -s -- --version
+curl -fsSL https://dayonekit.vishalg.in/install.sh | bash -s -- --version
 ```
 
-If you can't run terminal commands at all, stop and tell the user: they can run `curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash` themselves (a short setup in the terminal). Don't fall back to copying files.
+If you can't run terminal commands at all, stop and tell the user: they can run `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash` themselves (a short setup in the terminal). Don't fall back to copying files.
 
 ## 2. Look at the starting point
 

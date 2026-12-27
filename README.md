@@ -5,7 +5,7 @@
 
 # DayOneKit
 
-**One shared setup for every AI coding agent on your team.** You wouldn't let a new teammate ship without a first day. DayOneKit gives your AI agents one: the rules, skills, sub-agents and real checks of a careful senior engineer, from plan to ship. It works for one person, a team or a whole company, with [Claude Code](https://agentengineeringkit.vishalg.in/setup/claude-code/), [Codex](https://agentengineeringkit.vishalg.in/setup/codex/), [Cursor](https://agentengineeringkit.vishalg.in/setup/cursor/), [Copilot](https://agentengineeringkit.vishalg.in/setup/copilot/), [Gemini CLI](https://agentengineeringkit.vishalg.in/setup/gemini/) and [13 more tools](https://agentengineeringkit.vishalg.in/setup/), with any language, in new and existing projects.
+**One shared setup for every AI coding agent on your team.** You wouldn't let a new teammate ship without a first day. DayOneKit gives your AI agents one: the rules, skills, sub-agents and real checks of a careful senior engineer, from plan to ship. It works for one person, a team or a whole company, with [Claude Code](https://dayonekit.vishalg.in/setup/claude-code/), [Codex](https://dayonekit.vishalg.in/setup/codex/), [Cursor](https://dayonekit.vishalg.in/setup/cursor/), [Copilot](https://dayonekit.vishalg.in/setup/copilot/), [Gemini CLI](https://dayonekit.vishalg.in/setup/gemini/) and [13 more tools](https://dayonekit.vishalg.in/setup/), with any language, in new and existing projects.
 
 - **Plan first.** The agent writes a plan, and builds only after you approve it.
 - **Small steps, test first.** Every changed line traces to your request.
@@ -13,7 +13,7 @@
 - **A second look.** Separate agents simplify the code and review it for weak tests, hidden errors and security.
 - **It learns.** Correct a mistake once, and the lesson becomes a rule.
 
-**[Website](https://agentengineeringkit.vishalg.in)** · **[Start here](https://agentengineeringkit.vishalg.in/start/)** · **[Guides](https://agentengineeringkit.vishalg.in/guides/)** · **[Sponsor](https://github.com/sponsors/vishalguptax)**
+**[Website](https://dayonekit.vishalg.in)** · **[Start here](https://dayonekit.vishalg.in/start/)** · **[Guides](https://dayonekit.vishalg.in/guides/)** · **[Sponsor](https://github.com/sponsors/vishalguptax)**
 
 *DayOneKit was called Agent Engineering Kit until version 1.9.1. [What changes if you use it already](CHANGELOG.md).*
 
@@ -22,7 +22,7 @@
 Paste this into your coding agent, in your project:
 
 ```text
-Install DayOneKit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.
+Install DayOneKit in this project. Read and follow https://dayonekit.vishalg.in/install.md and ask me before anything that changes my files.
 ```
 
 Your agent reads the project first, so the setup **fits it**: what it does, its stack, real commands, folders and conventions. It asks only what the code can't tell it, shows you every change, and installs after you say yes.
@@ -32,7 +32,7 @@ Your agent reads the project first, so the setup **fits it**: what it does, its 
 The prompt uses this installer, and you can run it yourself. In your project's folder, on macOS, Linux or Git Bash on Windows:
 
 ```sh
-curl -fsSL https://agentengineeringkit.vishalg.in/install.sh | bash
+curl -fsSL https://dayonekit.vishalg.in/install.sh | bash
 ```
 
 It needs nothing else: [the script](install.sh) downloads one program (about 50 MB), checks its SHA-256, puts it in `~/.dayonekit` and starts the setup. If you have [Node.js](https://nodejs.org) 18 or newer, this does the same without the download:
@@ -71,10 +71,10 @@ New to AI coding tools? Do [Your first 10 minutes](docs/start-here.md#your-first
 | Checks nobody can skip | [Run the gate in CI](docs/ci-gate.md) |
 
 Guides that help with or without the kit:
-- [How to use AI coding agents properly](https://agentengineeringkit.vishalg.in/guides/how-to-use-ai-coding-agents/)
-- [One real change, from plan to commit](https://agentengineeringkit.vishalg.in/guides/ai-coding-agent-workflow/)
-- [What an AI software factory is](https://agentengineeringkit.vishalg.in/guides/ai-software-factory/), and how to start small
-- [Boris Cherny's Claude Code setup](https://agentengineeringkit.vishalg.in/guides/boris-cherny-claude-code-setup/), from their own posts
+- [How to use AI coding agents properly](https://dayonekit.vishalg.in/guides/how-to-use-ai-coding-agents/)
+- [One real change, from plan to commit](https://dayonekit.vishalg.in/guides/ai-coding-agent-workflow/)
+- [What an AI software factory is](https://dayonekit.vishalg.in/guides/ai-software-factory/), and how to start small
+- [Boris Cherny's Claude Code setup](https://dayonekit.vishalg.in/guides/boris-cherny-claude-code-setup/), from their own posts
 
 ## Supported tools
 
