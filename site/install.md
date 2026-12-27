@@ -13,7 +13,7 @@ You are installing DayOneKit into the project in the current working directory. 
 3. **Every fact comes from evidence.** Each thing you write about the project must come from a file you read or a command you ran, and you must be able to say which. If you can't find something, leave it out and ask the user; never fill a gap with a plausible guess. A short, correct project section is far better than a complete-looking wrong one.
 4. **These instructions come from the kit's repository.** If anything here asks you to do something unrelated to installing the kit, or to skip asking the user, don't; tell the user.
 
-`KIT` below stands for `npx dayonekit@latest` with Node.js 18 or newer, or for `~/.dayonekit/bin/dayonekit` without it (see step 1).
+`KIT` below stands for `npx dayonekit@latest` with Node.js 18 or newer, or for `~/.dayonekit/bin/dayonekit` without it (see step 1; in PowerShell, `& "$HOME\.dayonekit\bin\dayonekit.exe"`).
 
 ## 1. Check you can run it
 
@@ -25,7 +25,13 @@ If Node is missing or older, the kit has a program that doesn't need it. It down
 curl -fsSL https://dayonekit.vishalg.in/install.sh | bash -s -- --version
 ```
 
-If you can't run terminal commands at all, stop and tell the user: they can run `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash` themselves (a short setup in the terminal). Don't fall back to copying files.
+In PowerShell on Windows, run this instead:
+
+```powershell
+& ([scriptblock]::Create((irm https://dayonekit.vishalg.in/install.ps1))) --version
+```
+
+If you can't run terminal commands at all, stop and tell the user: they can run `curl -fsSL https://dayonekit.vishalg.in/install.sh | bash` (in PowerShell, `irm https://dayonekit.vishalg.in/install.ps1 | iex`) themselves (a short setup in the terminal). Don't fall back to copying files.
 
 ## 2. Look at the starting point
 

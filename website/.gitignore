@@ -12,3 +12,4 @@ public/CNAME
 public/.nojekyll
 public/site.webmanifest
 public/install.sh
+public/install.ps1

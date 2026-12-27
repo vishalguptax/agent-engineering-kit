@@ -9,6 +9,7 @@ on:
       - "website/**"
       - "site/**"
       - "install.sh"
+      - "install.ps1"
       - "scripts/build-site.mjs"
       - "scripts/site-content.json"
       - ".github/workflows/pages.yml"

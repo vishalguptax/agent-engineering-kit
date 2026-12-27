@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 2.1.0 — 2026-12-28
+
+- **Install from PowerShell, without Node.js:** `irm https://dayonekit.vishalg.in/install.ps1 | iex` works on Windows x64. It downloads the same program as `install.sh`, checks it and starts the same setup. The checks, and the hooks on a computer without Node.js, also need Git for Windows; the script says so when it's missing.
+
 ## 2.0.2 — 2026-12-28
 
 - **A clearer logo:** the 1 inside the D is bigger, and its edges are sharp at small sizes. The installer and the kit's files work as in 2.0.1.
