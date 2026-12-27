@@ -1,6 +1,6 @@
-// Draws the share image of every page, the icons and the README banners, with the homepage's own ship.
+// Draws the share image of every page, the icons, the README banners and GitHub's social preview, with the homepage's own ship.
 // node scripts/pictures.mjs            what is missing
-// node scripts/pictures.mjs --all      everything, and the README banners
+// node scripts/pictures.mjs --all      everything, the README banners and GitHub's social preview
 import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -12,7 +12,7 @@ import { defs, yard } from "../src/home/art.js";
 const WEBSITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(WEBSITE, "public");
 const css = readFileSync(path.join(WEBSITE, "src/home/home.css"), "utf8").replace(/url\(\/fonts\//g, `url(${pathToFileURL(path.join(PUBLIC, "fonts")).href}/`);
-const MARK = '<path fill-rule="evenodd" d="M3 2H11.5A10 10 0 0 1 11.5 22H3ZM10.7 17.6H14.1V6.4H11.7L7.9 8.9V11.9L10.7 10.2Z"/>';
+const MARK = '<path fill-rule="evenodd" d="M4 2H16A14 14 0 0 1 16 30H4ZM14 26H20V6H15L8 10.5V15.5L14 12Z"/>';
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 /** The ship on the slip with the work lamp on its bow, under a line of text. */
@@ -32,7 +32,7 @@ h1 { position: absolute; left: ${left}px; top: ${top + gap}px; max-width: ${widt
 .part, .whole, .extras, .xray, .scanner, .stations, .sea, .notes { display: none; }
 .yard .drawing { color: ${light ? "#33455e" : "#aab4c2"}; } .slip { stroke: ${light ? "#9aa5b2" : "#59626e"} !important; }${light ? " .air { display: none; }" : ""}
 </style></head><body>${defs}<div class="yard"><svg id="pic" viewBox="${view}">${art}</svg></div>
-<div class="brand"><svg viewBox="0 0 24 24">${MARK}</svg>DayOneKit</div><h1>${title}</h1>
+<div class="brand"><svg viewBox="0 0 32 32">${MARK}</svg>DayOneKit</div><h1>${title}</h1>
 <script>const ray = document.querySelector(".ray"), pool = document.querySelector(".pool"); pool?.setAttribute("cx", ${x}); ray?.setAttribute("d", "M${x + 150} -620h26L${x + 215} ${y}A215 215 0 0 1 ${x - 215} ${y}Z");</script></body></html>`;
 }
 
@@ -42,7 +42,7 @@ h1 { position: absolute; left: ${left}px; top: ${top + gap}px; max-width: ${widt
  */
 function drawIcon(chrome, { size, out }) {
   const svg = size >= 180
-    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#0a0c10" d="M0 0H24V24H0Z"/><g fill="#fff" transform="translate(4 4) scale(.6667)">${MARK}</g></svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#0a0c10" d="M0 0H24V24H0Z"/><g fill="#fff" transform="translate(4 4) scale(.5)">${MARK}</g></svg>`
     : readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");
   const dir = mkdtempSync(path.join(tmpdir(), "aek-icon-"));
   try {
@@ -89,6 +89,11 @@ const jobs = [
     html: () => ship({ width: 1280, height: 400, scale: 2, light, title: "One shared setup<br>for every AI coding agent.", view: "-292 13 1832 572", sizes: [64, 36, 24, 42, 50] }),
     out: path.join(WEBSITE, "../.github/assets", `banner-${light ? "light" : "dark"}.png`), width: 2560, height: 800,
   })),
+  // GitHub's social preview: uploaded by hand in the repository's settings.
+  ...(all ? [{
+    html: () => ship({ width: 1280, height: 640, title: "One shared setup<br>for every AI coding agent.", view: "180 -62 1350 675", sizes: [64, 50, 32, 62, 66] }),
+    out: path.join(WEBSITE, "../.github/assets/social-preview.png"), width: 1280, height: 640,
+  }] : []),
 ].filter((job) => all || !existsSync(job.out));
 
 const icons = [["favicon-32", 32], ["apple-touch-icon", 180], ["icon-192", 192], ["icon-512", 512]].map(([name, size]) => ({ size, out: path.join(PUBLIC, `${name}.png`) })).filter((icon) => all || !existsSync(icon.out));
