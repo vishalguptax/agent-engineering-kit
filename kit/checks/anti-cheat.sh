@@ -1,5 +1,5 @@
 #!/bin/sh
-# Agent Engineering Kit — anti-cheat checks, run by .agent-kit/check.sh when this file is installed.
+# DayOneKit — anti-cheat checks, run by .agent-kit/check.sh when this file is installed.
 # Fails when the change adds a suppression comment, skips a test, or deletes a test file: the shortcuts an agent can
 # take to make checks pass without fixing anything. Only new lines count; Markdown and .agent-kit/ are ignored.
 #

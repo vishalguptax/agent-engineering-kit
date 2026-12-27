@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "1.8.0",
+  "kitVersion": "2.0.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-26T11:01:27.633Z",
+  "updatedAt": "2026-12-27T15:55:28.225Z",
   "components": [
     "rules",
     "instructions",
@@ -35,7 +35,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "221eefcecd06ce57426d2470228ca9e256f46e6d521e2de312a0d3b0193aac62",
+      "installedHash": "9c7fb3be3499232fe5d6f7510e196d53f6f66f09d74078dea0f9387805616973",
       "block": "html",
       "userContent": true
     },
@@ -178,7 +178,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "a230f3ef74199788d791b63aff25958d9b577551b5710be759bd62a5dfd776d7"
+      "installedHash": "256676e1dbd35c837a648cee6bd6c4e9dd5ed2e5a6ba9d2cbec6e84f69f1d004"
     },
     {
       "path": ".claude/settings.json",
@@ -396,6 +396,7 @@
     ".agent-kit/backup/2026-12-25T12-44-35Z",
     ".agent-kit/backup/2026-12-26T10-56-32Z",
     ".agent-kit/backup/2026-12-26T10-59-30Z",
-    ".agent-kit/backup/2026-12-26T11-01-27Z"
+    ".agent-kit/backup/2026-12-26T11-01-27Z",
+    ".agent-kit/backup/2026-12-27T15-55-28Z"
   ]
 }

@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { applyPlan } from "../src/core/apply.js";
-import { HOOK_LINE, renderChecksConf } from "../src/core/checks.js";
+import { HOOK_LINE, PRE_COMMIT_SCRIPT, renderChecksConf } from "../src/core/checks.js";
 import { suggestChecks } from "../src/core/suggest-checks.js";
 import { loadManifest, KIT_ROOT } from "../src/core/manifest.js";
 import { planInstall } from "../src/core/plan.js";
@@ -251,6 +251,21 @@ test("a forged record can't make uninstall delete the user's own pre-commit hook
   assert.ok(plan.blockers.length > 0 || plan.actions.every((a) => a.path !== ".git/hooks/pre-commit" || a.kind === "SKIP"), JSON.stringify(plan.actions.map((a) => [a.path, a.kind])));
   if (plan.blockers.length === 0) applyPlan({ manifest, plan });
   assert.equal(readFileSync(path.join(dir, ".git/hooks/pre-commit"), "utf8"), userHook);
+});
+
+test("a pre-commit hook written under the project's old name is still the kit's", { skip: !isPosix }, () => {
+  const dir = repo();
+  installChecks(dir, "test: true\n");
+  const old = PRE_COMMIT_SCRIPT.replace("# DayOneKit:", "# Agent Engineering Kit:");
+  assert.notEqual(old, PRE_COMMIT_SCRIPT);
+  writeFileSync(path.join(dir, ".git/hooks/pre-commit"), old);
+  const record = path.join(dir, ".agent-kit/install.json");
+  writeFileSync(record, readFileSync(record, "utf8").replaceAll(hashText(PRE_COMMIT_SCRIPT), hashText(old)));
+
+  const again = installChecks(dir, "test: true\n").plan;
+  assert.ok(!again.notes.some((n) => n.includes("already has a pre-commit hook")), again.notes.join("\n"));
+  applyPlan({ manifest, plan: planUninstall(manifest, projectTarget(dir)) });
+  assert.ok(!existsSync(path.join(dir, ".git/hooks/pre-commit")), "uninstall removes it");
 });
 
 test("security: a file name can't run commands even when checks.conf quotes {files}", { skip: !isPosix }, () => {

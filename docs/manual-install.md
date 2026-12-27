@@ -1,6 +1,6 @@
 # Installing by hand
 
-**Prefer the installer** (`npx agent-engineering-kit`). It does all of this for you, in each tool's own format, safely and reversibly. Use this page only if you can't run Node.js 18+.
+**Prefer the installer** (`npx dayonekit`). It does all of this for you, in each tool's own format, safely and reversibly. Use this page only if you can't run Node.js 18+.
 
 > Files you copy by hand aren't recorded, so the installer can't update or uninstall them later. Put the `AGENTS.md` block between the markers shown below, so a later installer run replaces it instead of adding a second copy.
 

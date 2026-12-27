@@ -1,5 +1,5 @@
 ## Project Overview
-The Agent Engineering Kit: rules, agents, skills and hooks that make AI coding agents ship clean code, plus a safe terminal installer (quick setup, guided steps, CLI) that puts them into any project in each tool's format.
+DayOneKit: rules, agents, skills and hooks that make AI coding agents ship clean code, plus a safe terminal installer (quick setup, guided steps, CLI) that puts them into any project in each tool's format.
 - Tech stack: TypeScript (strict, ES2022, NodeNext) on Node.js 18+, npm, tests with node:test via tsx, no runtime dependencies. Kit content is Markdown, a Node script and a POSIX sh script. No linter/formatter configured.
 
 ## Commands
@@ -42,7 +42,7 @@ Run these inside `installer/`:
 - Check website changes in a browser: light, dark, phone width.
 
 <!-- agent-engineering-kit:start -->
-## Engineering rules (Agent Engineering Kit)
+## Engineering rules (DayOneKit)
 These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**

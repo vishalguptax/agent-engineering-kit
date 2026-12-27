@@ -7,11 +7,11 @@ The installer puts the contents of [`kit/`](../kit) into a project (or `~/.claud
 | You have | Run |
 |---|---|
 | An AI coding agent | Paste the prompt from the [README](../README.md#quick-start). The agent follows [install-with-an-agent.md](install-with-an-agent.md): it gathers the project details from evidence, confirms them with you, and runs the CLI below. |
-| A terminal | `npx agent-engineering-kit` in your project folder: the quick setup. |
-| A terminal, and you want every choice | `npx agent-engineering-kit --terminal`, or **Customize…** in the quick setup. |
-| A script or CI | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex --preset recommended --yes` |
+| A terminal | `npx dayonekit` in your project folder: the quick setup. |
+| A terminal, and you want every choice | `npx dayonekit --terminal`, or **Customize…** in the quick setup. |
+| A script or CI | `npx dayonekit --target ./my-app --tools claude-code,codex --preset recommended --yes` |
 
-From a clone of this repo, use `node installer/dist/index.js` in place of `npx agent-engineering-kit`.
+From a clone of this repo, use `node installer/dist/index.js` in place of `npx dayonekit`.
 
 All of them use the same core logic, so they behave identically.
 
@@ -43,7 +43,7 @@ Exit codes: `0` done or nothing to do, `1` stopped (error, blocker, or you said 
 
 ## The setup, step by step
 
-**Quick setup** (`npx agent-engineering-kit`, in your project folder):
+**Quick setup** (`npx dayonekit`, in your project folder):
 1. **What it found:** the AI tools the project uses (files such as `.cursor/`, `.codex/`, `CLAUDE.md`; tools only installed on this computer aren't assumed), the stack, and check commands from your scripts.
 2. **What it will install:** the Recommended set (plus the frontend reviewer when a frontend stack is found) and how many files it creates, merges or updates. Files that differ from the kit's version are kept, and the count says so.
 3. **One choice:** **Install** (Enter), **Customize…**, **Show the changes first** (every file with its stamp and diff, then a yes/no), or **Cancel**. Nothing is written before this answer.

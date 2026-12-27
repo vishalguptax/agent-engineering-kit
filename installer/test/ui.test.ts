@@ -139,7 +139,7 @@ test("interactive quick setup: Enter installs, with the summary box at the end",
   const dir = makeFixture("existing-settings");
   const { code, text } = await interactive(runSetup, [KEY.enter], dir);
   assert.equal(code, 0, text);
-  assert.match(text, /┌  {2}?.*Agent Engineering Kit/);
+  assert.match(text, /┌  {2}?.*DayOneKit/);
   assert.match(text, /◇  Found in .*\n│  Tools found: +Claude Code/);
   assert.match(text, /╭─ Installed/);
   assert.match(text, /Done: \d+ file\(s\) changed/);

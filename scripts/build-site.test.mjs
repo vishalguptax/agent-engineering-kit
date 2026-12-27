@@ -136,7 +136,7 @@ test("renderMarkdown renders the subset the changelog and rules use, escaping HT
 });
 
 test("renderMarkdown points repo-relative links at GitHub", () => {
-  assert.match(renderMarkdown("See [docs](docs/working-habits.md)."), /href="https:\/\/github\.com\/vishalguptax\/agent-engineering-kit\/blob\/main\/docs\/working-habits\.md"/);
+  assert.match(renderMarkdown("See [docs](docs/working-habits.md)."), /href="https:\/\/github\.com\/vishalguptax\/dayonekit\/blob\/main\/docs\/working-habits\.md"/);
 });
 
 test("renderChangelog gives each version a heading with a stable anchor", () => {
@@ -254,11 +254,11 @@ test("/install.md says exactly what docs/install-with-an-agent.md says, with lin
   const targets = [...served.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]);
   assert.ok(targets.length > 0, "the source has links to check");
   for (const target of targets) assert.match(target, /^(https:\/\/|#)/);
-  for (const target of targets.filter((t) => t.includes("/agent-engineering-kit/main/"))) assert.ok(existsSync(path.join(ROOT, target.split("/agent-engineering-kit/main/")[1])), target);
+  for (const target of targets.filter((t) => t.includes("/dayonekit/main/"))) assert.ok(existsSync(path.join(ROOT, target.split("/dayonekit/main/")[1])), target);
 });
 
 test("the agent prompt points at /install.md, and is the same on every page that has it", () => {
-  const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install the Agent Engineering Kit in this project\.[^<]*)<\/code>/)?.[1]);
+  const prompts = ["site/index.html", "site/install/index.html"].map((file) => read(file).match(/<code>(Install DayOneKit in this project\.[^<]*)<\/code>/)?.[1]);
   assert.match(prompts[0], /Read and follow https:\/\/agentengineeringkit\.vishalg\.in\/install\.md\s/);
   assert.equal(prompts[0], prompts[1]);
 });
@@ -428,7 +428,7 @@ test("robots.txt allows every crawler, names the AI crawlers and points at the s
 
 test("llms.txt has a summary and one line with a link per indexable page", () => {
   const llms = renderLlms(PAGES, siteData());
-  assert.match(llms, /^# Agent Engineering Kit\n\n> /);
+  assert.match(llms, /^# DayOneKit\n\n> /);
   for (const page of PAGES.filter((p) => p.path !== "/404.html")) assert.ok(llms.includes(`](${SITE_URL}${page.path})`), page.path);
 });
 
@@ -478,10 +478,10 @@ test("every page file exists and carries the head, header and footer blocks", ()
 
 test("the README's banner has a light and a dark image that exist, at addresses npm can load too", () => {
   const picture = read("README.md").match(/<picture>[\s\S]*?<\/picture>/)?.[0] ?? "";
-  const files = [...picture.matchAll(/(?:srcset|src)="https:\/\/raw\.githubusercontent\.com\/vishalguptax\/agent-engineering-kit\/main\/([^"]+)"/g)].map((m) => m[1]);
+  const files = [...picture.matchAll(/(?:srcset|src)="https:\/\/raw\.githubusercontent\.com\/vishalguptax\/dayonekit\/main\/([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(files, [".github/assets/banner-dark.png", ".github/assets/banner-light.png"]);
   assert.match(picture, /<source media="\(prefers-color-scheme: dark\)" srcset="[^"]*banner-dark\.png">/);
-  assert.match(picture, /alt="Agent Engineering Kit: the complete setup for AI coding agents"/);
+  assert.match(picture, /alt="DayOneKit: one shared setup for every AI coding agent"/);
   for (const file of files) {
     const png = readFileSync(path.join(ROOT, file));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2560, 800], file);
@@ -490,7 +490,7 @@ test("the README's banner has a light and a dark image that exist, at addresses 
 });
 
 test("the README's sample output shows the current version", () => {
-  assert.ok(read("README.md").includes(`Agent Engineering Kit  ${JSON.parse(read("package.json")).version}`));
+  assert.ok(read("README.md").includes(`DayOneKit  ${JSON.parse(read("package.json")).version}`));
 });
 
 test("the npm package doesn't ship the site or the build script", () => {

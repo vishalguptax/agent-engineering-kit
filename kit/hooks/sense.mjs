@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Agent Engineering Kit — sense hook (continuous checks).
+// DayOneKit — sense hook (continuous checks).
 // After the agent edits a file, runs the [fast] checks (sh .agent-kit/check.sh --fast <file>) and sends only the
 // failures back to the agent, trimmed. Runs only when the Harness Profile asks for continuous checking
 // (.agent-kit/harness.conf: "verification: continuous", or "mode: strict"); a passing check prints nothing.
@@ -126,7 +126,7 @@ function insideRoot(root, file) {
 
 /** One line on stderr: tools show it to the user or in their logs, never to the agent as an instruction. */
 function warn(message) {
-  process.stderr.write(`Agent Engineering Kit sense hook ${message}\n`);
+  process.stderr.write(`DayOneKit sense hook ${message}\n`);
 }
 
 /** The header plus the output, at most MAX_LINES lines in all. */

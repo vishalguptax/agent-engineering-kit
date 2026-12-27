@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 2.0.0 — 2026-12-27
+
+Agent Engineering Kit is now **DayOneKit**: one shared setup for every AI coding agent on your team. The rules, skills and checks work as in 1.9.1.
+
+- **The command is now `npx dayonekit`.** Run it in your project and choose **Update**. The old command stays at 1.9.1.
+- **Your existing install keeps working.** The `.agent-kit/` folder and the `agent-engineering-kit:start` and `:end` markers in `AGENTS.md` keep their names on purpose: that's how the installer finds and updates its own part of your files.
+- **Scripts and CI:** replace `agent-engineering-kit` with `dayonekit` in the command. The options are the same.
+- **A new logo:** a D with a 1 cut out of it, for day one.
+
 ## 1.9.1 — 2026-12-27
 
 A new website, and a way to support the project. The installer and the kit's files work as in 1.9.0.

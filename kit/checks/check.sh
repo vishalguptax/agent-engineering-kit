@@ -1,5 +1,5 @@
 #!/bin/sh
-# Agent Engineering Kit — project checks, for any AI tool (and humans).
+# DayOneKit — project checks, for any AI tool (and humans).
 # Runs the commands in .agent-kit/checks.conf, refuses changes to files listed in .agent-kit/protected, and runs
 # .agent-kit/anti-cheat.sh when it is installed.
 #

@@ -1,7 +1,7 @@
 // Draws the share image of every page, the icons and the README banners, with the homepage's own ship.
 // node scripts/pictures.mjs            what is missing
 // node scripts/pictures.mjs --all      everything, and the README banners
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { defs, yard } from "../src/home/art.js";
 const WEBSITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(WEBSITE, "public");
 const css = readFileSync(path.join(WEBSITE, "src/home/home.css"), "utf8").replace(/url\(\/fonts\//g, `url(${pathToFileURL(path.join(PUBLIC, "fonts")).href}/`);
-const TICK = '<g transform="rotate(-45 12 12)"><path d="M3.8 5.8H7.2V11.2H3.8Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 13H23V18H3Z"/></g>';
+const MARK = '<path fill-rule="evenodd" d="M3 2H11.5A10 10 0 0 1 11.5 22H3ZM10.7 17.6H14.1V6.4H11.7L7.9 8.9V11.9L10.7 10.2Z"/>';
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 /** The ship on the slip with the work lamp on its bow, under a line of text. */
@@ -32,15 +32,28 @@ h1 { position: absolute; left: ${left}px; top: ${top + gap}px; max-width: ${widt
 .part, .whole, .extras, .xray, .scanner, .stations, .sea, .notes { display: none; }
 .yard .drawing { color: ${light ? "#33455e" : "#aab4c2"}; } .slip { stroke: ${light ? "#9aa5b2" : "#59626e"} !important; }${light ? " .air { display: none; }" : ""}
 </style></head><body>${defs}<div class="yard"><svg id="pic" viewBox="${view}">${art}</svg></div>
-<div class="brand"><svg viewBox="0 0 24 24">${TICK}</svg>Agent Engineering Kit</div><h1>${title}</h1>
+<div class="brand"><svg viewBox="0 0 24 24">${MARK}</svg>DayOneKit</div><h1>${title}</h1>
 <script>const ray = document.querySelector(".ray"), pool = document.querySelector(".pool"); pool?.setAttribute("cx", ${x}); ray?.setAttribute("d", "M${x + 150} -620h26L${x + 215} ${y}A215 215 0 0 1 ${x - 215} ${y}Z");</script></body></html>`;
 }
 
-/** Icons of 180px and up are home-screen icons, which platforms show on an opaque square. */
-function icon(size) {
-  const square = size >= 180;
-  const inner = Math.round(size * (square ? 0.66 : 1));
-  return `<!doctype html><style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden;display:grid;place-items:center;background:${square ? "#0a0c10" : "transparent"};color:#fff}svg{width:${inner}px;height:${inner}px;display:block}</style>${square ? `<svg viewBox="0 0 24 24" fill="currentColor">${TICK}</svg>` : readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8")}`;
+/**
+ * Icons of 180px and up are home-screen icons, which platforms show on an opaque square. They are drawn on a canvas,
+ * because Chrome leaves out part of the page when it takes a screenshot this small.
+ */
+function drawIcon(chrome, { size, out }) {
+  const svg = size >= 180
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#0a0c10" d="M0 0H24V24H0Z"/><g fill="#fff" transform="translate(4 4) scale(.6667)">${MARK}</g></svg>`
+    : readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");
+  const dir = mkdtempSync(path.join(tmpdir(), "aek-icon-"));
+  try {
+    writeFileSync(path.join(dir, "page.html"), `<!doctype html><canvas width="${size}" height="${size}"></canvas><script>const image = new Image(); image.onload = () => { const canvas = document.querySelector("canvas"); canvas.getContext("2d").drawImage(image, 0, 0, ${size}, ${size}); document.body.textContent = canvas.toDataURL(); }; image.src = "data:image/svg+xml," + encodeURIComponent(${JSON.stringify(svg).replace(/</g, "\\u003c")});</script>`);
+    const { stdout } = spawnSync(chrome, ["--headless=new", "--disable-gpu", `--user-data-dir=${dir}`, "--virtual-time-budget=2000", "--dump-dom", pathToFileURL(path.join(dir, "page.html")).href], { encoding: "utf8", timeout: 60000 });
+    const png = stdout?.match(/data:image\/png;base64,([^<]+)/)?.[1];
+    if (!png) throw new Error(`${path.basename(out)}: Chrome drew nothing`);
+    writeFileSync(out, Buffer.from(png, "base64"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  }
 }
 
 function shoot(chrome, { html, out, width, height }) {
@@ -72,19 +85,21 @@ const jobs = [
     html: () => ship({ width: 1200, height: 630, title: escape(page.ogTitle), view: "180 -62 1350 709", sizes: [60, 50, 30, 62, page.ogTitle.length > 44 ? 60 : 74] }),
     out: path.join(PUBLIC, "og", `${page.og}.png`), width: 1200, height: 630,
   })),
-  ...[["favicon-32", 32], ["apple-touch-icon", 180], ["icon-192", 192], ["icon-512", 512]].map(([name, size]) => ({ html: () => icon(size), out: path.join(PUBLIC, `${name}.png`), width: size, height: size })),
   ...(all ? [false, true] : []).map((light) => ({
-    html: () => ship({ width: 1280, height: 400, scale: 2, light, title: "The complete setup<br>for AI coding agents.", view: "-292 13 1832 572", sizes: [64, 36, 24, 42, 50] }),
+    html: () => ship({ width: 1280, height: 400, scale: 2, light, title: "One shared setup<br>for every AI coding agent.", view: "-292 13 1832 572", sizes: [64, 36, 24, 42, 50] }),
     out: path.join(WEBSITE, "../.github/assets", `banner-${light ? "light" : "dark"}.png`), width: 2560, height: 800,
   })),
 ].filter((job) => all || !existsSync(job.out));
 
-if (jobs.length) {
+const icons = [["favicon-32", 32], ["apple-touch-icon", 180], ["icon-192", 192], ["icon-512", 512]].map(([name, size]) => ({ size, out: path.join(PUBLIC, `${name}.png`) })).filter((icon) => all || !existsSync(icon.out));
+
+if (jobs.length || icons.length) {
   const chrome = findChrome();
   if (!chrome) throw new Error("Chrome not found (set CHROME_PATH): the pages need their share images");
+  for (const icon of icons) drawIcon(chrome, icon);
   const queue = [...jobs];
   await Promise.all(Array.from({ length: Math.min(6, availableParallelism()) }, async () => {
     for (let job; (job = queue.shift()); ) await shoot(chrome, { ...job, html: job.html() });
   }));
 }
-console.log(`drew ${jobs.length} pictures`);
+console.log(`drew ${jobs.length + icons.length} pictures`);

@@ -1,4 +1,4 @@
-import { PRE_COMMIT_SCRIPT } from "./checks.js";
+import { isKitHook } from "./checks.js";
 import { unmergeJson } from "./json-merge.js";
 import { fileAction, pathBlockers } from "./plan.js";
 import { hashText, readRecord } from "./record.js";
@@ -40,7 +40,7 @@ function planEntryRemoval(target, entry, kind) {
     if (entry.userContent)
         return remove(removeBlock(current, entry.block ?? "html").text, "Remove only the kit's marked block; your project info stays.");
     // The record could be forged, and git hooks aren't tracked, so a hook is deleted only if it is exactly the kit's.
-    if (entry.path.startsWith(".git/") && current !== PRE_COMMIT_SCRIPT)
+    if (entry.path.startsWith(".git/") && !isKitHook(current))
         return remove(current, "Kept: this git hook isn't the kit's.");
     const isUnchanged = hashText(current) === entry.installedHash;
     if (isUnchanged && kind === "created")

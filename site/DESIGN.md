@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: Agent Engineering Kit site
+name: DayOneKit site
 description: The look of the site before 1.9.1. The live site is built from website/ and styled in website/src/styles/docs.css and website/src/home/home.css; site/ now only holds page text. Plain pages, large quiet type, one green, and pictures built from small squares that fall into order. Tokens are implemented in site/style.css; colors with a -dark suffix are the dark-mode values.
 colors:
   background: "#ffffff"
@@ -72,7 +72,7 @@ components:
     rounded: "{rounded.panel}"
 ---
 
-# Agent Engineering Kit site
+# DayOneKit site
 
 This file follows the [DESIGN.md format](https://github.com/google-labs-code/design.md). It covers the website only, not the installer in the terminal. Tokens are CSS custom properties in [`style.css`](style.css).
 

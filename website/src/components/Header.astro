@@ -7,12 +7,12 @@ const at = Astro.url.pathname;
 const links = [
   ["/start/", "Docs", !/^\/(guides|changelog)\//.test(at)],
   ["/guides/", "Guides", at.startsWith("/guides/")],
-  ["https://github.com/vishalguptax/agent-engineering-kit", "GitHub", false],
+  ["https://github.com/vishalguptax/dayonekit", "GitHub", false],
 ] as const;
 ---
 
 <div class="bar">
-  <a class="brand" href="/" aria-label="Agent Engineering Kit, home"><Logo /><span>Agent Engineering Kit</span></a>
+  <a class="brand" href="/" aria-label="DayOneKit, home"><Logo /><span>DayOneKit</span></a>
   <div class="find"><Search /></div>
   <nav aria-label="Main">
     {links.map(([href, label, current]) => <a href={href} aria-current={current ? "true" : undefined}>{label}</a>)}

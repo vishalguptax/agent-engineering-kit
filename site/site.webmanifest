@@ -1,7 +1,7 @@
 {
-  "name": "Agent Engineering Kit",
-  "short_name": "Agent Kit",
-  "description": "The complete setup for AI coding agents: rules, skills, sub-agents and real checks.",
+  "name": "DayOneKit",
+  "short_name": "DayOneKit",
+  "description": "One shared setup for every AI coding agent on your team: rules, skills, sub-agents and real checks.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0a0c10",

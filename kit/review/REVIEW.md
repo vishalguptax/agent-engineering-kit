@@ -1,4 +1,4 @@
-## Review instructions (Agent Engineering Kit)
+## Review instructions (DayOneKit)
 
 Use these when reviewing a change in this repository. The project's own instructions (`AGENTS.md`, `CLAUDE.md`) still apply.
 

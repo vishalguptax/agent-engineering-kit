@@ -1,6 +1,6 @@
 # installer/
 
-The Agent Engineering Kit installer: a quick terminal setup, guided terminal steps, and a scriptable CLI, all on one core.
+The DayOneKit installer: a quick terminal setup, guided terminal steps, and a scriptable CLI, all on one core.
 
 - **Using it:** see the [repo README](../README.md#quick-start) and [docs/how-it-works.md](../docs/how-it-works.md), which cover flags, the setup steps, merges, backups, uninstall and safety.
 - **Developing it:** see [CONTRIBUTING.md](../CONTRIBUTING.md).

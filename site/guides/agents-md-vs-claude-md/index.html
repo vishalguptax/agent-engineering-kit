@@ -7,7 +7,7 @@
   <meta name="description" content="AGENTS.md, CLAUDE.md, GEMINI.md, copilot-instructions.md or Cursor rules? Which file each AI coding tool reads, and how to keep one source of truth.">
   <link rel="canonical" href="https://agentengineeringkit.vishalg.in/guides/agents-md-vs-claude-md/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Agent Engineering Kit">
+  <meta property="og:site_name" content="DayOneKit">
   <meta property="og:url" content="https://agentengineeringkit.vishalg.in/guides/agents-md-vs-claude-md/">
   <meta property="og:title" content="AGENTS.md vs CLAUDE.md: Which File Each AI Tool Reads">
   <meta property="og:description" content="AGENTS.md, CLAUDE.md, GEMINI.md, copilot-instructions.md or Cursor rules? Which file each AI coding tool reads, and how to keep one source of truth.">
@@ -35,12 +35,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <!-- bake:header -->
   <header class="top w">
-    <a class="brand" href="/" aria-label="Agent Engineering Kit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>Agent Engineering Kit</span></a>
+    <a class="brand" href="/" aria-label="DayOneKit, home"><svg data-icon="tick" viewBox="0 0 80 60" aria-hidden="true"><rect x="70.7" y="0.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="70.7" y="10.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="60.7" y="20.7" width="8.6" height="8.6" class="a"/><rect x="0.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="50.7" y="30.7" width="8.6" height="8.6" class="a"/><rect x="10.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="40.7" y="40.7" width="8.6" height="8.6" class="a"/><rect x="20.7" y="50.7" width="8.6" height="8.6" class="a"/><rect x="30.7" y="50.7" width="8.6" height="8.6" class="a"/></svg><span>DayOneKit</span></a>
     <nav aria-label="Main">
       <a href="/start/">Docs</a>
       <a href="/guides/" aria-current="true">Guides</a>
       <a class="wide" href="/changelog/">Changelog</a>
-      <a class="wide" href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a>
+      <a class="wide" href="https://github.com/vishalguptax/dayonekit">GitHub</a>
       <a class="btn" href="/install/">Install</a>
     </nav>
   </header>
@@ -70,7 +70,7 @@
 
       <section class="section">
         <h2 id="table">Which file each tool reads.</h2>
-      <p>This table is generated from the Agent Engineering Kit installer’s tool profiles. Each profile follows that tool’s official docs, linked on the <a href="/tools/">tools page</a> with the date they were checked.</p>
+      <p>This table is generated from the DayOneKit installer’s tool profiles. Each profile follows that tool’s official docs, linked on the <a href="/tools/">tools page</a> with the date they were checked.</p>
         <!-- bake:rules-by-tool -->
       <ul class="legend"><li><span class="mark mark-yes"></span>set up</li><li><span class="mark mark-note"></span>needs a step from you</li></ul>
       <div class="table-wrap">
@@ -116,7 +116,7 @@
       <section class="section">
         <h2 id="one-source">Keeping the files from drifting.</h2>
         <div class="prose">
-          <p>The Agent Engineering Kit’s installer does the wiring above for each tool you pick:</p>
+          <p>DayOneKit’s installer does the wiring above for each tool you pick:</p>
           <ul>
             <li>It puts the shared rules in <code>AGENTS.md</code>, between <code>&lt;!-- agent-engineering-kit:start --&gt;</code> and <code>&lt;!-- agent-engineering-kit:end --&gt;</code> markers. An update replaces that block in place, and your own sections stay yours.</li>
             <li>It adds the one-line <code>@AGENTS.md</code> import to <code>CLAUDE.md</code>, below anything you already have.</li>
@@ -125,7 +125,7 @@
           </ul>
           <p>The rules themselves are about 700 tokens of pass/fail lines; <a href="/rules/">read them word for word</a>.</p>
         </div>
-        <div class="cmd"><code>npx agent-engineering-kit</code><button class="copy" type="button">Copy</button></div>
+        <div class="cmd"><code>npx dayonekit</code><button class="copy" type="button">Copy</button></div>
         <p>It writes nothing until you confirm, and you can see every change first. <a href="/install/">All the install options.</a></p>
       </section>
 
@@ -145,16 +145,16 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">1.9.1</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
       <li><a href="/setup/">Setup by tool</a></li>
       <li><a href="/guides/">Guides</a></li>
       <li><a href="/changelog/">Changelog</a></li>
-      <li><a href="https://www.npmjs.com/package/agent-engineering-kit">npm</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a></li>
-      <li><a href="https://github.com/vishalguptax/agent-engineering-kit#credits">Credits</a></li>
+      <li><a href="https://www.npmjs.com/package/dayonekit">npm</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit">GitHub</a></li>
+      <li><a href="https://github.com/vishalguptax/dayonekit#credits">Credits</a></li>
       <li><a href="/llms.txt">llms.txt</a></li>
     </ul>
   </footer>

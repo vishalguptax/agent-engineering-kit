@@ -1,4 +1,4 @@
-## Engineering rules (Agent Engineering Kit)
+## Engineering rules (DayOneKit)
 These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.agent-kit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**

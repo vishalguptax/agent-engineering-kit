@@ -11,7 +11,7 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   integrations: [
     starlight({
-      title: "Agent Engineering Kit",
+      title: "DayOneKit",
       disable404Route: true,
       credits: false,
       head: [

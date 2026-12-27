@@ -2,7 +2,7 @@
   "homeFaq": [
     {
       "q": "How do I set up an AI coding agent in my project?",
-      "a": "Paste the install prompt into your agent, or run `npx agent-engineering-kit` in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm."
+      "a": "Paste the install prompt into your agent, or run `npx dayonekit` in the project folder. It finds your tools, stack and checks, shows what it will add, and writes nothing until you confirm."
     },
     {
       "q": "What is a good Claude Code setup?",
@@ -189,7 +189,7 @@
       "og": "home",
       "title": "Best AI Coding Agent Setup: Claude Code, Codex, Cursor",
       "description": "Set up Claude Code, Codex, Cursor and 15 more AI coding agents with one prompt: rules, skills, sub-agents and a workflow from plan to ship. Open source.",
-      "ogTitle": "The complete setup for AI coding agents.",
+      "ogTitle": "One shared setup for every AI coding agent.",
       "llms": "What the kit is, the six-step workflow, the optional software factory, the parts, how to install it, and an FAQ.",
       "faq": "home"
     },
@@ -260,8 +260,8 @@
       "file": "site/install/index.html",
       "og": "install",
       "nav": "Install",
-      "title": "Install the Agent Engineering Kit with npx or your agent",
-      "description": "Run npx agent-engineering-kit, or paste one prompt into your coding agent. Terminal and CI modes, global install, update and uninstall.",
+      "title": "Install DayOneKit with npx or your agent",
+      "description": "Run npx dayonekit, or paste one prompt into your coding agent. Terminal and CI modes, global install, update and uninstall.",
       "ogTitle": "Install it in a couple of minutes.",
       "llms": "The npx command, the install-with-your-agent prompt, terminal and CI usage, global installs, flags, update and uninstall.",
       "faq": [
@@ -501,16 +501,16 @@
       "file": "site/changelog/index.html",
       "og": "changelog",
       "nav": "Changelog",
-      "title": "Changelog | Agent Engineering Kit",
-      "description": "Every release of the Agent Engineering Kit and its installer, newest first: what changed and why.",
+      "title": "Changelog | DayOneKit",
+      "description": "Every release of DayOneKit and its installer, newest first: what changed and why.",
       "ogTitle": "Changelog",
       "llms": "Every release, newest first."
     },
     {
       "path": "/404.html",
       "file": "site/404.html",
-      "title": "Page not found | Agent Engineering Kit",
-      "description": "This page doesn't exist on the Agent Engineering Kit site."
+      "title": "Page not found | DayOneKit",
+      "description": "This page doesn't exist on the DayOneKit site."
     }
   ]
 }

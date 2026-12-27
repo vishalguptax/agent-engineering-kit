@@ -21,7 +21,7 @@ const image = new URL(page.image!, Astro.site).href;
 <meta name="description" content={page.description}>
 <link rel="canonical" href={url}>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Agent Engineering Kit">
+<meta property="og:site_name" content="DayOneKit">
 <meta property="og:url" content={url}>
 <meta property="og:title" content={page.title}>
 <meta property="og:description" content={page.description}>
@@ -54,8 +54,8 @@ const image = new URL(page.image!, Astro.site).href;
 <Fragment set:html={defs} />
 <a class="skip" href="#main">Skip to content</a>
 <header><nav aria-label="Main">
-  <a class="name" href="/" aria-label="Agent Engineering Kit, home"><Logo />Agent Engineering Kit</a>
-  <a class="extra" href="/start/">Docs</a><a class="extra" href="/guides/">Guides</a><a class="extra" href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a>
+  <a class="name" href="/" aria-label="DayOneKit, home"><Logo />DayOneKit</a>
+  <a class="extra" href="/start/">Docs</a><a class="extra" href="/guides/">Guides</a><a class="extra" href="https://github.com/vishalguptax/dayonekit">GitHub</a>
   <ThemeSwitch />
   <a class="btn small" href="#install">Install</a>
 </nav></header>
@@ -63,8 +63,8 @@ const image = new URL(page.image!, Astro.site).href;
 
 <section class="voyage" id="how">
   <div class="pitch">
-    <h1>The complete setup for AI coding agents.</h1>
-    <p>Rules, skills, sub-agents and real checks. Your agent works like a careful senior engineer, from plan to ship.</p>
+    <h1>One shared setup for every AI coding agent.</h1>
+    <p>You wouldn’t let a new teammate ship without a first day. DayOneKit gives your AI agents one: the rules, skills and real checks your team works by.</p>
     <div class="acts"><button class="btn" data-copy="#prompt"><span data-label>Copy the install prompt</span></button><a class="btn quiet" href="#install">How to install</a></div>
   </div>
   <div class="yard" id="yard">
@@ -112,8 +112,8 @@ const image = new URL(page.image!, Astro.site).href;
 <section class="install" id="install">
   <div><h2>Install it in your project.</h2><ul><li>You see every change before it’s written.</li><li>Your files are merged, never overwritten.</li><li>Uninstall removes only what the kit added.</li></ul></div>
   <div class="ways">
-    <div><h3>Paste this into your agent</h3><p>It reads your project first, so the setup fits it.</p><pre id="prompt">Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.</pre><button class="btn" data-copy="#prompt"><span data-label>Copy prompt</span></button></div>
-    <div><h3>Update, uninstall, or no agent?</h3><p>Run it yourself in your project folder.</p><div class="cmd"><code id="cmd">npx agent-engineering-kit</code><button data-copy="#cmd">Copy</button></div></div>
+    <div><h3>Paste this into your agent</h3><p>It reads your project first, so the setup fits it.</p><pre id="prompt">Install DayOneKit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.</pre><button class="btn" data-copy="#prompt"><span data-label>Copy prompt</span></button></div>
+    <div><h3>Update, uninstall, or no agent?</h3><p>Run it yourself in your project folder.</p><div class="cmd"><code id="cmd">npx dayonekit</code><button data-copy="#cmd">Copy</button></div></div>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ const image = new URL(page.image!, Astro.site).href;
 </main>
 <footer id="end">
   <svg viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="farewell" set:html={farewell()} />
-  <div class="links"><a href="/start/">Start here</a><a href="/setup/">Setup by tool</a><a href="/guides/">Guides</a><a href="/changelog/">Changelog</a><a href="https://github.com/vishalguptax/agent-engineering-kit">GitHub</a><a href="https://www.npmjs.com/package/agent-engineering-kit">npm</a><a href="https://github.com/sponsors/vishalguptax">Sponsor</a><p>By <a href="https://vishalg.in">Vishal Gupta</a>. MIT licence.</p></div>
+  <div class="links"><a href="/start/">Start here</a><a href="/setup/">Setup by tool</a><a href="/guides/">Guides</a><a href="/changelog/">Changelog</a><a href="https://github.com/vishalguptax/dayonekit">GitHub</a><a href="https://www.npmjs.com/package/dayonekit">npm</a><a href="https://github.com/sponsors/vishalguptax">Sponsor</a><p>By <a href="https://vishalg.in">Vishal Gupta</a>. MIT licence.</p></div>
 </footer>
 <script>
   import "../home/page.js";

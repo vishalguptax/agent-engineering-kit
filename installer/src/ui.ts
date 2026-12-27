@@ -274,7 +274,7 @@ function interactiveUI(input: TerminalIn, output: TerminalOut, useColor: boolean
   };
 
   return {
-    intro: (version) => write([`${c.dim(S.start)}  ${c.inverse(" Agent Engineering Kit ")} ${c.dim(version)}`, bar]),
+    intro: (version) => write([`${c.dim(S.start)}  ${c.inverse(" DayOneKit ")} ${c.dim(version)}`, bar]),
     section: (title, lines = []) => write([`${c.green(S.done)}  ${title.replace(/:$/, "")}`, ...gutter(wrapped(lines)), bar]),
     log(lines) {
       const shown = trimBlank(lines);

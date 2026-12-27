@@ -3,12 +3,12 @@ import { CONFLICT_CHOICES } from "./core/plan.js";
 import { isToolId, TOOL_PROFILES } from "./tools/profiles.js";
 /** The help text; presets come from the manifest, so new ones show up here without an edit. */
 export function usage(presets) {
-    return `Agent Engineering Kit installer
+    return `DayOneKit installer
 
 Usage:
-  npx agent-engineering-kit                    Quick setup in this folder: see what it found, then install
-  npx agent-engineering-kit --terminal         Every choice, step by step
-  npx agent-engineering-kit [options]          Scriptable, no prompts with --yes
+  npx dayonekit                    Quick setup in this folder: see what it found, then install
+  npx dayonekit --terminal         Every choice, step by step
+  npx dayonekit [options]          Scriptable, no prompts with --yes
 
 Options:
   --target <path>          Install into this project folder

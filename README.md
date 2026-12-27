@@ -1,11 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/.github/assets/banner-dark.png">
-  <img src="https://raw.githubusercontent.com/vishalguptax/agent-engineering-kit/main/.github/assets/banner-light.png" alt="Agent Engineering Kit: the complete setup for AI coding agents" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishalguptax/dayonekit/main/.github/assets/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/vishalguptax/dayonekit/main/.github/assets/banner-light.png" alt="DayOneKit: one shared setup for every AI coding agent" width="100%">
 </picture>
 
-# Agent Engineering Kit
+# DayOneKit
 
-**The complete setup for AI coding agents.** Give your agent the workflow of a careful senior engineer: rules, skills, sub-agents and real checks, from plan to ship. It works with [Claude Code](https://agentengineeringkit.vishalg.in/setup/claude-code/), [Codex](https://agentengineeringkit.vishalg.in/setup/codex/), [Cursor](https://agentengineeringkit.vishalg.in/setup/cursor/), [Copilot](https://agentengineeringkit.vishalg.in/setup/copilot/), [Gemini CLI](https://agentengineeringkit.vishalg.in/setup/gemini/) and [13 more tools](https://agentengineeringkit.vishalg.in/setup/), with any language, in new and existing projects.
+**One shared setup for every AI coding agent on your team.** You wouldn't let a new teammate ship without a first day. DayOneKit gives your AI agents one: the rules, skills, sub-agents and real checks of a careful senior engineer, from plan to ship. It works for one person, a team or a whole company, with [Claude Code](https://agentengineeringkit.vishalg.in/setup/claude-code/), [Codex](https://agentengineeringkit.vishalg.in/setup/codex/), [Cursor](https://agentengineeringkit.vishalg.in/setup/cursor/), [Copilot](https://agentengineeringkit.vishalg.in/setup/copilot/), [Gemini CLI](https://agentengineeringkit.vishalg.in/setup/gemini/) and [13 more tools](https://agentengineeringkit.vishalg.in/setup/), with any language, in new and existing projects.
 
 - **Plan first.** The agent writes a plan, and builds only after you approve it.
 - **Small steps, test first.** Every changed line traces to your request.
@@ -15,12 +15,14 @@
 
 **[Website](https://agentengineeringkit.vishalg.in)** · **[Start here](https://agentengineeringkit.vishalg.in/start/)** · **[Guides](https://agentengineeringkit.vishalg.in/guides/)** · **[Sponsor](https://github.com/sponsors/vishalguptax)**
 
+*DayOneKit was called Agent Engineering Kit until version 1.9.1. [What changes if you use it already](CHANGELOG.md).*
+
 ## Quick start
 
 Paste this into your coding agent, in your project:
 
 ```text
-Install the Agent Engineering Kit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.
+Install DayOneKit in this project. Read and follow https://agentengineeringkit.vishalg.in/install.md and ask me before anything that changes my files.
 ```
 
 Your agent reads the project first, so the setup **fits it**: what it does, its stack, real commands, folders and conventions. It asks only what the code can't tell it, shows you every change, and installs after you say yes.
@@ -30,7 +32,7 @@ Your agent reads the project first, so the setup **fits it**: what it does, its 
 The prompt uses this installer, and you can run it yourself. You need [Node.js](https://nodejs.org) 18 or newer. In your project's folder:
 
 ```sh
-npx agent-engineering-kit
+npx dayonekit
 ```
 
 It fills in the stack and commands it can detect. For the rest, it ends with one line to paste into your agent.
@@ -38,7 +40,7 @@ It fills in the stack and commands it can detect. For the rest, it ends with one
 It shows what it found and what it will install, then asks one question:
 
 ```text
-┌   Agent Engineering Kit  1.9.1
+┌   DayOneKit  2.0.0
 │
 ◇  Found in ~/code/my-app
 │  Tools found:  Claude Code, Cursor
@@ -64,7 +66,7 @@ Run it again at any time to **update**, **add or remove parts**, or **uninstall*
 
 | Every choice, step by step | Scripts and CI |
 |---|---|
-| **Customize…**, or `npx agent-engineering-kit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, and a decision for each conflicting file | `npx agent-engineering-kit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes`. `--list-tools` prints the tool ids |
+| **Customize…**, or `npx dayonekit --terminal`: folder or global (`~/.claude`), tools, parts, a project description, checks, and a decision for each conflicting file | `npx dayonekit --target ./my-app --tools claude-code,codex,cursor --preset recommended --yes`. `--list-tools` prints the tool ids |
 
 You can also [install by hand](docs/manual-install.md).
 
@@ -176,7 +178,7 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 ## Repository layout
 
 ```
-agent-engineering-kit/
+dayonekit/
 ├── kit/          what gets installed: rules, AGENTS.md block, agents, skills, hook, checks
 ├── installer/    the installer (terminal setup and CLI); built code in installer/dist
 ├── docs/         documentation about the kit and the installer
