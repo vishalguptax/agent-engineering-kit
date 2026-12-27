@@ -44,7 +44,7 @@ function drawIcon(chrome, { size, out }) {
   const svg = size >= 180
     ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#0a0c10" d="M0 0H24V24H0Z"/><g fill="#fff" transform="translate(4 4) scale(.5)">${MARK}</g></svg>`
     : readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-icon-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "dayonekit-icon-"));
   try {
     writeFileSync(path.join(dir, "page.html"), `<!doctype html><canvas width="${size}" height="${size}"></canvas><script>const image = new Image(); image.onload = () => { const canvas = document.querySelector("canvas"); canvas.getContext("2d").drawImage(image, 0, 0, ${size}, ${size}); document.body.textContent = canvas.toDataURL(); }; image.src = "data:image/svg+xml," + encodeURIComponent(${JSON.stringify(svg).replace(/</g, "\\u003c")});</script>`);
     const { stdout } = spawnSync(chrome, ["--headless=new", "--disable-gpu", `--user-data-dir=${dir}`, "--virtual-time-budget=2000", "--dump-dom", pathToFileURL(path.join(dir, "page.html")).href], { encoding: "utf8", timeout: 60000 });
@@ -57,7 +57,7 @@ function drawIcon(chrome, { size, out }) {
 }
 
 function shoot(chrome, { html, out, width, height }) {
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-picture-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "dayonekit-picture-"));
   writeFileSync(path.join(dir, "page.html"), html);
   const shot = path.join(dir, "shot.png");
   const args = ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", "--default-background-color=00000000", "--force-device-scale-factor=1", `--user-data-dir=${dir}`, `--window-size=${width},${height}`, "--virtual-time-budget=2000", `--screenshot=${shot}`, pathToFileURL(path.join(dir, "page.html")).href];

@@ -636,7 +636,7 @@ const installs = new Map();
 /** What the installer writes for one tool in an empty project with the Recommended preset, from its own plan: [{ path, after }]. */
 function installedFiles(toolId) {
   if (!installs.has(toolId)) {
-    const empty = mkdtempSync(path.join(tmpdir(), "aek-plan-"));
+    const empty = mkdtempSync(path.join(tmpdir(), "dayonekit-plan-"));
     try {
       const manifest = loadManifest();
       const plan = planInstall({ manifest, target: projectTarget(empty), selected: presetSelection(manifest, "recommended"), tools: [toolId], homeDir: empty });
@@ -681,7 +681,7 @@ const INSTALL_RECORD = ".agent-kit/install.json";
 
 /** What the installer prints for a real install in an empty project, from its plan to "Done", with the middle of the file list left out. */
 function installOutput(toolId) {
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-run-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "dayonekit-run-"));
   try {
     const run = spawnSync(process.execPath, [path.join(ROOT, "installer", "dist", "index.js"), "--target", dir, "--tools", toolId, "--yes"], { encoding: "utf8", env: { ...process.env, HOME: dir, USERPROFILE: dir } });
     if (run.status !== 0) throw new Error(`${toolId}: the installer failed: ${run.stderr}`);

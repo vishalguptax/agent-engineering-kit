@@ -16,7 +16,7 @@ const installer = path.join(here, "..", "installer", "dist", "index.js");
 const presetFlag = process.argv.indexOf("--preset");
 const preset = presetFlag === -1 ? "recommended" : process.argv[presetFlag + 1];
 
-const project = mkdtempSync(path.join(tmpdir(), "agent-kit-eval-"));
+const project = mkdtempSync(path.join(tmpdir(), "dayonekit-eval-"));
 writeFileSync(path.join(project, "package.json"), JSON.stringify({ name: "fixture", private: true, scripts: { test: "node --test" } }));
 const install = spawnSync(process.execPath, [installer, "--target", project, "--tools", "claude-code", "--preset", preset, "--yes"], {
   encoding: "utf8",
