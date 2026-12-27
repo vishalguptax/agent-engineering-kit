@@ -4,11 +4,11 @@ import type { HookSpec } from "../tools/profiles.js";
 export type FormatHookKind = Exclude<HookSpec, { kind: "note" }>["kind"];
 
 /** Where the hook script lives, relative to the project root (or to ~/.claude in a global Claude install). */
-export const FORMAT_SCRIPT = ".agent-kit/format.mjs";
+export const FORMAT_SCRIPT = ".dayonekit/format.mjs";
 
 /**
  * The format-on-edit hook entry for a tool, in its documented format. Each entry calls
- * `node .agent-kit/format.mjs --from <tool>`, so the script reads exactly that tool's payload.
+ * `node .dayonekit/format.mjs --from <tool>`, so the script reads exactly that tool's payload.
  */
 export function formatHookAddition(kind: FormatHookKind, mode: "project" | "global" = "project"): ArrayAddition {
   switch (kind) {

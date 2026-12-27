@@ -5,7 +5,7 @@ import type { Manifest } from "./manifest.js";
 import { resolveInside } from "./paths.js";
 import type { Action, ConflictChoice, Plan } from "./plan.js";
 import { findEntry, hashText, hasUnreliableHashes, readRecord, sharedEntries, type InstallRecord, type RecordEntry } from "./record.js";
-import { absolute, backupRel, legacyRecordRel, readTargetFile, recordRel, type Target } from "./target.js";
+import { absolute, backupRel, legacyRecordRel, moveOldFolder, readTargetFile, recordRel, type Target } from "./target.js";
 
 export interface ApplyInput {
   manifest: Manifest;
@@ -49,11 +49,13 @@ export function applyPlan({ manifest, plan, resolutions = {}, now = new Date() }
   for (const write of writes) resolveInside(target.root, write.path);
   resolveInside(target.root, recordRel());
 
+  // From here on the disk matches what the plan was made from. If the rest fails, the next run picks up from here.
+  moveOldFolder(target);
   const record = existing ?? newRecord(manifest, target, now);
   // Clears them for good: once this version is in the record, nothing else tells them from reliable ones.
   if (hasUnreliableHashes(record)) for (const entry of sharedEntries(record)) entry.installedHash = "";
-  // Files recorded as the user's own are only ever created or added to, so they need no backup.
-  const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned), now);
+  // The user's own files are only created, which needs no backup, or have the kit's old folder name replaced.
+  const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned || w.action.kind === "UPDATE"), now);
   if (backup) record.backups.push(backup.dir);
 
   for (const write of writes) {
@@ -133,7 +135,7 @@ function newRecord(manifest: Manifest, target: Target, now: Date): InstallRecord
   };
 }
 
-/** Copies every existing file that is about to change into .agent-kit/backup/<timestamp>/. */
+/** Copies every existing file that is about to change into .dayonekit/backup/<timestamp>/. */
 function backupFiles(target: Target, writes: FileWrite[], now: Date): { dir: string; paths: Set<string> } | null {
   const existing = writes.filter((w) => existsSync(absolute(target, w.path)));
   if (existing.length === 0) return null;
@@ -180,9 +182,9 @@ function updateEntries(record: InstallRecord, plan: Plan, writes: FileWrite[], b
     };
     const entry = findEntry(record, write.path);
     if (entry) {
-      // In a shared file the user edited, the new text holds their edits too, so the old hash stays: it must not look untouched.
-      const isShared = fields.block !== undefined || fields.jsonAdded !== undefined;
-      if (isShared && action.before !== null && hashText(action.before) !== entry.installedHash) fields.installedHash = entry.installedHash;
+      // When the user edited the file and the new text holds their edits too, the old hash stays: it must not look untouched.
+      const keepsEdits = fields.block !== undefined || fields.jsonAdded !== undefined || action.kind === "UPDATE";
+      if (keepsEdits && action.before !== null && hashText(action.before) !== entry.installedHash) fields.installedHash = entry.installedHash;
       // Project info, once added, stays the user's: keep the flag across later updates.
       Object.assign(entry, fields, entry.userContent || action.userContent ? { userContent: true } : {});
       continue;

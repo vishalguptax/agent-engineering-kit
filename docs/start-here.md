@@ -68,7 +68,7 @@ Paste the [install prompt](install-with-an-agent.md) into your agent. It reads t
 
 ## Examples by language
 
-The kit works with any language, because it runs your own commands. Setup suggests these when it sees that your project uses them. You can write any others in `.agent-kit/checks.conf`.
+The kit works with any language, because it runs your own commands. Setup suggests these when it sees that your project uses them. You can write any others in `.dayonekit/checks.conf`.
 
 | Your project | Quick checks, under `[fast]` | Full checks, under `[gate]` |
 |---|---|---|
@@ -80,13 +80,13 @@ The kit works with any language, because it runs your own commands. Setup sugges
 | C#, .NET | | `test: dotnet test` |
 | PHP, Ruby, Swift, Dart, others | write your own, e.g. `lint: composer lint` | e.g. `test: flutter test` |
 
-Run them yourself at any time with `sh .agent-kit/check.sh`.
+Run them yourself at any time with `sh .dayonekit/check.sh`.
 
 ## Monorepo and teams
 
 **Install once, at the root.** Setup lists the packages it finds and the commands for each one.
 
-- **Checks per package.** Add the **Pre-commit checks** part, and `.agent-kit/checks.conf` gets a section for each package:
+- **Checks per package.** Add the **Pre-commit checks** part, and `.dayonekit/checks.conf` gets a section for each package:
   ```text
   [gate apps/web]
   test: pnpm test
@@ -152,7 +152,7 @@ Nobody has to read the code, so the checks are all you have. There's little inde
    **/migrations/           @your-team
    package.json             @your-team
    *lock*                   @your-team
-   /.agent-kit/             @your-team
+   /.dayonekit/             @your-team
    /.github/                @your-team
    ```
 4. Run the agent with an account that can't bypass the ruleset.

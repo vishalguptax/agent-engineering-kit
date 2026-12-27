@@ -3,18 +3,17 @@ import { eolOf } from "./json-edit.js";
 /** How the kit's markers are written: `<!-- … -->` for Markdown, `# …` for ignore files and shell scripts. */
 export type CommentStyle = "html" | "hash";
 
-/** The project's old name, kept on purpose: it's how the installer finds its block in files it wrote before the rename. */
-const MARKER_NAME = "agent-engineering-kit";
+const MARKER_NAME = "dayonekit";
+/** The project's name before 3.0: blocks with these markers are still the kit's, and get the new ones on update. */
+const OLD_MARKER_NAME = "agent-engineering-kit";
 
-export function markersFor(style: CommentStyle): { start: string; end: string } {
-  return style === "html"
-    ? { start: `<!-- ${MARKER_NAME}:start -->`, end: `<!-- ${MARKER_NAME}:end -->` }
-    : { start: `# ${MARKER_NAME}:start`, end: `# ${MARKER_NAME}:end` };
+export function markersFor(style: CommentStyle, name = MARKER_NAME): { start: string; end: string } {
+  return style === "html" ? { start: `<!-- ${name}:start -->`, end: `<!-- ${name}:end -->` } : { start: `# ${name}:start`, end: `# ${name}:end` };
 }
 
 /**
  * Puts `content` between the kit's markers: replaces an existing block, or appends one after a blank line.
- * Keeps the file's line endings.
+ * Keeps the file's line endings. A second block, which an older installer may have added, is removed.
  */
 export function upsertBlock(existing: string | null, content: string, style: CommentStyle = "html"): { text: string; changed: boolean } {
   const { start, end } = markersFor(style);
@@ -22,9 +21,11 @@ export function upsertBlock(existing: string | null, content: string, style: Com
   const block = [start, ...content.replace(/\r\n/g, "\n").trimEnd().split("\n"), end, ""].join(eol);
   if (existing === null) return { text: block, changed: true };
 
-  const found = findBlock(existing, style);
+  const hasBoth = findNamed(existing, style, MARKER_NAME) !== null && findNamed(existing, style, OLD_MARKER_NAME) !== null;
+  const single = hasBoth ? cut(existing, findNamed(existing, style, OLD_MARKER_NAME)!) : existing;
+  const found = findBlock(single, style);
   if (found) {
-    const text = existing.slice(0, found.start) + block + existing.slice(found.end);
+    const text = single.slice(0, found.start) + block + single.slice(found.end);
     return { text, changed: text !== existing };
   }
   const separator = existing.endsWith(eol) ? eol : eol + eol;
@@ -33,12 +34,15 @@ export function upsertBlock(existing: string | null, content: string, style: Com
 
 /** Removes the kit's block and the blank line that was added in front of it. */
 export function removeBlock(text: string, style: CommentStyle = "html"): { text: string; found: boolean } {
-  const found = findBlock(text, style);
-  if (!found) return { text, found: false };
+  let rest = text;
+  for (let found = findBlock(rest, style); found; found = findBlock(rest, style)) rest = cut(rest, found);
+  return { text: rest, found: rest !== text };
+}
+
+function cut(text: string, block: { start: number; end: number }): string {
   const eol = eolOf(text);
-  let start = found.start;
-  if (text.slice(0, start).endsWith(eol + eol)) start -= eol.length;
-  return { text: text.slice(0, start) + text.slice(found.end), found: true };
+  const start = text.slice(0, block.start).endsWith(eol + eol) ? block.start - eol.length : block.start;
+  return text.slice(0, start) + text.slice(block.end);
 }
 
 /** Adds `section` just before the kit's block, or at the end (after a blank line) if there is no block yet. */
@@ -56,13 +60,17 @@ export function hasBlock(text: string, style: CommentStyle = "html"): boolean {
 
 /** Locates the block including the line break after the end marker. Throws if the markers are damaged. */
 function findBlock(text: string, style: CommentStyle): { start: number; end: number } | null {
-  const { start: startMarker, end: endMarker } = markersFor(style);
+  return findNamed(text, style, MARKER_NAME) ?? findNamed(text, style, OLD_MARKER_NAME);
+}
+
+function findNamed(text: string, style: CommentStyle, name: string): { start: number; end: number } | null {
+  const { start: startMarker, end: endMarker } = markersFor(style, name);
   const start = text.indexOf(startMarker);
   const end = text.indexOf(endMarker);
   if (start === -1 && end === -1) return null;
   if (start === -1 || end === -1 || end < start || text.indexOf(startMarker, start + 1) !== -1) {
     throw new Error(
-      `The ${MARKER_NAME} markers in this file are incomplete or out of order. ` +
+      `The ${name} markers in this file are incomplete or out of order. ` +
         `Make sure there is exactly one "${startMarker}" followed by one "${endMarker}", then run the installer again.`,
     );
   }

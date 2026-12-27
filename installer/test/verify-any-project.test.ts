@@ -45,7 +45,7 @@ test("the verifier hands back the checks it has no tool for, and verify-change d
 });
 
 test("verify-change picks a tool in a fixed order, and asks only when there is none", () => {
-  assertInOrder(verifyChange, ["what I or `.agent-kit/verify.md` say", "what the project already uses", "already installed or connected", "If there is none, ask me once, in plain words"]);
+  assertInOrder(verifyChange, ["what I or `.dayonekit/verify.md` say", "what the project already uses", "already installed or connected", "If there is none, ask me once, in plain words"]);
   assert.match(verifyChange, /what it does, why you recommend it.*I'll check it myself/);
   assert.match(verifyChange, /if you can't ask, report the check as not verified/);
 });

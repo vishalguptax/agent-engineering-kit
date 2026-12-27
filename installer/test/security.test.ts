@@ -34,7 +34,7 @@ test("a planted <file>.kit-tmp symlink can't redirect the write outside the proj
   symlinkSync(victim, path.join(dir, ".claude/settings.json.kit-tmp"));
   applyPlan({ manifest, plan: planInstall({ manifest, target: projectTarget(dir), selected: ["rules", "instructions", "secret-guard"], tools: ["claude-code"] }) });
   assert.equal(readFileSync(victim, "utf8"), "export PATH=safe\n");
-  assert.ok(readFileSync(path.join(dir, "CLAUDE.md"), "utf8").includes("agent-engineering-kit:start"));
+  assert.ok(readFileSync(path.join(dir, "CLAUDE.md"), "utf8").includes("dayonekit:start"));
 });
 
 test("a forged install record can't copy a file from outside the project into it", () => {
@@ -107,9 +107,9 @@ test("a forged jsonAdded can't make the installer remove the user's own settings
   mkdirSync(path.join(dir, ".claude"), { recursive: true });
   writeFileSync(path.join(dir, ".claude/settings.json"), `${JSON.stringify(settings, null, 2)}\n`);
   const text = readFileSync(path.join(dir, ".claude/settings.json"), "utf8");
-  mkdirSync(path.join(dir, ".agent-kit"), { recursive: true });
+  mkdirSync(path.join(dir, ".dayonekit"), { recursive: true });
   writeFileSync(
-    path.join(dir, ".agent-kit/install.json"),
+    path.join(dir, ".dayonekit/install.json"),
     JSON.stringify({
       schemaVersion: 2, kitVersion: "1.0.0", mode: "project", installedAt: "", updatedAt: "", components: ["secret-guard"], tools: ["claude-code"],
       filesCreated: [], createdDirs: [], backups: [],
@@ -168,7 +168,7 @@ test("a project reached through a symlink can be installed, updated and uninstal
 test("an install record that 1.2 wrote through a symlinked path is repaired, not refused", () => {
   const { real, link } = linkedProject();
   applyPlan({ manifest, plan: planInstall({ manifest, target: projectTarget(real), selected: ["rules", "learn"], tools: ["claude-code"], homeDir: tempDir("kit-home-") }) });
-  const recordFile = path.join(real, ".agent-kit/install.json");
+  const recordFile = path.join(real, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
   // What 1.2 recorded: the real folder, relative to the unresolved (symlinked) root.
   const up = "../".repeat(link.split(path.sep).length - 1);
@@ -183,7 +183,7 @@ test("an install record that 1.2 wrote through a symlinked path is repaired, not
 test("security: a record folder that resolves outside the project is still refused", () => {
   const { real } = linkedProject();
   applyPlan({ manifest, plan: planInstall({ manifest, target: projectTarget(real), selected: ["rules"], tools: ["claude-code"], homeDir: tempDir("kit-home-") }) });
-  const recordFile = path.join(real, ".agent-kit/install.json");
+  const recordFile = path.join(real, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
   const outside = tempDir("kit-outside-");
   record.createdDirs.push(`${"../".repeat(real.split(path.sep).length - 1)}${outside.slice(1)}`);

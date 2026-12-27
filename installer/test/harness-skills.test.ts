@@ -14,7 +14,7 @@ const skill = (name: string) => readFileSync(path.join(KIT_ROOT, "skills", name,
 test("the harness skills point to the rulebook's asking rules instead of repeating them", () => {
   for (const name of ["harness-setup", "kickoff"]) {
     const text = skill(name);
-    assert.match(text, /§11 of `\.agent-kit\/RULES\.md`/, name);
+    assert.match(text, /§11 of `\.dayonekit\/RULES\.md`/, name);
     assert.doesNotMatch(text, /\*\*G[1-4]\*\*|\*\*Never ask\*\*/, `${name}: a second copy can drift from §11`);
     assert.match(text, /\*\*Recommended\*\*/, name);
   }
@@ -28,7 +28,7 @@ test("kickoff sends one message: what it understood, up to 3 costed questions, a
   for (const option of ["Single session", "Sub-agents", "Fresh session", "Quick", "Standard", "Strict", "Final gate", "Continuous"]) assert.ok(text.includes(option), option);
   assert.match(text, /speed and token cost/i);
   assert.match(text, /only when the slices touch different files/i, "sub-agents are offered only for independent slices");
-  assert.match(text, /\.agent-kit\/sessions\/NNN-handoff\.md/, "a fresh session gets a handoff file");
+  assert.match(text, /\.dayonekit\/sessions\/NNN-handoff\.md/, "a fresh session gets a handoff file");
   assert.match(text, /ready-to-paste prompt/i);
   assert.match(text, /Set up a Profile for this project/, "the first-task offer (D2)");
   assert.match(text, /mode: strict/, "Strict switches on continuous checks for the task (D4)");
@@ -63,7 +63,7 @@ test("harness-setup asks at most 5 questions and writes both Profile files", () 
   // Agents follow the section because it is always loaded; with only harness.conf they never opened it (live trial, plan 006).
   assert.match(text, /## Harness Profile/);
   assert.match(text, /outside the kit's marked block/);
-  assert.match(text, /\.agent-kit\/harness\.conf/);
+  assert.match(text, /\.dayonekit\/harness\.conf/);
   for (const setting of ["Ask policy", "Default mode", "Execution", "Verification", "Always ask before"]) assert.ok(text.includes(setting), setting);
 });
 

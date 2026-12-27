@@ -57,7 +57,7 @@ export type HarnessHookFormat = "claude-settings" | "codex-hooks" | "cursor-hook
 
 /**
  * A harness hook for one tool (after-edit feedback or a blocking stop), from the hook capability spike in
- * .agent-kit/plans/002-full-harness.md. Every case cites the doc page that shows it, including "none".
+ * .dayonekit/plans/002-full-harness.md. Every case cites the doc page that shows it, including "none".
  */
 export type HarnessHookSpec =
   | { kind: HarnessHookFormat; file: string; docs: string; note?: string }
@@ -191,13 +191,13 @@ export const TOOL_PROFILES: ToolProfile[] = [
     secretGuard: { kind: "note", note: "Copilot can't be told to skip .env from inside the repo. Use content exclusion in your GitHub repository or organization settings (not supported in VS Code agent mode)." },
     senseHook: {
       kind: "copilot-hooks",
-      file: ".github/hooks/agent-kit.json",
+      file: ".github/hooks/dayonekit.json",
       docs: "https://docs.github.com/en/copilot/reference/hooks-reference",
       note: "Copilot's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks in VS Code are a preview and need a trusted folder.",
     },
     stopHook: {
       kind: "copilot-hooks",
-      file: ".github/hooks/agent-kit.json",
+      file: ".github/hooks/dayonekit.json",
       docs: "https://docs.github.com/en/copilot/reference/hooks-reference",
       note: "Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback.",
     },
@@ -247,7 +247,7 @@ export const TOOL_PROFILES: ToolProfile[] = [
       kind: "antigravity-hooks",
       file: ".agents/hooks.json",
       docs: "https://antigravity.google/docs/hooks/",
-      note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .agent-kit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in.",
+      note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .dayonekit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in.",
     },
     questionUi: { kind: "yes", name: "ask_question", docs: "https://antigravity.google/docs/hooks" },
   },
@@ -464,7 +464,7 @@ export const TOOL_PROFILES: ToolProfile[] = [
     secretGuard: { kind: "ignore-file", file: ".aiderignore" },
     senseHook: {
       kind: "note",
-      note: "Aider has no hooks, but it lints after each edit: set lint-cmd to \"sh .agent-kit/check.sh --fast\" in .aider.conf.yml (it passes the edited files) to get the [fast] checks.",
+      note: "Aider has no hooks, but it lints after each edit: set lint-cmd to \"sh .dayonekit/check.sh --fast\" in .aider.conf.yml (it passes the edited files) to get the [fast] checks.",
       docs: "https://aider.chat/docs/usage/lint-test.html",
     },
     stopHook: { kind: "none", docs: "https://aider.chat/docs/config/aider_conf.html" },

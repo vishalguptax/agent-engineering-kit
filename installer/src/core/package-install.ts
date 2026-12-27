@@ -7,7 +7,7 @@ import { fileAction, type Plan } from "./plan.js";
 import { hasProjectSection, renderProjectSection, suggestProjectInfo, type ProjectInfo } from "./project-info.js";
 import { readRecord, type InstallRecord } from "./record.js";
 import { suggestChecks } from "./suggest-checks.js";
-import { projectTarget, readTargetFile, type Target } from "./target.js";
+import { KIT_STATE_DIR, OLD_STATE_DIR, projectTarget, readTargetFile, usesOldFolder, type Target } from "./target.js";
 
 export interface ParentInstall {
   root: string;
@@ -52,7 +52,7 @@ export function planPackage(target: Target, parent: ParentInstall, projectInfo?:
       append("CLAUDE.md", `${CLAUDE_IMPORT}\n`, "Lets Claude Code read this package's AGENTS.md.");
     }
     const checks = suggestChecks(target, parent.folder);
-    if (checks) plan.notes.push(`To check this package, add these lines to ${path.join(parent.root, ".agent-kit", "checks.conf")} (if they aren't there yet):\n${checks.trimEnd()}`);
+    if (checks) plan.notes.push(`To check this package, add these lines to ${path.join(parent.root, usesOldFolder(projectTarget(parent.root)) ? OLD_STATE_DIR : KIT_STATE_DIR, "checks.conf")} (if they aren't there yet):\n${checks.trimEnd()}`);
   } catch (error) {
     plan.blockers.push((error as Error).message);
   }

@@ -6,7 +6,7 @@ import { fileAction } from "./plan.js";
 import { hasProjectSection, renderProjectSection, suggestProjectInfo } from "./project-info.js";
 import { readRecord } from "./record.js";
 import { suggestChecks } from "./suggest-checks.js";
-import { projectTarget, readTargetFile } from "./target.js";
+import { KIT_STATE_DIR, OLD_STATE_DIR, projectTarget, readTargetFile, usesOldFolder } from "./target.js";
 const CLAUDE_IMPORT = "@AGENTS.md";
 /** The kit installed in a folder above this one, in the same git repository; null when there is none. */
 export function findParentInstall(manifest, target) {
@@ -46,7 +46,7 @@ export function planPackage(target, parent, projectInfo) {
         }
         const checks = suggestChecks(target, parent.folder);
         if (checks)
-            plan.notes.push(`To check this package, add these lines to ${path.join(parent.root, ".agent-kit", "checks.conf")} (if they aren't there yet):\n${checks.trimEnd()}`);
+            plan.notes.push(`To check this package, add these lines to ${path.join(parent.root, usesOldFolder(projectTarget(parent.root)) ? OLD_STATE_DIR : KIT_STATE_DIR, "checks.conf")} (if they aren't there yet):\n${checks.trimEnd()}`);
     }
     catch (error) {
         plan.blockers.push(error.message);

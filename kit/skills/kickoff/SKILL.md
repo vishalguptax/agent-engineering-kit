@@ -10,7 +10,7 @@ The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow 
 **Skip this skill** for trivial work (a typo, a one-line fix, a question): just do it. "Non-trivial" means anything the **quick-fix** skill wouldn't take: more than a few files or two modules, or an approach that isn't obvious.
 
 ## 1. Read the Profile (no edits)
-- Read the `## Harness Profile` section in `AGENTS.md`, or `.agent-kit/harness.conf` if there's no section.
+- Read the `## Harness Profile` section in `AGENTS.md`, or `.dayonekit/harness.conf` if there's no section.
 - **Ask policy "never"**, or the Profile already decides every question below: don't ask. Say in one line what you'll do ("Standard mode, single session, final gate: per your Profile") and start.
 - **Ask policy "always"**: ask the questions below even when the Profile decides them, with the Profile's choice as the **Recommended** option.
 - **No Profile yet:** use the defaults (Standard, single session, final gate), and add one option to your message: "Set up a Profile for this project (5 quick questions, asked once)". If the user picks it, use the **harness-setup** skill. If they decline, don't offer it again in this session.
@@ -27,23 +27,23 @@ The questions to choose from (at most 3):
   - Single session: cheapest; slowest on big tasks.
   - Sub-agents in parallel: faster wall-clock, more tokens. Offer it only when the slices touch different files.
   - Fresh session: best when this context is already heavy or the task is long. You write a handoff file and a ready-to-paste prompt (step 4).
-- **Verification:** Final gate only (fewest tokens) · Continuous: quick checks after every edit (catches mistakes early; costs tokens on every edit). Offer Continuous only if `.agent-kit/sense.mjs` exists; without it, Strict means every reviewer, and checks run at the end.
+- **Verification:** Final gate only (fewest tokens) · Continuous: quick checks after every edit (catches mistakes early; costs tokens on every edit). Offer Continuous only if `.dayonekit/sense.mjs` exists; without it, Strict means every reviewer, and checks run at the end.
 - **Scope:** only when the request is ambiguous: one focused question.
 
-If the user answers "remember this for this project", update both Profile files (`## Harness Profile` in `AGENTS.md` and `.agent-kit/harness.conf`) with their OK.
+If the user answers "remember this for this project", update both Profile files (`## Harness Profile` in `AGENTS.md` and `.dayonekit/harness.conf`) with their OK.
 
 ## 3. Apply the answers
-- **Strict:** while the task runs, set `mode: strict` in `.agent-kit/harness.conf` (create the file with that one line if it doesn't exist), so the after-edit checks run; put the file back as it was when the task is done.
+- **Strict:** while the task runs, set `mode: strict` in `.dayonekit/harness.conf` (create the file with that one line if it doesn't exist), so the after-edit checks run; put the file back as it was when the task is done.
 - **Continuous** (for this task only): set `verification: continuous` the same way, and restore it afterwards.
-- **Sub-agents:** split the plan's slices across at most 3–5 sub-agents, each in its own worktree or branch where your tool supports that. Brief each one with its slice, its Done When items and the files it owns; it changes no others. Each one runs the **verify-change** skill on its slice; you merge their work and run the final gate (`sh .agent-kit/check.sh`). If your tool has no sub-agents, do the slices one by one. Never fan out without the user choosing it here or in the Profile.
+- **Sub-agents:** split the plan's slices across at most 3–5 sub-agents, each in its own worktree or branch where your tool supports that. Brief each one with its slice, its Done When items and the files it owns; it changes no others. Each one runs the **verify-change** skill on its slice; you merge their work and run the final gate (`sh .dayonekit/check.sh`). If your tool has no sub-agents, do the slices one by one. Never fan out without the user choosing it here or in the Profile.
 
 ## 4. Fresh session: hand off
-1. Write `.agent-kit/sessions/NNN-handoff.md` (NNN = next number in that folder): the goal, the plan file if there is one, what's done, the next slice, open decisions, and the commands to verify.
+1. Write `.dayonekit/sessions/NNN-handoff.md` (NNN = next number in that folder): the goal, the plan file if there is one, what's done, the next slice, open decisions, and the commands to verify.
 2. Print a ready-to-paste prompt, for example:
    ```text
-   Resume from .agent-kit/sessions/003-handoff.md. Read it, the plan it names, and git log -15, then build the next slice only.
+   Resume from .dayonekit/sessions/003-handoff.md. Read it, the plan it names, and git log -15, then build the next slice only.
    ```
 3. Stop, and tell the user to start a new session with that prompt.
 
 ## 5. After kickoff
-Once the user has answered, or said "use the defaults" or "just do it", don't ask again until the next gate: plan approval, or one of the mid-task cases in §11 of `.agent-kit/RULES.md`.
+Once the user has answered, or said "use the defaults" or "just do it", don't ask again until the next gate: plan approval, or one of the mid-task cases in §11 of `.dayonekit/RULES.md`.

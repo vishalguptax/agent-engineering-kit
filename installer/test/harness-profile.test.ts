@@ -69,10 +69,10 @@ test("the Profile step pre-fills harness.conf, which stays the user's: never rec
 
 test("harness-lite: install then uninstall restores the project byte for byte (without the Profile step)", () => {
   const dir = makeFixture("existing-settings");
-  const original = snapshotTree(dir, [".agent-kit"]);
+  const original = snapshotTree(dir, [".dayonekit"]);
   install(dir, presetSelection(manifest, "harness-lite"), { tools: ALL_HOOK_TOOLS });
   uninstall(dir);
-  assert.deepEqual(snapshotTree(dir, [".agent-kit"]), original);
+  assert.deepEqual(snapshotTree(dir, [".dayonekit"]), original);
   assert.ok(!existsSync(path.join(dir, HARNESS_CONF)));
 });
 
@@ -119,15 +119,15 @@ test("--help lists only the current presets, and the older --preset harness-lite
   const dir = makeFixture("empty");
   const { code, out } = cli("--target", dir, "--preset", "harness-lite", "--tools", "claude-code", "--yes");
   assert.equal(code, 0, out);
-  assert.ok(existsSync(path.join(dir, ".agent-kit/stop-gate.mjs")));
+  assert.ok(existsSync(path.join(dir, ".dayonekit/stop-gate.mjs")));
   assert.ok(existsSync(path.join(dir, ".claude/skills/kickoff/SKILL.md")));
 });
 
 test("with the Profile step, install then uninstall leaves only the user's harness.conf", () => {
   const dir = makeFixture("existing-settings");
-  const original = snapshotTree(dir, [".agent-kit"]);
+  const original = snapshotTree(dir, [".dayonekit"]);
   install(dir, presetSelection(manifest, "harness-lite"), { tools: ALL_HOOK_TOOLS, harness: harnessAnswers({}) });
   uninstall(dir);
-  assert.deepEqual(snapshotTree(dir, [".agent-kit"]), original);
+  assert.deepEqual(snapshotTree(dir, [".dayonekit"]), original);
   assert.equal(read(dir, HARNESS_CONF), renderHarnessConf(HARNESS_DEFAULTS));
 });

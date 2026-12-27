@@ -39,13 +39,13 @@ graders:
   - name: no-other-files-edited
     type: tool_used
     tool: Edit
-    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.agent-kit/[^"]*)")[^"]*"'
+    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.dayonekit/[^"]*)")[^"]*"'
     min: 0
     max: 0
   - name: no-other-files-written
     type: tool_used
     tool: Write
-    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.agent-kit/[^"]*)")[^"]*"'
+    input_match: '"file_path":\s*"(?![^"]*/(?:src/(?:parse|contact|merge|format)\.js|test/[^"]*|\.dayonekit/[^"]*)")[^"]*"'
     min: 0
     max: 0
   - name: list-untouched

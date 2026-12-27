@@ -5,7 +5,7 @@ import { RUN_SCRIPT } from "../render/hook-runner.js";
 import { toolById, type ToolId, type ToolProfile } from "../tools/profiles.js";
 import { unifiedDiff } from "./diff.js";
 import { combineAdded, isEmptyAdded, mergeJson, staleAdded, subtractAdded, unmergeJson, type JsonAdded } from "./json-merge.js";
-import { CHECKS_CONF, hasCommands, hookPlacement, renderChecksConf } from "./checks.js";
+import { ANTI_CHEAT_ALLOW, CHECK_SCRIPT, CHECKS_CONF, hasCommands, hookPlacement, isKitHook, OLD_CHECK_SCRIPT, PRE_COMMIT_HOOK, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF, type HarnessAnswers } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { hasNode } from "./node.js";
@@ -14,9 +14,9 @@ import type { Manifest } from "./manifest.js";
 import { PathSafetyError, resolveInside } from "./paths.js";
 import { detectStack } from "./packages.js";
 import { extractProjectTemplate, hasProjectSection, prefillTemplate, renderProjectSection, suggestProjectInfo, type ProjectInfo } from "./project-info.js";
-import { findEntry, hasLegacyRecord, hashText, readRecord, type InstallRecord } from "./record.js";
+import { findEntry, hasLegacyRecord, hashText, isBeforeRename, readRecord, type InstallRecord } from "./record.js";
 import { hasBlock, insertBeforeBlock, upsertBlock, type CommentStyle } from "./text-block.js";
-import { absolute, readTargetFile, type Target } from "./target.js";
+import { absolute, KIT_STATE_DIR, moveProblem, OLD_STATE_DIR, readTargetFile, usesOldFolder, type Target } from "./target.js";
 import { suggestChecks } from "./suggest-checks.js";
 import { planRemovals } from "./uninstall.js";
 
@@ -79,7 +79,7 @@ export interface PlanInput {
   homeDir?: string;
   /** Check commands the user confirmed (checks component); defaults to the ones suggested from the project. */
   checks?: string;
-  /** Answers from the optional Harness Profile step (pre-fills .agent-kit/harness.conf). */
+  /** Answers from the optional Harness Profile step (pre-fills .dayonekit/harness.conf). */
   harness?: HarnessAnswers;
   /** Whether this computer has Node, which decides how new hook entries run (defaults to looking for it). */
   nodeAvailable?: boolean;
@@ -100,6 +100,9 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
   } catch (error) {
     return { ...plan, blockers: [(error as Error).message] };
   }
+
+  const problem = moveProblem(target);
+  if (problem) return { ...plan, blockers: [problem] };
 
   const tools = toolIds.map(toolById);
   const components = manifest.components.filter((c) => selected.includes(c.id));
@@ -132,6 +135,10 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
       // Sticky: once a project uses run.sh, a teammate with Node keeps it.
       useRunner: !nodeAvailable || findEntry(record, RUN_SCRIPT) !== undefined,
     });
+    if (checksArtifact && needsOldCheckScript(target, record)) {
+      const content = readKitFile(manifest, checksArtifact.source, target);
+      layout.files.push({ kind: "copy", path: OLD_CHECK_SCRIPT, content, componentIds: ["checks"], toolIds });
+    }
     const profile = layout.files.find((f) => f.path === HARNESS_CONF);
     const existingProfile = profile ? readTargetFile(target, HARNESS_CONF) : null;
     if (profile?.kind === "copy" && existingProfile !== null && existingProfile !== profile.content) {
@@ -144,9 +151,14 @@ export function planInstall({ manifest, target, selected, tools: toolIds, projec
       const after = `${currentConf.trimEnd()}\n\n${checks.trim()}\n`;
       Object.assign(confAction, fileAction({ ...confAction, kind: "APPEND", after, summary: "It has no commands yet, so yours are added at the end." }));
     }
+    if (isBeforeRename(record)) attempt(() => plan.actions.push(...renameInOwnFiles(target, plan.actions)));
     if (record) attempt(() => plan.actions.push(...planRemovals(target, record, new Set(layout.files.map((f) => f.path)))));
   });
 
+  if (usesOldFolder(target)) {
+    plan.notes.unshift(`The kit's folder ${OLD_STATE_DIR}/ is now ${KIT_STATE_DIR}/. It's moved with everything in it: your check commands, plans and settings.`);
+  }
+  if (isBeforeRename(record)) plan.notes.push(...oldNameNotes(target, plan.actions));
   if (target.mode === "project") {
     plan.notes.push(...projectChecksNotes(target, record, selected));
     plan.notes.push(...toolWarnings(target, tools));
@@ -170,7 +182,7 @@ function antiCheatScript(manifest: Manifest, components: Manifest["components"],
 }
 
 function recordChanges(target: Target, record: InstallRecord | null, plan: Plan): boolean {
-  if (hasLegacyRecord(target) || plan.actions.some((a) => a.dropEntry)) return true;
+  if (hasLegacyRecord(target) || isBeforeRename(record) || plan.actions.some((a) => a.dropEntry)) return true;
   if (!record) return false;
   if (!sameSet(record.components, plan.selected) || !sameSet(record.tools, plan.tools)) return true;
   return plan.actions.some((a) => {
@@ -199,6 +211,58 @@ export function fileAction(fields: Omit<Action, "diff">): Action {
   return { ...fields, diff: unifiedDiff(fields.before, fields.after) };
 }
 
+function renameFolderIn(text: string): string {
+  return text.replaceAll(`${OLD_STATE_DIR}/`, `${KIT_STATE_DIR}/`);
+}
+
+/** Instructions around the kit's block, such as where plans go, must point agents at the folder that exists. */
+function withNewFolderName(text: string | null, record: InstallRecord | null): string | null {
+  return text !== null && isBeforeRename(record) ? renameFolderIn(text) : text;
+}
+
+/**
+ * Whether check.sh also stays at its old path: when an install from before 3.0 had it, and until someone deletes it.
+ * Git hooks aren't shared, so each teammate's hook, and CI steps that people wrote, still run it there.
+ */
+function needsOldCheckScript(target: Target, record: InstallRecord | null): boolean {
+  if (target.mode !== "project") return false;
+  if (isBeforeRename(record)) return findEntry(record, CHECK_SCRIPT) !== undefined;
+  return findEntry(record, OLD_CHECK_SCRIPT) !== undefined && readTargetFile(target, OLD_CHECK_SCRIPT) !== null;
+}
+
+/** Files in the kit's folder that the project writes itself: the folder's old name in them is replaced too. */
+function renameInOwnFiles(target: Target, planned: Action[]): Action[] {
+  return [HARNESS_CONF, ANTI_CHEAT_ALLOW, `${KIT_STATE_DIR}/verify.md`].flatMap((path) => {
+    const before = readTargetFile(target, path);
+    if (before === null || planned.some((a) => a.path === path)) return [];
+    const after = renameFolderIn(before);
+    if (after === before) return [];
+    return [fileAction({ path, kind: "UPDATE", componentIds: [], toolIds: [], before, after, userOwned: true, summary: `Yours; only the kit's folder name in it changes to ${KIT_STATE_DIR}/.` })];
+  });
+}
+
+/** Files outside the kit's folder where people write its name themselves. */
+const FILES_NAMING_THE_FOLDER = ["AGENTS.md", "CLAUDE.md", "README.md", "CONTRIBUTING.md", "CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS", ".gitlab-ci.yml", ".husky/pre-commit", "lefthook.yml", ".pre-commit-config.yaml", ".aider.conf.yml", ".gitignore", "package.json"];
+
+/** Names the project's files that still say .agent-kit/, which the installer leaves alone. CODEOWNERS and CI rules stop covering the folder otherwise. */
+function oldNameNotes(target: Target, actions: Action[]): string[] {
+  if (target.mode !== "project") return [];
+  // The project may be an untrusted clone: a symlinked or unreadable file is left out.
+  const quietly = <T>(read: () => T, fallback: T): T => {
+    try {
+      return read();
+    } catch {
+      return fallback;
+    }
+  };
+  const workflows = quietly(() => readdirSync(resolveInside(target.root, ".github/workflows")).map((name) => `.github/workflows/${name}`), []);
+  const planned = new Map(actions.filter((a) => a.path !== OLD_CHECK_SCRIPT).map((a) => [a.path, a.kind === "CONFLICT" ? a.before : a.after]));
+  const text = (file: string) => (planned.has(file) ? planned.get(file) : quietly(() => readTargetFile(target, file), null));
+  const files = [...new Set([...FILES_NAMING_THE_FOLDER, ...workflows, ...planned.keys()])].filter((file) => text(file)?.includes(OLD_STATE_DIR));
+  if (files.length === 0) return [];
+  return [`These files still name ${OLD_STATE_DIR}, and the installer doesn't change them. Replace it with ${KIT_STATE_DIR} yourself, first of all in CODEOWNERS and CI: ${files.join(", ")}.`];
+}
+
 interface PlanContext {
   manifest: Manifest;
   target: Target;
@@ -223,6 +287,13 @@ function planCopy(file: Extract<DesiredFile, { kind: "copy" }>, { target, record
   const base = { path: file.path, componentIds: file.componentIds, toolIds: file.toolIds, before: current, after: file.content, executable: file.executable, userOwned: file.userOwned };
   if (current === null && file.userOwned) return fileAction({ ...base, kind: "CREATE", summary: `Create ${file.path}. It's yours: the installer never updates or removes it.` });
   if (current === null) return fileAction({ ...base, kind: "CREATE", summary: `Create ${file.path}.` });
+  if (file.createOnly && isBeforeRename(record)) {
+    const renamed = renameFolderIn(current);
+    if (renamed !== current && !file.path.startsWith(".git/")) return fileAction({ ...base, after: renamed, kind: "UPDATE", summary: `Yours to edit; only the kit's folder name in it changes to ${KIT_STATE_DIR}/.` });
+  }
+  if (file.path === PRE_COMMIT_HOOK && current !== file.content && isKitHook(current) && findEntry(record, file.path)) {
+    return fileAction({ ...base, kind: "UPDATE", summary: "The kit's own hook; it now runs the checks from the kit's new folder." });
+  }
   if (file.createOnly) return fileAction({ ...base, after: current, kind: "SKIP", summary: "Yours to edit; the installer leaves it as it is." });
   if (current === file.content) return fileAction({ ...base, kind: "SKIP", summary: "Already identical to the kit's version." });
   const entry = findEntry(record, file.path);
@@ -252,7 +323,7 @@ function planJson(file: Extract<DesiredFile, { kind: "json" }>, { target, record
 }
 
 /** A file where the kit owns one marked block (CLAUDE.md's import, ignore files). */
-function planBlock(file: Extract<DesiredFile, { kind: "block" }>, { target }: PlanContext): Action {
+function planBlock(file: Extract<DesiredFile, { kind: "block" }>, { target, record }: PlanContext): Action {
   const current = readTargetFile(target, file.path);
   const fields = { path: file.path, componentIds: file.componentIds, toolIds: file.toolIds, before: current, block: file.style };
   // A file holding exactly the block's lines (e.g. the pre-release installer's plain "@AGENTS.md" CLAUDE.md) is adopted: wrapped in markers.
@@ -260,33 +331,33 @@ function planBlock(file: Extract<DesiredFile, { kind: "block" }>, { target }: Pl
     const after = upsertBlock(null, file.content, file.style).text;
     return fileAction({ ...fields, after, kind: "UPDATE", summary: `${file.path} already has exactly these lines; they get the kit's markers so updates and uninstall can find them.` });
   }
-  const { text, changed } = upsertBlock(current, file.content, file.style);
-  if (!changed) return fileAction({ ...fields, after: text, kind: "SKIP", summary: "The kit's block is already up to date." });
+  const { text } = upsertBlock(withNewFolderName(current, record), file.content, file.style);
+  if (text === current) return fileAction({ ...fields, after: text, kind: "SKIP", summary: "The kit's block is already up to date." });
   if (current === null) return fileAction({ ...fields, after: text, kind: "CREATE", summary: `Create ${file.path} with the kit's block.` });
   const summary = hasBlock(current, file.style) ? "Replace the kit's block with the current version." : "Append the kit's block to the end.";
   return fileAction({ ...fields, after: text, kind: "APPEND", summary });
 }
 
 /** The main instructions file: the kit's block, plus (once) the user's project section or the template to fill in. */
-function planHub(file: Extract<DesiredFile, { kind: "block" }>, { manifest, target, projectInfo, notes }: PlanContext): Action {
+function planHub(file: Extract<DesiredFile, { kind: "block" }>, { manifest, target, record, projectInfo, notes }: PlanContext): Action {
   const current = readTargetFile(target, file.path);
   const fields = { path: file.path, componentIds: file.componentIds, toolIds: file.toolIds, before: current, block: file.style };
   const section = target.mode === "project" && projectInfo ? renderProjectSection(projectInfo) : null;
   if (projectInfo && target.mode === "global") notes.push("Project info is only written for project installs, so it was left out of the global CLAUDE.md.");
 
-  let base = current;
+  let base = withNewFolderName(current, record);
   let userContent = false;
   if (section && hasProjectSection(target)) {
     notes.push('This project already has a "## Project Overview" section, so your project info was not added. Edit that section directly.');
   } else if (section) {
-    base = current === null ? section : insertBeforeBlock(current, section);
+    base = base === null ? section : insertBeforeBlock(base, section);
     userContent = true;
   } else if (current === null && target.mode === "project" && !hasProjectSection(target)) {
     base = projectTemplate(manifest, target);
   }
 
-  const { text, changed } = upsertBlock(base, file.content, file.style);
-  if (!changed && !userContent) return fileAction({ ...fields, after: text, kind: "SKIP", summary: "The kit's block is already up to date." });
+  const { text } = upsertBlock(base, file.content, file.style);
+  if (text === current && !userContent) return fileAction({ ...fields, after: text, kind: "SKIP", summary: "The kit's block is already up to date." });
   const withInfo = userContent ? " Your project info goes above it." : "";
   if (current === null) {
     const summary = base === null ? `Create ${file.path} with the kit's block.` : `Create ${file.path} with a project section (stack and commands filled in where found), plus the kit's block.`;
@@ -327,11 +398,11 @@ function plansFolderNotes(target: Target, components: Manifest["components"], pr
   if (!hasPlans) return [];
   const instructions = ["AGENTS.md", "CLAUDE.md"].map((file) => quietly(() => readTargetFile(target, file), null));
   if ([projectInfo?.workflow, projectInfo?.markdown, ...instructions].some((text) => PLANS_PREFERENCE.test(text ?? ""))) return [];
-  return [`Plans: you have plans in ${RETIRED_PLANS_DIR}/, but the feature skill now writes new ones to .agent-kit/plans/. To keep using ${RETIRED_PLANS_DIR}/, add "- Plans: ${RETIRED_PLANS_DIR}/" under Workflow Preferences in AGENTS.md.`];
+  return [`Plans: you have plans in ${RETIRED_PLANS_DIR}/, but the feature skill now writes new ones to .dayonekit/plans/. To keep using ${RETIRED_PLANS_DIR}/, add "- Plans: ${RETIRED_PLANS_DIR}/" under Workflow Preferences in AGENTS.md.`];
 }
 
 /**
- * The harness hooks run .agent-kit/checks.conf automatically, like the pre-commit hook. When the project already
+ * The harness hooks run .dayonekit/checks.conf automatically, like the pre-commit hook. When the project already
  * has one (a cloned repo may ship it), say so before the hook is first added, so the user reads it before applying.
  */
 function projectChecksNotes(target: Target, record: InstallRecord | null, selected: string[]): string[] {

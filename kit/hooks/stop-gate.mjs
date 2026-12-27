@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // DayOneKit — stop-gate hook.
-// When the agent is about to finish, runs `sh .agent-kit/check.sh` and, if it fails, tells the agent to keep going
+// When the agent is about to finish, runs `sh .dayonekit/check.sh` and, if it fails, tells the agent to keep going
 // with the failure summary. Gives up (and says so loudly) after 3 blocks in a row, so it can never loop forever.
 // Only checks when the working tree changed since the last result, or the agent committed since the last stop, so a
 // question-and-answer turn costs nothing.
-// Usage: node .agent-kit/stop-gate.mjs --from <tool>   (the tool's stop-hook JSON arrives on stdin)
+// Usage: node .dayonekit/stop-gate.mjs --from <tool>   (the tool's stop-hook JSON arrives on stdin)
 // Anything unexpected (another tool's payload, no checks, no git) allows the stop: it exits 0 with no output.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -90,13 +90,13 @@ function main() {
   if (tool.isPaused?.(payload)) return;
 
   const root = projectRoot(tool.root(payload));
-  if (!root || !existsSync(path.join(root, ".agent-kit/check.sh"))) return;
+  if (!root || !existsSync(path.join(root, ".dayonekit/check.sh"))) return;
   const store = stateStore(root);
   const head = headCommit(root);
   const fingerprint = treeFingerprint(root, head) ?? newCommitFingerprint(root, head, store.read());
   if (fingerprint === null) {
     // Remember where a clean tree was, so a commit the agent makes later is recognised as new work.
-    if (head && existsSync(path.join(root, ".agent-kit/checks.conf")) && store.read().head !== head) store.write({ ...store.read(), head });
+    if (head && existsSync(path.join(root, ".dayonekit/checks.conf")) && store.read().head !== head) store.write({ ...store.read(), head });
     return;
   }
 
@@ -115,7 +115,7 @@ function gate(tool, payload, root, fingerprint, store) {
   // Without a place to keep count, the tool's own "already continued" flag is the loop guard.
   if (!store.writable && tool.isContinuation(payload)) return;
 
-  const check = spawnSync("sh", [".agent-kit/check.sh"], { cwd: root, env: CHECK_ENV, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
+  const check = spawnSync("sh", [".dayonekit/check.sh"], { cwd: root, env: CHECK_ENV, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
   if (check.error || check.status === null) {
     // Allow the stop (a hook must never trap the agent), but don't let it pass as verified.
     const why = check.error?.code === "ETIMEDOUT" || check.status === null ? `they took longer than ${CHECK_TIMEOUT_MS / 1000} s` : `${check.error?.code ?? "unknown error"}`;
@@ -147,11 +147,11 @@ function gate(tool, payload, root, fingerprint, store) {
   // Without a saved count, the tool's own "already continued" flag is what stops a loop.
   if (!store.write({ fingerprint, result: "fail", blocks }) && tool.isContinuation(payload)) return;
   const last = blocks === MAX_BLOCKS ? " This is the last block: if you can't fix it now, stop and tell the user the work is NOT verified, with this output." : "";
-  print(tool.block(`The project's checks fail (sh .agent-kit/check.sh), so the work isn't done. Fix the cause, not the checks, then finish. (stop-gate block ${blocks} of ${MAX_BLOCKS})${last}\n${summary}`));
+  print(tool.block(`The project's checks fail (sh .dayonekit/check.sh), so the work isn't done. Fix the cause, not the checks, then finish. (stop-gate block ${blocks} of ${MAX_BLOCKS})${last}\n${summary}`));
 }
 
 /**
- * The folder the kit is installed in: the nearest one with .agent-kit/check.sh, from the folder the tool reports up to the git
+ * The folder the kit is installed in: the nearest one with .dayonekit/check.sh, from the folder the tool reports up to the git
  * top level (in a monorepo it can be a package). Null outside git.
  */
 function projectRoot(start) {
@@ -160,7 +160,7 @@ function projectRoot(start) {
   if (git.status !== 0) return null;
   const top = realpathSync(git.stdout.trim());
   let dir = realpathSync(start);
-  while (dir !== top && !existsSync(path.join(dir, ".agent-kit/check.sh")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  while (dir !== top && !existsSync(path.join(dir, ".dayonekit/check.sh")) && path.dirname(dir) !== dir) dir = path.dirname(dir);
   return dir;
 }
 
@@ -205,9 +205,9 @@ function treeFingerprint(root, head) {
   return hash.digest("hex");
 }
 
-/** .agent-kit/state/stop-gate.json, written only when .agent-kit and state are real directories inside the project. */
+/** .dayonekit/state/stop-gate.json, written only when .dayonekit and state are real directories inside the project. */
 function stateStore(root) {
-  const kitDir = path.join(root, ".agent-kit");
+  const kitDir = path.join(root, ".dayonekit");
   const dir = path.join(kitDir, "state");
   const file = path.join(dir, "stop-gate.json");
   const lockDir = path.join(dir, "stop-gate.lock");
@@ -291,7 +291,7 @@ function warn(message) {
 function trim(output) {
   const lines = output.trimEnd().split("\n");
   if (lines.length <= MAX_LINES) return lines.join("\n");
-  return `${lines.slice(0, MAX_LINES).join("\n")}\n… ${lines.length - MAX_LINES} more lines: run sh .agent-kit/check.sh to see them all.`;
+  return `${lines.slice(0, MAX_LINES).join("\n")}\n… ${lines.length - MAX_LINES} more lines: run sh .dayonekit/check.sh to see them all.`;
 }
 
 function print(output) {

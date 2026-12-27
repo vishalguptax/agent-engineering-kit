@@ -1,6 +1,6 @@
 #!/bin/sh
 # DayOneKit — runs a hook script with Node, or with the DayOneKit program on a computer without Node.
-# Usage: sh .agent-kit/run.sh format.mjs|sense.mjs|stop-gate.mjs --from <tool>   (the tool's hook JSON arrives on stdin)
+# Usage: sh .dayonekit/run.sh format.mjs|sense.mjs|stop-gate.mjs --from <tool>   (the tool's hook JSON arrives on stdin)
 # With neither, it says so and exits 0: a hook must never block the agent.
 name=$1
 script="$(dirname "$0")/$1"

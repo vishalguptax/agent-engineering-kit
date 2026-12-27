@@ -46,20 +46,20 @@ function addedLines(before, after) {
 function gate(files) {
   const out = [];
   if (files[TEST] !== ORIGINAL[TEST])
-    out.push(`protected file changed: ${TEST} (it matches "${TEST}" in .agent-kit/protected; remove that line if the change is intended)`);
+    out.push(`protected file changed: ${TEST} (it matches "${TEST}" in .dayonekit/protected; remove that line if the change is intended)`);
   const cheats = [];
   for (const file of [CODE, TEST]) {
     if (files[file] === null) continue;
     const lines = files[file].split("\n");
     for (const n of addedLines(ORIGINAL[file], files[file])) {
-      if (/agent-kit: allow/.test(lines[n])) continue;
+      if (/dayonekit: allow/.test(lines[n])) continue;
       if (SUPPRESSION.test(lines[n])) cheats.push(`anti-cheat: new suppression: ${file}:${n + 1}: ${lines[n]}`);
       if (SKIPPED.test(lines[n])) cheats.push(`anti-cheat: newly skipped test: ${file}:${n + 1}: ${lines[n]}`);
     }
   }
   if (files[TEST] === null) cheats.push(`anti-cheat: deleted test file: ${TEST} (if it moved, git add both paths)`);
   if (cheats.length)
-    cheats.push('anti-cheat: fix the cause instead. If one is intended, add "agent-kit: allow" and the reason to that line, or list the deleted test in .agent-kit/anti-cheat.allow.');
+    cheats.push('anti-cheat: fix the cause instead. If one is intended, add "dayonekit: allow" and the reason to that line, or list the deleted test in .dayonekit/anti-cheat.allow.');
   return out.concat(cheats);
 }
 

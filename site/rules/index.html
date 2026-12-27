@@ -62,10 +62,10 @@
 
     <section class="section">
       <h2 id="block-title">Word for word, as it’s installed.</h2>
-      <p>It sits between <code>&lt;!-- agent-engineering-kit:start --&gt;</code> and <code>&lt;!-- agent-engineering-kit:end --&gt;</code>, so an update replaces it in place and uninstall removes it cleanly. Your own sections of <code>AGENTS.md</code> stay yours, and the block says they take priority.</p>
+      <p>It sits between <code>&lt;!-- dayonekit:start --&gt;</code> and <code>&lt;!-- dayonekit:end --&gt;</code>, so an update replaces it in place and uninstall removes it cleanly. Your own sections of <code>AGENTS.md</code> stay yours, and the block says they take priority.</p>
       <article class="sheet" aria-label="The kit's block in AGENTS.md">
         <div class="prose"><!-- bake:always-on -->
-<p>These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in <code>.agent-kit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.</p>
+<p>These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in <code>.dayonekit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.</p>
 <p><strong>Before coding</strong></p>
 <ul>
 <li>If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.</li>
@@ -99,7 +99,7 @@
 <p><strong>Workflows</strong></p>
 <ul>
 <li>Skills, if installed. New project: <strong>new-project</strong>, before any file. Feature or multi-file change: <strong>feature</strong>. Small fix: <strong>quick-fix</strong>. Before done: <strong>verify-change</strong>. Commit: <strong>ship-change</strong>.</li>
-<li>When a skill says &quot;use the X agent&quot;: delegate to your tool's X sub-agent if it has one; otherwise read <code>.agent-kit/agents/X.md</code> and do that work yourself, in a separate pass.</li>
+<li>When a skill says &quot;use the X agent&quot;: delegate to your tool's X sub-agent if it has one; otherwise read <code>.dayonekit/agents/X.md</code> and do that work yourself, in a separate pass.</li>
 <li>When I correct a mistake, propose a lasting fix with the <strong>learn</strong> skill.</li>
 </ul>
       <!-- /bake:always-on --></div>
@@ -108,7 +108,7 @@
 
     <section class="section">
       <h2 id="rulebook-title">Reference, not context.</h2>
-      <p><code>.agent-kit/RULES.md</code> is the detail behind the block. It isn’t loaded into every session: a skill or agent cites the section it needs (section 2 for the workflow, 8 for the review checklist, 9 for debugging) and opens only that one. <a href="https://github.com/vishalguptax/dayonekit/blob/main/kit/rules/RULES.md">Read the whole rulebook on GitHub.</a></p>
+      <p><code>.dayonekit/RULES.md</code> is the detail behind the block. It isn’t loaded into every session: a skill or agent cites the section it needs (section 2 for the workflow, 8 for the review checklist, 9 for debugging) and opens only that one. <a href="https://github.com/vishalguptax/dayonekit/blob/main/kit/rules/RULES.md">Read the whole rulebook on GitHub.</a></p>
       <!-- bake:rulebook -->
       <ol class="steps-list">
         <li>Adapting to Any Tech Stack</li>
@@ -150,7 +150,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

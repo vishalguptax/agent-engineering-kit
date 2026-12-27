@@ -45,7 +45,7 @@ for (const name of readdirSync(project)) {
   cpSync(path.join(project, name), path.join(payload, name), { recursive: true });
 }
 const agentsMd = readFileSync(path.join(project, "AGENTS.md"), "utf8");
-const block = agentsMd.match(/<!-- agent-engineering-kit:start -->[\s\S]*<!-- agent-engineering-kit:end -->\n?/);
+const block = agentsMd.match(/<!-- dayonekit:start -->[\s\S]*<!-- dayonekit:end -->\n?/);
 if (!block) throw new Error("AGENTS.md has no kit block");
 writeFileSync(path.join(payload, "AGENTS.md"), block[0]);
 if (block[0].length > 9_000) console.warn(`Warning: the AGENTS.md block is ${block[0].length} characters; hook context is capped at 10,000.`);

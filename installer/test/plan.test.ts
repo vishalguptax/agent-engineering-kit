@@ -35,13 +35,13 @@ test("(a) empty folder, Claude Code: everything is a CREATE, AGENTS.md is the hu
   for (const p of [
     "AGENTS.md",
     "CLAUDE.md",
-    ".agent-kit/RULES.md",
-    ".agent-kit/plan-template.md",
-    ".agent-kit/agents/verifier.md",
+    ".dayonekit/RULES.md",
+    ".dayonekit/plan-template.md",
+    ".dayonekit/agents/verifier.md",
     ".claude/agents/verifier.md",
     ".claude/skills/feature/SKILL.md",
     ".claude/skills/quick-fix/SKILL.md",
-    ".agent-kit/format.mjs",
+    ".dayonekit/format.mjs",
     ".claude/settings.json",
   ]) {
     assert.ok(actions[p], `expected an action for ${p}`);
@@ -51,7 +51,7 @@ test("(a) empty folder, Claude Code: everything is a CREATE, AGENTS.md is the hu
   assert.equal(actions["CLAUDE.md"].after, `${MARKER_START}\n@AGENTS.md\n${markersFor("html").end}\n`);
   assert.match(actions[".claude/agents/verifier.md"].after!, /tools: "Read, Grep, Glob, Bash"/);
   const settings = JSON.parse(actions[".claude/settings.json"].after!);
-  assert.equal(settings.hooks.PostToolUse[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.agent-kit/format.mjs" --from claude');
+  assert.equal(settings.hooks.PostToolUse[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.dayonekit/format.mjs" --from claude');
   assert.ok(settings.permissions.deny.includes("Read(./.env)"));
   assert.deepEqual(snapshotTree(dir), before);
 });
@@ -133,14 +133,14 @@ test("global mode installs under ~/.claude for Claude Code only, with project pa
   assert.ok(actions["skills/feature/SKILL.md"], "no .claude/ prefix inside ~/.claude");
   assert.ok(actions["agents/verifier.md"]);
   assert.ok(!actions["AGENTS.md"], "no AGENTS.md hub globally");
-  assert.match(actions["skills/feature/SKILL.md"].after!, /`~\/\.claude\/\.agent-kit\/RULES\.md`/);
-  assert.match(actions["CLAUDE.md"].after!, /`~\/\.claude\/\.agent-kit\/RULES\.md`/);
-  assert.match(actions["CLAUDE.md"].after!, /`~\/\.claude\/\.agent-kit\/agents\/X\.md`/);
-  assert.match(actions["skills/feature/SKILL.md"].after!, /`\.agent-kit\/plans\//, "plans stay in each project");
-  assert.match(actions["skills/verify-change/SKILL.md"].after!, /`sh \.agent-kit\/check\.sh`/, "checks stay in each project");
+  assert.match(actions["skills/feature/SKILL.md"].after!, /`~\/\.claude\/\.dayonekit\/RULES\.md`/);
+  assert.match(actions["CLAUDE.md"].after!, /`~\/\.claude\/\.dayonekit\/RULES\.md`/);
+  assert.match(actions["CLAUDE.md"].after!, /`~\/\.claude\/\.dayonekit\/agents\/X\.md`/);
+  assert.match(actions["skills/feature/SKILL.md"].after!, /`\.dayonekit\/plans\//, "plans stay in each project");
+  assert.match(actions["skills/verify-change/SKILL.md"].after!, /`sh \.dayonekit\/check\.sh`/, "checks stay in each project");
   assert.ok(!actions["CLAUDE.md"].after!.includes("## Project Overview"), "no project template globally");
   const settings = JSON.parse(actions["settings.json"].after!);
-  assert.equal(settings.hooks.PostToolUse[0].hooks[0].command, 'node "$HOME/.claude/.agent-kit/format.mjs" --from claude');
+  assert.equal(settings.hooks.PostToolUse[0].hooks[0].command, 'node "$HOME/.claude/.dayonekit/format.mjs" --from claude');
   const withCodex = planInstall({ manifest, target: globalTarget(home), selected: recommended, tools: ["claude-code", "codex"], homeDir: home });
   assert.match(withCodex.blockers.join(), /Claude Code only/);
 });
@@ -149,9 +149,9 @@ test("every kit doc path that installed skills, agents and instructions mention 
   for (const [tools, preset] of [[["claude-code"], "everything"], [["codex", "cursor"], "everything"], [["windsurf", "zed"], "recommended"], [["claude-code"], "minimal"]] as [ToolId[], string][]) {
     const actions = plan(makeFixture("empty"), tools, presetSelection(manifest, preset)).actions;
     const installed = new Set(actions.map((a) => a.path));
-    const mentioned = actions.flatMap((a) => a.after?.match(/\.agent-kit\/[\w./-]+\.md/g) ?? []).filter((p) => !p.endsWith("/X.md") && !/\/sessions\/\w+-handoff\.md$/.test(p));
-    // .agent-kit/verify.md is the project's own, saved by the agent after approval, so the installer never writes it.
-    const missing = [...new Set(mentioned)].filter((p) => !installed.has(p) && p !== ".agent-kit/verify.md");
+    const mentioned = actions.flatMap((a) => a.after?.match(/\.dayonekit\/[\w./-]+\.md/g) ?? []).filter((p) => !p.endsWith("/X.md") && !/\/sessions\/\w+-handoff\.md$/.test(p));
+    // .dayonekit/verify.md is the project's own, saved by the agent after approval, so the installer never writes it.
+    const missing = [...new Set(mentioned)].filter((p) => !installed.has(p) && p !== ".dayonekit/verify.md");
     assert.deepEqual(missing, [], `${tools.join("+")} (${preset}): mentioned but not installed`);
   }
 });
@@ -169,16 +169,16 @@ test("the always-loaded instructions block stays small and inlines its rules ins
   // Every tool loads this block into every session; ~4 characters per token keeps it near 1k tokens.
   assert.ok(block.length <= 4000, `the block is ${block.length} characters`);
   assert.doesNotMatch(block, /@\S*RULES\.md/, "no @-import of the rulebook");
-  assert.match(block, /`\.agent-kit\/RULES\.md`/, "points to the rulebook for on-demand reading");
+  assert.match(block, /`\.dayonekit\/RULES\.md`/, "points to the rulebook for on-demand reading");
 });
 
-test("a project install keeps the installer's backups out of git, and leaves an existing .agent-kit/.gitignore alone", () => {
+test("a project install keeps the installer's backups out of git, and leaves an existing .dayonekit/.gitignore alone", () => {
   const actions = byPath(plan(makeFixture("empty"), ["claude-code"], ["rules"]).actions);
-  assert.equal(actions[".agent-kit/.gitignore"]?.after, "backup/\n");
+  assert.equal(actions[".dayonekit/.gitignore"]?.after, "backup/\n");
   const dir = makeFixture("empty");
-  mkdirSync(path.join(dir, ".agent-kit"));
-  writeFileSync(path.join(dir, ".agent-kit/.gitignore"), "backup/\nlocal/\n");
-  assert.equal(byPath(plan(dir, ["claude-code"], ["rules"]).actions)[".agent-kit/.gitignore"].kind, "SKIP");
+  mkdirSync(path.join(dir, ".dayonekit"));
+  writeFileSync(path.join(dir, ".dayonekit/.gitignore"), "backup/\nlocal/\n");
+  assert.equal(byPath(plan(dir, ["claude-code"], ["rules"]).actions)[".dayonekit/.gitignore"].kind, "SKIP");
   const home = tempDir("kit-home-");
   mkdirSync(path.join(home, ".claude"));
   const global = planInstall({ manifest, target: globalTarget(home), selected: recommended, tools: ["claude-code"], homeDir: home });
@@ -189,7 +189,7 @@ test("every rulebook section that the block, skills and agents cite exists", () 
   const rules = readFileSync(path.join(INSTALLER_ROOT, "..", "kit", "rules", "RULES.md"), "utf8");
   const sections = new Set([...rules.matchAll(/^## (\d+)\./gm)].map((m) => m[1]));
   const actions = plan(makeFixture("empty"), ["claude-code", "codex"], presetSelection(manifest, "everything")).actions;
-  const cited = actions.filter((a) => a.path !== ".agent-kit/RULES.md").flatMap((a) => [...(a.after ?? "").matchAll(/§(\d+)/g)].map((m) => `${a.path} §${m[1]}`));
+  const cited = actions.filter((a) => a.path !== ".dayonekit/RULES.md").flatMap((a) => [...(a.after ?? "").matchAll(/§(\d+)/g)].map((m) => `${a.path} §${m[1]}`));
   assert.ok(cited.length > 0);
   assert.deepEqual(cited.filter((c) => !sections.has(c.split("§")[1])), []);
 });
@@ -216,7 +216,7 @@ test("updating a 1.2 install replaces the ship skill with ship-change (Claude Co
   const old = "---\nname: ship\ndescription: x\n---\nold\n";
   mkdirSync(path.join(dir, ".claude/skills/ship"), { recursive: true });
   writeFileSync(path.join(dir, ".claude/skills/ship/SKILL.md"), old);
-  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const recordFile = path.join(dir, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
   record.components = record.components.map((id: string) => (id === "ship-change" ? "ship" : id));
   record.filesCreated.push({ path: ".claude/skills/ship/SKILL.md", componentIds: ["ship"], toolIds: ["claude-code"], installedHash: hashText(old) });

@@ -62,7 +62,7 @@
 
     <section class="section">
       <h2 id="matrix-title">What each tool gets.</h2>
-      <p>“As reference” means the tool has no file-based sub-agents, so the skills tell it to read <code>.agent-kit/agents/&lt;name&gt;.md</code> and do that review itself. “Needs a step from you” means it can’t be set safely from the project, so the preview tells you what to do.</p>
+      <p>“As reference” means the tool has no file-based sub-agents, so the skills tell it to read <code>.dayonekit/agents/&lt;name&gt;.md</code> and do that review itself. “Needs a step from you” means it can’t be set safely from the project, so the preview tells you what to do.</p>
       <!-- bake:tools-table -->
       <ul class="legend"><li><span class="mark mark-yes"></span>set up</li><li><span class="mark mark-reference"></span>as reference</li><li><span class="mark mark-note"></span>needs a step from you</li><li><span class="mark mark-none"></span>not supported</li></ul>
       <div class="table-wrap">
@@ -177,7 +177,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .grok/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Grok Build's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Grok Build's custom agent file format isn't documented yet. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Grok Build has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Add a deny rule for reading .env to [permission] rules in .grok/config.toml.</dd></div>
           <div><dt>Detected by</dt><dd><code>.grok</code></dd></div>
@@ -189,7 +189,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Cascade has no file-based sub-agents. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Cascade has no file-based sub-agents. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Devin Desktop (formerly Windsurf) now reads hooks from .devin/hooks.v1.json, and its hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it (and removes the one kit 1.2 wrote in .devin/hooks.json). The optional pre-commit check covers formatting.</dd></div>
           <div><dt>Secret guard</dt><dd>Entries in .codeiumignore. Devin Local's own file tools don't honour ignore files; to keep it out of .env, list it in .gitignore and turn off Gitignore access in its settings.</dd></div>
           <div><dt>Detected by</dt><dd><code>.windsurf</code>, <code>.devin</code>, <code>.windsurfrules</code>, <code>.codeiumignore</code></dd></div>
@@ -261,7 +261,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .cline/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Cline's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Cline's custom agent file format isn't documented yet. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Cline has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Cline's .clineignore is being deprecated and doesn't block reads. To keep Cline out of .env, add its documented PreToolUse guard hook (.clinerules/hooks/PreToolUse, with Enable Hooks on), or install its &quot;Block Ignored File Access&quot; plugin, which uses .gitignore but doesn't block shell commands.</dd></div>
           <div><dt>Detected by</dt><dd><code>.clinerules</code>, <code>.cline</code>, <code>.clineignore</code></dd></div>
@@ -273,7 +273,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Zed has no file-based sub-agents. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Zed has no file-based sub-agents. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Zed has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Deny agent access to .env with agent.tool_permissions in your Zed settings.</dd></div>
           <div><dt>Detected by</dt><dd><code>.rules</code>, <code>.zed</code></dd></div>
@@ -285,7 +285,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Amp creates sub-agents through its plugin API, not files. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Amp creates sub-agents through its plugin API, not files. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Amp has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Amp has no ignore file; disable file reads of .env through a tool.call plugin or amp.tools.disable.</dd></div>
           <div><dt>Detected by</dt><dd><code>.amp</code></dd></div>
@@ -297,7 +297,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Warp's agent profiles are set in the app, not files. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Warp's agent profiles are set in the app, not files. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Warp has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Restrict file reads in your Warp agent profile's permissions.</dd></div>
           <div><dt>Detected by</dt><dd><code>WARP.md</code>, <code>.warp</code></dd></div>
@@ -321,7 +321,7 @@
         <dl>
           <div><dt>Rules</dt><dd>Reads the kit's block in AGENTS.md.</dd></div>
           <div><dt>Skills</dt><dd>Skills in .agents/skills (or a shared folder it also reads).</dd></div>
-          <div><dt>Agents</dt><dd>Generic agents get the agent instructions as reference files. The skills point to .agent-kit/agents/ instead.</dd></div>
+          <div><dt>Agents</dt><dd>Generic agents get the agent instructions as reference files. The skills point to .dayonekit/agents/ instead.</dd></div>
           <div><dt>Format on edit</dt><dd>Any other agent (AGENTS.md) has no documented after-edit hook; use the pre-commit checks.</dd></div>
           <div><dt>Secret guard</dt><dd>Any other agent (AGENTS.md) has no way to block file reads.</dd></div>
           
@@ -345,7 +345,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

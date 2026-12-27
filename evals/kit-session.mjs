@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SessionStart hook for the with-kit arm. Copies the installed project files (.agent-kit/, AGENTS.md, CLAUDE.md,
+// SessionStart hook for the with-kit arm. Copies the installed project files (.dayonekit/, AGENTS.md, CLAUDE.md,
 // REVIEW.md) into the run's workspace, as if the kit had been installed and committed there, and adds the AGENTS.md
 // rules block to Claude's context, which is what CLAUDE.md's `@AGENTS.md` import does in a real project.
 import { appendFileSync, cpSync, existsSync, readdirSync, readFileSync } from "node:fs";

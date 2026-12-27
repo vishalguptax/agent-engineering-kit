@@ -87,11 +87,11 @@
         <div><code>.cursor/agents/</code><p>7 sub-agents, in Cursor’s own format</p></div>
         <div><code>.cursor/hooks.json</code><p>the format-on-edit hook</p></div>
         <div><code>.cursorignore</code><p>the .env and secrets/ guard</p></div>
-        <div><code>.agent-kit/</code><p>the rulebook, 7 reviewer and helper instructions, the plan template, the format script, the install record and backups</p></div>
+        <div><code>.dayonekit/</code><p>the rulebook, 7 reviewer and helper instructions, the plan template, the format script, the install record and backups</p></div>
       </div>
       <details>
         <summary>All 32 files, with the install record</summary>
-        <ul class="files"><li><code>.agent-kit/.gitignore</code></li><li><code>.agent-kit/RULES.md</code></li><li><code>.agent-kit/agents/code-architect.md</code></li><li><code>.agent-kit/agents/code-explorer.md</code></li><li><code>.agent-kit/agents/code-simplifier.md</code></li><li><code>.agent-kit/agents/security-reviewer.md</code></li><li><code>.agent-kit/agents/silent-failure-hunter.md</code></li><li><code>.agent-kit/agents/test-analyzer.md</code></li><li><code>.agent-kit/agents/verifier.md</code></li><li><code>.agent-kit/format.mjs</code></li><li><code>.agent-kit/install.json</code></li><li><code>.agent-kit/plan-template.md</code></li><li><code>.agents/skills/feature/SKILL.md</code></li><li><code>.agents/skills/harness-setup/SKILL.md</code></li><li><code>.agents/skills/kickoff/SKILL.md</code></li><li><code>.agents/skills/learn/SKILL.md</code></li><li><code>.agents/skills/new-project/SKILL.md</code></li><li><code>.agents/skills/project-conventions/SKILL.md</code></li><li><code>.agents/skills/quick-fix/SKILL.md</code></li><li><code>.agents/skills/ship-change/SKILL.md</code></li><li><code>.agents/skills/verify-change/SKILL.md</code></li><li><code>.cursor/BUGBOT.md</code></li><li><code>.cursor/agents/code-architect.md</code></li><li><code>.cursor/agents/code-explorer.md</code></li><li><code>.cursor/agents/code-simplifier.md</code></li><li><code>.cursor/agents/security-reviewer.md</code></li><li><code>.cursor/agents/silent-failure-hunter.md</code></li><li><code>.cursor/agents/test-analyzer.md</code></li><li><code>.cursor/agents/verifier.md</code></li><li><code>.cursor/hooks.json</code></li><li><code>.cursorignore</code></li><li><code>AGENTS.md</code></li></ul>
+        <ul class="files"><li><code>.agents/skills/feature/SKILL.md</code></li><li><code>.agents/skills/harness-setup/SKILL.md</code></li><li><code>.agents/skills/kickoff/SKILL.md</code></li><li><code>.agents/skills/learn/SKILL.md</code></li><li><code>.agents/skills/new-project/SKILL.md</code></li><li><code>.agents/skills/project-conventions/SKILL.md</code></li><li><code>.agents/skills/quick-fix/SKILL.md</code></li><li><code>.agents/skills/ship-change/SKILL.md</code></li><li><code>.agents/skills/verify-change/SKILL.md</code></li><li><code>.cursor/BUGBOT.md</code></li><li><code>.cursor/agents/code-architect.md</code></li><li><code>.cursor/agents/code-explorer.md</code></li><li><code>.cursor/agents/code-simplifier.md</code></li><li><code>.cursor/agents/security-reviewer.md</code></li><li><code>.cursor/agents/silent-failure-hunter.md</code></li><li><code>.cursor/agents/test-analyzer.md</code></li><li><code>.cursor/agents/verifier.md</code></li><li><code>.cursor/hooks.json</code></li><li><code>.cursorignore</code></li><li><code>.dayonekit/.gitignore</code></li><li><code>.dayonekit/RULES.md</code></li><li><code>.dayonekit/agents/code-architect.md</code></li><li><code>.dayonekit/agents/code-explorer.md</code></li><li><code>.dayonekit/agents/code-simplifier.md</code></li><li><code>.dayonekit/agents/security-reviewer.md</code></li><li><code>.dayonekit/agents/silent-failure-hunter.md</code></li><li><code>.dayonekit/agents/test-analyzer.md</code></li><li><code>.dayonekit/agents/verifier.md</code></li><li><code>.dayonekit/format.mjs</code></li><li><code>.dayonekit/install.json</code></li><li><code>.dayonekit/plan-template.md</code></li><li><code>AGENTS.md</code></li></ul>
       </details>
     </section>
 
@@ -99,11 +99,11 @@
       <h2 id="output">What the installer prints</h2>
       <p>From a real install in an empty project. Each file is listed before it’s written.</p>
       <div class="code-block"><pre data-output>Plan:
-  CREATE   .agent-kit/RULES.md  Create .agent-kit/RULES.md.
-  CREATE   .agent-kit/plan-template.md  Create .agent-kit/plan-template.md.
+  CREATE   .dayonekit/RULES.md  Create .dayonekit/RULES.md.
+  CREATE   .dayonekit/plan-template.md  Create .dayonekit/plan-template.md.
   CREATE   AGENTS.md  Create AGENTS.md with a project section (stack and commands filled in where found), plus the kit's block.
   CREATE   .cursor/BUGBOT.md  Create .cursor/BUGBOT.md with the kit's block.
-  CREATE   .agent-kit/agents/verifier.md  Create .agent-kit/agents/verifier.md.
+  CREATE   .dayonekit/agents/verifier.md  Create .dayonekit/agents/verifier.md.
   CREATE   .cursor/agents/verifier.md  Create .cursor/agents/verifier.md.
   … 25 more
 
@@ -118,18 +118,18 @@ Done: 31 file(s) changed.</pre></div>
   &quot;hooks&quot;: {
     &quot;afterFileEdit&quot;: [
       {
-        &quot;command&quot;: &quot;node .agent-kit/format.mjs --from cursor&quot;
+        &quot;command&quot;: &quot;node .dayonekit/format.mjs --from cursor&quot;
       }
     ]
   }
 }</pre></div>
       <p>After each edit, Cursor runs the kit’s format script, which uses the formatter your project already has.</p>
       <p class="file-name">.cursorignore</p>
-      <div class="code-block"><pre data-file=".cursorignore"># agent-engineering-kit:start
+      <div class="code-block"><pre data-file=".cursorignore"># dayonekit:start
 .env
 .env.*
 secrets/
-# agent-engineering-kit:end</pre></div>
+# dayonekit:end</pre></div>
       <p>Cursor’s own ignore file keeps your secrets out of what the agent reads. If you have one already, these lines are added to it.</p>
       <p class="file-name">.cursor/agents/verifier.md</p>
       <div class="code-block"><pre data-file=".cursor/agents/verifier.md">---
@@ -154,7 +154,7 @@ readonly: true
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

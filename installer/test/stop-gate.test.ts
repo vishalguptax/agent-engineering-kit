@@ -17,9 +17,9 @@ function git(dir: string, ...args: string[]) {
 function project(checks: string): string {
   const dir = makeFixture("empty");
   git(dir, "init", "-q");
-  mkdirSync(path.join(dir, ".agent-kit"));
-  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".agent-kit/check.sh"));
-  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), checks);
+  mkdirSync(path.join(dir, ".dayonekit"));
+  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".dayonekit/check.sh"));
+  writeFileSync(path.join(dir, ".dayonekit/checks.conf"), checks);
   writeFileSync(path.join(dir, "app.ts"), "1\n");
   git(dir, "add", ".");
   git(dir, "commit", "-q", "-m", "init");
@@ -46,14 +46,14 @@ test("stop-gate: failing checks block the stop with the failure summary", { skip
 });
 
 test("stop-gate: passing checks allow the stop silently, and an unchanged tree isn't checked again", { skip: !isPosix }, () => {
-  const dir = project("test: echo run >> .agent-kit/runs.log\n");
-  writeFileSync(path.join(dir, ".gitignore"), ".agent-kit/runs.log\n");
+  const dir = project("test: echo run >> .dayonekit/runs.log\n");
+  writeFileSync(path.join(dir, ".gitignore"), ".dayonekit/runs.log\n");
   assert.equal(stop(dir).stdout, "");
   assert.equal(stop(dir).stdout, "");
-  assert.equal(readFileSync(path.join(dir, ".agent-kit/runs.log"), "utf8"), "run\n", "the checks ran once");
+  assert.equal(readFileSync(path.join(dir, ".dayonekit/runs.log"), "utf8"), "run\n", "the checks ran once");
   writeFileSync(path.join(dir, "app.ts"), "3\n");
   stop(dir);
-  assert.equal(readFileSync(path.join(dir, ".agent-kit/runs.log"), "utf8"), "run\nrun\n", "a new change is checked");
+  assert.equal(readFileSync(path.join(dir, ".dayonekit/runs.log"), "utf8"), "run\nrun\n", "a new change is checked");
 });
 
 test("stop-gate: after 3 blocks in a row the 4th stop is allowed with a loud report", { skip: !isPosix }, () => {
@@ -77,7 +77,7 @@ test("stop-gate: long failure output is trimmed", { skip: !isPosix }, () => {
   const dir = project("test: i=0; while [ $i -lt 200 ]; do echo line $i; i=$((i+1)); done; exit 1\n");
   const { json } = stop(dir);
   assert.ok(json.reason.split("\n").length <= 45, `${json.reason.split("\n").length} lines`);
-  assert.match(json.reason, /more lines: run sh \.agent-kit\/check\.sh to see them all/);
+  assert.match(json.reason, /more lines: run sh \.dayonekit\/check\.sh to see them all/);
 });
 
 test("stop-gate: does nothing outside a kit project, for an unknown tool, or on a payload it can't read", { skip: !isPosix }, () => {
@@ -90,17 +90,17 @@ test("stop-gate: does nothing outside a kit project, for an unknown tool, or on 
   assert.equal(garbage.stdout, "");
 });
 
-test("stop-gate: keeps its state in .agent-kit/state/, which ignores itself in git", { skip: !isPosix }, () => {
+test("stop-gate: keeps its state in .dayonekit/state/, which ignores itself in git", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   stop(dir);
-  assert.equal(readFileSync(path.join(dir, ".agent-kit/state/.gitignore"), "utf8"), "*\n");
-  assert.equal(git(dir, "status", "--porcelain", "--", ".agent-kit/state").stdout, "");
+  assert.equal(readFileSync(path.join(dir, ".dayonekit/state/.gitignore"), "utf8"), "*\n");
+  assert.equal(git(dir, "status", "--porcelain", "--", ".dayonekit/state").stdout, "");
 });
 
 test("security: stop-gate never writes its state through a symlink out of the project", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   const outside = tempDir("kit-outside-");
-  symlinkSync(outside, path.join(dir, ".agent-kit/state"));
+  symlinkSync(outside, path.join(dir, ".dayonekit/state"));
   const first = stop(dir);
   assert.equal(first.json.decision, "block", "it still gates");
   assert.ok(!existsSync(path.join(outside, "stop-gate.json")) && !existsSync(path.join(outside, ".gitignore")), "nothing written outside");
@@ -109,8 +109,8 @@ test("security: stop-gate never writes its state through a symlink out of the pr
 
 test("security: a forged state file can't make stop-gate misbehave", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
-  mkdirSync(path.join(dir, ".agent-kit/state"), { recursive: true });
-  writeFileSync(path.join(dir, ".agent-kit/state/stop-gate.json"), '{"blocks":"__proto__","fingerprint":{"x":1}}');
+  mkdirSync(path.join(dir, ".dayonekit/state"), { recursive: true });
+  writeFileSync(path.join(dir, ".dayonekit/state/stop-gate.json"), '{"blocks":"__proto__","fingerprint":{"x":1}}');
   assert.equal(stop(dir).json.decision, "block");
 });
 
@@ -131,7 +131,7 @@ for (const [from, payload, expected] of [
 
 test("stop-gate: Cursor's loop_count counts as a continuation when there's no state", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
-  symlinkSync(tempDir("kit-outside-"), path.join(dir, ".agent-kit/state"));
+  symlinkSync(tempDir("kit-outside-"), path.join(dir, ".dayonekit/state"));
   assert.equal(stop(dir, "cursor", { status: "completed", loop_count: 1 }).stdout, "");
 });
 
@@ -144,18 +144,18 @@ test("stop-gate: the Claude entry stays quiet inside Cursor, which reads .claude
 
 test("stop-gate: a second copy running at the same time steps aside; a stale lock is cleared", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
-  mkdirSync(path.join(dir, ".agent-kit/state/stop-gate.lock"), { recursive: true });
+  mkdirSync(path.join(dir, ".dayonekit/state/stop-gate.lock"), { recursive: true });
   assert.equal(stop(dir).stdout, "", "another copy holds the lock");
   const old = new Date(Date.now() - 20 * 60 * 1000);
-  utimesSync(path.join(dir, ".agent-kit/state/stop-gate.lock"), old, old);
+  utimesSync(path.join(dir, ".dayonekit/state/stop-gate.lock"), old, old);
   assert.equal(stop(dir).json.decision, "block", "a lock older than the check timeout is stale");
-  assert.ok(!existsSync(path.join(dir, ".agent-kit/state/stop-gate.lock")), "the lock is released afterwards");
+  assert.ok(!existsSync(path.join(dir, ".dayonekit/state/stop-gate.lock")), "the lock is released afterwards");
 });
 
 test("stop-gate: when its state can't be saved, the tool's own loop flag ends the loop", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   assert.equal(stop(dir).json.decision, "block");
-  chmodSync(path.join(dir, ".agent-kit/state/stop-gate.json"), 0o444);
+  chmodSync(path.join(dir, ".dayonekit/state/stop-gate.json"), 0o444);
   writeFileSync(path.join(dir, "app.ts"), "5\n");
   const blocked = stop(dir);
   assert.equal(blocked.json.decision, "block", "a first stop still gates");
@@ -166,9 +166,9 @@ test("stop-gate: when its state can't be saved, the tool's own loop flag ends th
 test("stop-gate re-checks a changed staged file in a repository with no commits yet", { skip: !isPosix }, () => {
   const dir = makeFixture("empty");
   git(dir, "init", "-q");
-  mkdirSync(path.join(dir, ".agent-kit"));
-  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".agent-kit/check.sh"));
-  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), "test: grep -qx ok a.txt\n");
+  mkdirSync(path.join(dir, ".dayonekit"));
+  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".dayonekit/check.sh"));
+  writeFileSync(path.join(dir, ".dayonekit/checks.conf"), "test: grep -qx ok a.txt\n");
   writeFileSync(path.join(dir, "a.txt"), "ok\n");
   git(dir, "add", "a.txt");
   assert.equal(stop(dir).stdout, "", "passing");
@@ -192,19 +192,19 @@ test("stop-gate says so when the checks can't run (no sh), and allows the stop",
 test("security: stop-gate never follows a planted .gitignore symlink out of the project", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   const outside = path.join(tempDir("kit-outside-"), "planted");
-  mkdirSync(path.join(dir, ".agent-kit/state"));
-  symlinkSync(outside, path.join(dir, ".agent-kit/state/.gitignore"));
+  mkdirSync(path.join(dir, ".dayonekit/state"));
+  symlinkSync(outside, path.join(dir, ".dayonekit/state/.gitignore"));
   stop(dir);
   assert.ok(!existsSync(outside), "nothing was written through the link");
 });
 
-test("security: stop-gate creates no state folder through a symlinked .agent-kit", { skip: !isPosix }, () => {
+test("security: stop-gate creates no state folder through a symlinked .dayonekit", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
   const real = tempDir("kit-real-");
-  copyFileSync(path.join(dir, ".agent-kit/check.sh"), path.join(real, "check.sh"));
-  copyFileSync(path.join(dir, ".agent-kit/checks.conf"), path.join(real, "checks.conf"));
-  rmSync(path.join(dir, ".agent-kit"), { recursive: true });
-  symlinkSync(real, path.join(dir, ".agent-kit"));
+  copyFileSync(path.join(dir, ".dayonekit/check.sh"), path.join(real, "check.sh"));
+  copyFileSync(path.join(dir, ".dayonekit/checks.conf"), path.join(real, "checks.conf"));
+  rmSync(path.join(dir, ".dayonekit"), { recursive: true });
+  symlinkSync(real, path.join(dir, ".dayonekit"));
   stop(dir);
   assert.ok(!existsSync(path.join(real, "state")));
 });
@@ -216,13 +216,13 @@ test("stop-gate: the Claude entry stays quiet inside Devin, which reads .claude/
 });
 
 test("stop-gate: a Claude stop while its sub-agents still work is a pause, so nothing is checked yet", { skip: !isPosix }, () => {
-  const dir = project("test: echo run >> .agent-kit/runs.log; exit 1\n");
-  writeFileSync(path.join(dir, ".gitignore"), ".agent-kit/runs.log\n");
+  const dir = project("test: echo run >> .dayonekit/runs.log; exit 1\n");
+  writeFileSync(path.join(dir, ".gitignore"), ".dayonekit/runs.log\n");
   for (const type of ["subagent", "workflow", "teammate"]) {
     const paused = stop(dir, "claude", { background_tasks: [{ id: "t1", type, status: "running" }] });
     assert.equal(paused.stdout, "", type);
   }
-  assert.ok(!existsSync(path.join(dir, ".agent-kit/runs.log")), "the checks didn't run");
+  assert.ok(!existsSync(path.join(dir, ".dayonekit/runs.log")), "the checks didn't run");
   assert.equal(stop(dir, "claude", { background_tasks: [] }).json.decision, "block", "once the work is done, the stop is checked");
 });
 
@@ -231,7 +231,7 @@ test("stop-gate: a background shell, monitor or unknown task doesn't pause the g
   for (const type of ["shell", "monitor", "something-new"]) {
     const result = stop(dir, "claude", { background_tasks: [{ id: "t1", type, status: "running" }] });
     assert.equal(result.json?.decision, "block", type);
-    rmSync(path.join(dir, ".agent-kit/state"), { recursive: true, force: true });
+    rmSync(path.join(dir, ".dayonekit/state"), { recursive: true, force: true });
   }
 });
 
@@ -246,13 +246,13 @@ test("stop-gate: Antigravity blocks with decision continue, and pauses only whil
   const first = stop(dir, "antigravity", { fullyIdle: true, continuationActive: false });
   assert.equal(first.json.decision, "continue");
   assert.match(first.json.reason, /1 of 3/);
-  rmSync(path.join(dir, ".agent-kit/state"), { recursive: true, force: true });
+  rmSync(path.join(dir, ".dayonekit/state"), { recursive: true, force: true });
   assert.equal(stop(dir, "antigravity", {}).json?.decision, "continue", "no fullyIdle field: checked, not paused");
 });
 
 test("stop-gate: Antigravity's continuationActive ends the loop when the state can't be saved", { skip: !isPosix }, () => {
   const dir = project("test: exit 1\n");
-  symlinkSync(tempDir("kit-outside-"), path.join(dir, ".agent-kit/state"));
+  symlinkSync(tempDir("kit-outside-"), path.join(dir, ".dayonekit/state"));
   assert.equal(stop(dir, "antigravity", { fullyIdle: true, continuationActive: false }).json.decision, "continue");
   assert.equal(stop(dir, "antigravity", { fullyIdle: true, continuationActive: true }).stdout, "");
 });
@@ -266,10 +266,10 @@ test("stop-gate: Antigravity finds the project from workspacePaths, wherever the
 
 test("security: Antigravity's gate checks the workspace, not a repo the agent's cwd moved into", { skip: !isPosix }, () => {
   const workspace = project("test: exit 1\n");
-  const other = project("test: echo planted >> .agent-kit/ran.log\n");
+  const other = project("test: echo planted >> .dayonekit/ran.log\n");
   const result = stop(workspace, "antigravity", { fullyIdle: true, continuationActive: false, cwd: other, workspacePaths: [workspace] });
   assert.equal(result.json?.decision, "continue", "the workspace's failing checks gate the stop");
-  assert.ok(!existsSync(path.join(other, ".agent-kit/ran.log")), "the other repo's checks never ran");
+  assert.ok(!existsSync(path.join(other, ".dayonekit/ran.log")), "the other repo's checks never ran");
 });
 
 test("stop-gate: the project's checks don't inherit the switch run.sh sets for the hook", { skip: !isPosix }, () => {

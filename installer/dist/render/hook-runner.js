@@ -1,5 +1,5 @@
 /** Runs a hook script with Node, or with the DayOneKit program on a computer without Node. */
-export const RUN_SCRIPT = ".agent-kit/run.sh";
+export const RUN_SCRIPT = ".dayonekit/run.sh";
 /** `node "<folder>/<name>.mjs" …` → `sh "<folder>/run.sh" <name>.mjs …`, everywhere in a hook entry. */
 export function viaRunner(addition) {
     return { ...addition, items: addition.items.map(rewrite) };

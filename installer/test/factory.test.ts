@@ -19,7 +19,7 @@ test("new-project asks at most 3 questions, and ends with a running skeleton, a 
 test("factory refuses an uncheckable spec, stops where a person decides, and never merges at level 4", () => {
   const text = skill("factory");
   assert.match(text, /Every \*\*Done When\*\* item[\s\S]*Name each item that doesn't, and stop/);
-  for (const area of ["payments", "secrets", "deleting data", "migrations", "dependencies", "CODEOWNERS", ".agent-kit/"]) assert.ok(text.includes(area), area);
+  for (const area of ["payments", "secrets", "deleting data", "migrations", "dependencies", "CODEOWNERS", ".dayonekit/"]) assert.ok(text.includes(area), area);
   assert.match(text, /3 attempts at the same problem/);
   assert.match(text, /Never add `--allow-gate-changes`/);
   assert.match(text, /\*\*Level 4 ends here\.\*\* Don't merge/);
@@ -40,7 +40,7 @@ test("factory is never installed or recommended by default; the approach skills 
 test("kickoff asks what's being started only when it isn't clear, and offers no check it can't run", () => {
   const text = skill("kickoff");
   assert.match(text, /\*\*What are you starting\?\*\* Only when the request doesn't show it: New project .* New module or package .* Feature .* Fix/);
-  assert.match(text, /Offer Continuous only if `\.agent-kit\/sense\.mjs` exists/);
+  assert.match(text, /Offer Continuous only if `\.dayonekit\/sense\.mjs` exists/);
 });
 
 test("the verifier plans its proof from the spec before it reads the author's tests", () => {

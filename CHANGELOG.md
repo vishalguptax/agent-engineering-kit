@@ -2,6 +2,17 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 3.0.0 — 2026-12-28
+
+The kit's folder and markers now use the project's name. Run `npx dayonekit@latest` in your project and choose **Update**.
+
+- **`.agent-kit/` is now `.dayonekit/`.** Update moves the whole folder, with your check commands, plans and settings, and changes the hooks to match. Commit the result as one change.
+- **The markers in `AGENTS.md` and other shared files** are now `<!-- dayonekit:start -->` and `<!-- dayonekit:end -->`. Update replaces the old ones. In your own text around them it changes only the folder's name, so agents don't look for the old one.
+- **`dayonekit: allow`** is the new way to allow one line in the anti-cheat checks. `agent-kit: allow` still works.
+- **Hooks and CI keep working:** if you use the kit's checks, a copy of `check.sh` stays in `.agent-kit/`, because teammates' git hooks and your CI still call it there. Once nothing does, delete it, and updates won't bring it back.
+- **What you need to change yourself:** Update lists files of yours that still name `.agent-kit`. Start with `CODEOWNERS`: until it names `.dayonekit/`, nobody has to review changes to your checks.
+- **The CI check on the pull request that updates the kit** reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate.
+
 ## 2.1.2 — 2026-12-28
 
 - **The new logo in the terminal too:** the setup and `install.sh` show the clearer logo, and `install.ps1` now has the same colours and layout as they do.

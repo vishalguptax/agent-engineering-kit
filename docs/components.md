@@ -21,7 +21,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** One Markdown file with the kit's principles: think before coding, plan, make surgical changes, verify with real checks, simplify, and review your own diff. It works for any tech stack and any AI tool.
 - **When it's used:** As a reference. The instructions block in AGENTS.md carries the short, always-on rules; skills and agents open the one section of the rulebook they need, so it doesn't cost tokens in every session.
 - **Example:** `You don't trigger it. Once installed, the agent follows it automatically.`
-- **Installs:** `.agent-kit/RULES.md`; `.agent-kit/plan-template.md`
+- **Installs:** `.dayonekit/RULES.md`; `.dayonekit/plan-template.md`
 
 ## Project instructions
 
@@ -31,7 +31,7 @@ Dependencies are added automatically; required components are always installed.
 
 - **What it is:** Adds a marked block to AGENTS.md, which almost every AI coding tool reads: the core rules as short, checkable lines (about 700 tokens), what "done" means, when the agent may ask you things (the decision gates), and when to use the kickoff, feature, quick-fix, verify-change, ship and learn skills. Claude Code gets a one-line @AGENTS.md import in CLAUDE.md, and Gemini CLI a one-line setting, so they read it too. The block sits between marker comments, so it can be updated or removed cleanly.
 - **When it's used:** Your tools load it at the start of every session.
-- **Example:** `Open AGENTS.md after install: the block is between <!-- agent-engineering-kit:start --> and <!-- agent-engineering-kit:end -->.`
+- **Example:** `Open AGENTS.md after install: the block is between <!-- dayonekit:start --> and <!-- dayonekit:end -->.`
 - **Also installs:** Engineering rules
 - **Installs:** a marked block in `AGENTS.md` (plus a `@AGENTS.md` import in `CLAUDE.md` for Claude Code and a setting for Gemini CLI)
 
@@ -53,7 +53,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** An agent that finds your project's format, lint, type-check, test and build commands, runs them, exercises the changed behavior the way that kind of project needs (web, API, job, mobile, desktop, CLI, data, infrastructure and more), cheapest proof first, and reports PASS/FAIL with the actual output. It reads and runs things but does not edit code.
 - **When it's used:** Before the agent says a task is done. /verify-change and /feature use it automatically.
 - **Example:** `"Use the verifier subagent to check this change."`
-- **Installs:** the `verifier` agent in each selected tool's agent format, plus `.agent-kit/agents/verifier.md`
+- **Installs:** the `verifier` agent in each selected tool's agent format, plus `.dayonekit/agents/verifier.md`
 
 ### code-simplifier agent
 
@@ -62,7 +62,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** An agent that goes over only the code changed in the current task. It removes dead code, duplication, needless abstraction and narration comments, then re-runs the checks.
 - **When it's used:** After an implementation works and before review. /feature uses it (Claude Code's built-in /simplify is an alternative).
 - **Example:** `"Run the code-simplifier on what we just built."`
-- **Installs:** the `code-simplifier` agent in each selected tool's agent format, plus `.agent-kit/agents/code-simplifier.md`
+- **Installs:** the `code-simplifier` agent in each selected tool's agent format, plus `.dayonekit/agents/code-simplifier.md`
 
 ### security-reviewer agent
 
@@ -71,7 +71,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** An agent that checks the diff for leaked secrets, injection, XSS, missing auth checks, path traversal, unsafe dependencies and similar issues, and reports only concrete findings.
 - **When it's used:** For changes that touch auth, user input, APIs, files, secrets, payments or dependencies. /feature and /ship-change call it when relevant.
 - **Example:** `"Have the security-reviewer look at this diff."`
-- **Installs:** the `security-reviewer` agent in each selected tool's agent format, plus `.agent-kit/agents/security-reviewer.md`
+- **Installs:** the `security-reviewer` agent in each selected tool's agent format, plus `.dayonekit/agents/security-reviewer.md`
 
 ### code-explorer agent
 
@@ -80,7 +80,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A read-only agent that traces an area of the codebase end to end (entry points, data flow, key files, patterns to reuse) and reports back with file:line references, so the main conversation's context stays clean.
 - **When it's used:** At the start of a feature or change in unfamiliar code. /feature runs it first.
 - **Example:** `"Use the code-explorer subagent to map how checkout works."`
-- **Installs:** the `code-explorer` agent in each selected tool's agent format, plus `.agent-kit/agents/code-explorer.md`
+- **Installs:** the `code-explorer` agent in each selected tool's agent format, plus `.dayonekit/agents/code-explorer.md`
 
 ### code-architect agent
 
@@ -89,7 +89,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.
 - **When it's used:** After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.
 - **Example:** `"Have the code-architect design the CSV export."`
-- **Installs:** the `code-architect` agent in each selected tool's agent format, plus `.agent-kit/agents/code-architect.md`
+- **Installs:** the `code-architect` agent in each selected tool's agent format, plus `.dayonekit/agents/code-architect.md`
 
 ### silent-failure-hunter agent
 
@@ -98,7 +98,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A read-only reviewer that looks for empty catches, ignored error codes, unawaited promises, and fallbacks that make a failure look like success, and reports each with a concrete fix.
 - **When it's used:** When reviewing changes with error handling, I/O, network, parsing, or async code. /feature and /ship-change call it when relevant.
 - **Example:** `"Run the silent-failure-hunter on this diff."`
-- **Installs:** the `silent-failure-hunter` agent in each selected tool's agent format, plus `.agent-kit/agents/silent-failure-hunter.md`
+- **Installs:** the `silent-failure-hunter` agent in each selected tool's agent format, plus `.dayonekit/agents/silent-failure-hunter.md`
 
 ### test-analyzer agent
 
@@ -107,7 +107,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A read-only reviewer that maps every changed behavior to the tests that cover it, flags missing edge cases and error paths, and catches skipped, weakened or flaky tests.
 - **When it's used:** Before declaring a change done or opening a PR. /feature and /ship-change call it on every change.
 - **Example:** `"Have the test-analyzer check coverage for this change."`
-- **Installs:** the `test-analyzer` agent in each selected tool's agent format, plus `.agent-kit/agents/test-analyzer.md`
+- **Installs:** the `test-analyzer` agent in each selected tool's agent format, plus `.dayonekit/agents/test-analyzer.md`
 
 ### frontend-reviewer agent
 
@@ -116,7 +116,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.
 - **When it's used:** When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.
 - **Example:** `"Have the frontend-reviewer check the new settings page."`
-- **Installs:** the `frontend-reviewer` agent in each selected tool's agent format, plus `.agent-kit/agents/frontend-reviewer.md`
+- **Installs:** the `frontend-reviewer` agent in each selected tool's agent format, plus `.dayonekit/agents/frontend-reviewer.md`
 
 ## Workflows/Skills
 
@@ -145,7 +145,7 @@ Dependencies are added automatically; required components are always installed.
 
 `verify-change` · Prove a change works, fixing and retrying until it passes.
 
-- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause, reruns only the failed check (up to 3 attempts), then runs everything once more, and never weakens tests to get a pass. It uses the testing tools you already have, and asks before installing one. When it had to work out how to run your project, it offers to save that in .agent-kit/verify.md, so the next check starts from it.
+- **What it is:** Runs the verifier subagent. If something fails because of the current change, the agent fixes the root cause, reruns only the failed check (up to 3 attempts), then runs everything once more, and never weakens tests to get a pass. It uses the testing tools you already have, and asks before installing one. When it had to work out how to run your project, it offers to save that in .dayonekit/verify.md, so the next check starts from it.
 - **When it's used:** Before saying anything is done, or whenever you want proof.
 - **Example:** `/verify-change`
 - **Also installs:** verifier agent
@@ -186,7 +186,7 @@ Dependencies are added automatically; required components are always installed.
 
 `harness-setup` · Asks you once how the agent should work in this project, and remembers it as your Harness Profile.
 
-- **What it is:** A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .agent-kit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.
+- **What it is:** A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .dayonekit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.
 - **When it's used:** Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.
 - **Example:** `"Set up my harness settings" → 5 questions → AGENTS.md gets your Harness Profile.`
 - **Also installs:** Engineering rules
@@ -233,7 +233,7 @@ Dependencies are added automatically; required components are always installed.
 - **When it's used:** Automatically, after every file edit in those tools. For other tools, use the optional pre-commit check.
 - **Example:** `Nothing to trigger. Edited files simply come out formatted.`
 - **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Your project's formatter (optional)
-- **Installs:** `.agent-kit/format.mjs` and an after-edit hook for each tool that documents one
+- **Installs:** `.dayonekit/format.mjs` and an after-edit hook for each tool that documents one
 
 ### Secret guard
 
@@ -248,41 +248,41 @@ Dependencies are added automatically; required components are always installed.
 
 `checks` · Runs your project's checks before every commit, whichever AI tool (or person) made the change.
 
-- **What it is:** A small script, .agent-kit/check.sh, that runs the commands you list in .agent-kit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .agent-kit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says "nothing was checked", never "passed". With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).
+- **What it is:** A small script, .dayonekit/check.sh, that runs the commands you list in .dayonekit/checks.conf (format, lint, type-check, test) and refuses commits that change files listed in .dayonekit/protected, such as acceptance tests an agent must not weaken. A git pre-commit hook runs it, so it works the same for every tool. If your repo already manages hooks (husky, lefthook, pre-commit), the installer shows the one line to add instead. When no commands are set up it says "nothing was checked", never "passed". With --base it checks a whole branch using the base branch's settings, so CI can run a gate the agent can't edit (docs/ci-gate.md).
 - **When it's used:** On every git commit, and whenever the verify skill runs.
 - **Example:** `git commit → "check test: npm test … FAILED" → the commit is stopped until the tests pass.`
 - **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
-- **Installs:** `.agent-kit/check.sh`, `.agent-kit/checks.conf`, `.agent-kit/protected`, and a git pre-commit hook when it's safe to add
+- **Installs:** `.dayonekit/check.sh`, `.dayonekit/checks.conf`, `.dayonekit/protected`, and a git pre-commit hook when it's safe to add
 
 ### Anti-cheat checks
 
 `anti-cheat` · Fails the checks when a change silences an error or skips or deletes a test instead of fixing it.
 
-- **What it is:** A small script, .agent-kit/anti-cheat.sh, that the pre-commit checks run. It looks only at the lines a change adds and fails on new suppression comments (such as @ts-ignore, @ts-expect-error, eslint-disable, # noqa, # type: ignore, nolint, @SuppressWarnings), newly skipped tests (such as it.skip, xit, pytest.skip, @Disabled, @Ignore, t.Skip) and deleted test files. When one is intended, add "agent-kit: allow" and the reason to that line, or list a deleted test in .agent-kit/anti-cheat.allow, so a reviewer sees it. It's a tripwire, not a guarantee: renamed tests, emptied tests or edited test-runner config aren't caught, so the reviewer agents still matter.
+- **What it is:** A small script, .dayonekit/anti-cheat.sh, that the pre-commit checks run. It looks only at the lines a change adds and fails on new suppression comments (such as @ts-ignore, @ts-expect-error, eslint-disable, # noqa, # type: ignore, nolint, @SuppressWarnings), newly skipped tests (such as it.skip, xit, pytest.skip, @Disabled, @Ignore, t.Skip) and deleted test files. When one is intended, add "dayonekit: allow" and the reason to that line, or list a deleted test in .dayonekit/anti-cheat.allow, so a reviewer sees it. It's a tripwire, not a guarantee: renamed tests, emptied tests or edited test-runner config aren't caught, so the reviewer agents still matter.
 - **When it's used:** Whenever the checks run: on every commit, when the verify skill runs, and at the stop-gate if it's installed.
 - **Example:** `An agent adds // @ts-ignore → "anti-cheat: new suppression: src/api.ts:42" → the commit is stopped until the error is really fixed.`
 - **Also installs:** Pre-commit checks
 - **Needs (not installed by the tool):** git; A POSIX shell (Git for Windows includes one)
-- **Installs:** `.agent-kit/anti-cheat.sh`, which `.agent-kit/check.sh` runs (project installs only)
+- **Installs:** `.dayonekit/anti-cheat.sh`, which `.dayonekit/check.sh` runs (project installs only)
 
 ### Stop-gate hook
 
 `stop-gate` · Keeps the agent working while the project's checks fail, instead of letting it say "done".
 
-- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .agent-kit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.
+- **What it is:** A small Node script plus a stop hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot CLI, Gemini CLI). When the agent is about to finish, it runs .dayonekit/check.sh; if a check fails, the agent gets the failure summary and keeps going. It gives up after 3 tries in a row and tells the agent to report the work as not verified, so it never loops. It only runs the checks when files changed since its last result, or the agent committed since its last stop, so a question-and-answer turn costs nothing.
 - **When it's used:** Every time the agent tries to finish a turn in those tools. Elsewhere, the verify skill and the pre-commit checks do the same job.
 - **Example:** `The agent says it's done → the tests fail → "The project's checks fail … (stop-gate block 1 of 3)" → it fixes the test and finishes.`
 - **Also installs:** Pre-commit checks
 - **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); git
-- **Installs:** `.agent-kit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)
+- **Installs:** `.dayonekit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)
 
 ### Continuous checks hook
 
 `sense-hook` · After each edit, runs your quick checks and tells the agent only what failed.
 
-- **What it is:** A small Node script plus an after-edit hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Augment). After each edit it runs the [fast] checks in .agent-kit/checks.conf (lint, type-check), on just the edited file where the tool says which file it was, and sends back only the failures, trimmed to 40 lines. A passing check costs nothing. It runs only when your Harness Profile asks for continuous checking (or in Strict mode), so the default stays a single final check that saves tokens.
-- **When it's used:** After every file edit, when .agent-kit/harness.conf says "verification: continuous" or "mode: strict".
+- **What it is:** A small Node script plus an after-edit hook for the tools whose docs confirm one (Claude Code, Codex, Cursor, Copilot, Gemini CLI, Augment). After each edit it runs the [fast] checks in .dayonekit/checks.conf (lint, type-check), on just the edited file where the tool says which file it was, and sends back only the failures, trimmed to 40 lines. A passing check costs nothing. It runs only when your Harness Profile asks for continuous checking (or in Strict mode), so the default stays a single final check that saves tokens.
+- **When it's used:** After every file edit, when .dayonekit/harness.conf says "verification: continuous" or "mode: strict".
 - **Example:** `The agent edits api.ts → "check lint FAILED: npx eslint src/api.ts … 'user' is never used" → it fixes it right away instead of at the end.`
 - **Also installs:** Pre-commit checks
 - **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)
-- **Installs:** `.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)
+- **Installs:** `.dayonekit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)

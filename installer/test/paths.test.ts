@@ -47,5 +47,5 @@ test("allows symlinks that stay inside the root", () => {
 test("a root that doesn't exist yet (a first global install into ~/.claude) is allowed", () => {
   const home = tempDir();
   const root = path.join(home, ".claude");
-  assert.equal(resolveInside(root, ".agent-kit/install.json"), path.join(realpathSync(home), ".claude/.agent-kit/install.json"));
+  assert.equal(resolveInside(root, ".dayonekit/install.json"), path.join(realpathSync(home), ".claude/.dayonekit/install.json"));
 });

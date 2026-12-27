@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // DayOneKit — format-on-edit hook.
 // Formats the file an AI tool just edited with the project's own formatter (Prettier, Biome, ruff, gofmt, …).
-// Usage: node .agent-kit/format.mjs --from claude|cursor|devin   (the tool's hook JSON arrives on stdin)
+// Usage: node .dayonekit/format.mjs --from claude|cursor|devin   (the tool's hook JSON arrives on stdin)
 // It never blocks the agent: whatever happens, it exits 0.
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, readFileSync, realpathSync } from "node:fs";

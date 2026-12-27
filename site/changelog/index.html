@@ -50,11 +50,21 @@
     <main id="main">
     <div class="page-head">
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">2.1.2</span>. This page is generated from <a href="https://github.com/vishalguptax/dayonekit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">3.0.0</span>. This page is generated from <a href="https://github.com/vishalguptax/dayonekit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v3-0-0">3.0.0 <span class="date">2026-12-28</span></h2>
+<p>The kit's folder and markers now use the project's name. Run <code>npx dayonekit@latest</code> in your project and choose <strong>Update</strong>.</p>
+<ul>
+<li><strong><code>.agent-kit/</code> is now <code>.dayonekit/</code>.</strong> Update moves the whole folder, with your check commands, plans and settings, and changes the hooks to match. Commit the result as one change.</li>
+<li><strong>The markers in <code>AGENTS.md</code> and other shared files</strong> are now <code>&lt;!-- dayonekit:start --&gt;</code> and <code>&lt;!-- dayonekit:end --&gt;</code>. Update replaces the old ones. In your own text around them it changes only the folder's name, so agents don't look for the old one.</li>
+<li><strong><code>dayonekit: allow</code></strong> is the new way to allow one line in the anti-cheat checks. <code>agent-kit: allow</code> still works.</li>
+<li><strong>Hooks and CI keep working:</strong> if you use the kit's checks, a copy of <code>check.sh</code> stays in <code>.agent-kit/</code>, because teammates' git hooks and your CI still call it there. Once nothing does, delete it, and updates won't bring it back.</li>
+<li><strong>What you need to change yourself:</strong> Update lists files of yours that still name <code>.agent-kit</code>. Start with <code>CODEOWNERS</code>: until it names <code>.dayonekit/</code>, nobody has to review changes to your checks.</li>
+<li><strong>The CI check on the pull request that updates the kit</strong> reports changed gate files, as it should. A person reviews and allows it, as for any change to the gate.</li>
+</ul>
 <h2 id="v2-1-2">2.1.2 <span class="date">2026-12-28</span></h2>
 <ul>
 <li><strong>The new logo in the terminal too:</strong> the setup and <code>install.sh</code> show the clearer logo, and <code>install.ps1</code> now has the same colours and layout as they do.</li>
@@ -349,7 +359,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

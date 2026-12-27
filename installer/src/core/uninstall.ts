@@ -4,7 +4,7 @@ import { unmergeJson } from "./json-merge.js";
 import { fileAction, pathBlockers, type Action, type Plan } from "./plan.js";
 import { hashText, hasUnreliableHashes, readRecord, type InstallRecord, type RecordEntry } from "./record.js";
 import { removeBlock } from "./text-block.js";
-import { readTargetFile, type Target } from "./target.js";
+import { moveProblem, readTargetFile, type Target } from "./target.js";
 
 /** Plans a full uninstall from the install record. Touches only files the record lists. */
 export function planUninstall(manifest: Manifest, target: Target): Plan {
@@ -12,6 +12,8 @@ export function planUninstall(manifest: Manifest, target: Target): Plan {
   try {
     const record = readRecord(target, manifest);
     if (!record) return { ...plan, blockers: ["No install record found here, so there is nothing to uninstall."] };
+    const problem = moveProblem(target);
+    if (problem) return { ...plan, blockers: [problem] };
     plan.actions = planRemovals(target, record, new Set());
   } catch (error) {
     return { ...plan, blockers: [(error as Error).message] };

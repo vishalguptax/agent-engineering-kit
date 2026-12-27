@@ -1,12 +1,15 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { readTargetFile, type Target } from "./target.js";
+import { KIT_STATE_DIR, OLD_STATE_DIR, readTargetFile, type Target } from "./target.js";
 
-export const CHECK_SCRIPT = ".agent-kit/check.sh";
-export const ANTI_CHEAT_SCRIPT = ".agent-kit/anti-cheat.sh";
-export const CHECKS_CONF = ".agent-kit/checks.conf";
-export const PROTECTED_LIST = ".agent-kit/protected";
+export const CHECK_SCRIPT = ".dayonekit/check.sh";
+/** Where check.sh was before 3.0. Teammates' git hooks and CI still call it there, so an update keeps a copy. */
+export const OLD_CHECK_SCRIPT = `${OLD_STATE_DIR}/check.sh`;
+export const ANTI_CHEAT_SCRIPT = ".dayonekit/anti-cheat.sh";
+export const ANTI_CHEAT_ALLOW = ".dayonekit/anti-cheat.allow";
+export const CHECKS_CONF = ".dayonekit/checks.conf";
+export const PROTECTED_LIST = ".dayonekit/protected";
 export const PRE_COMMIT_HOOK = ".git/hooks/pre-commit";
 /** The one line a pre-commit hook needs to run the checks. `prefix` is the kit's folder inside the repository ("apps/web/"). */
 export function hookLine(prefix = ""): string {
@@ -20,7 +23,7 @@ const CHECKS_HEADER = `# Commands to run before each commit, one per line as "na
 # In a monorepo, [gate apps/web] runs its commands inside apps/web, and only when something in it changed.
 # Every command must pass for the commit to go through. Lines starting with # are ignored.
 # In a [fast] command, {files} becomes the edited files (or "." for the whole project), e.g. "lint: npx eslint {files}".
-# Run them yourself any time with: sh .agent-kit/check.sh (or sh .agent-kit/check.sh --fast)
+# Run them yourself any time with: sh .dayonekit/check.sh (or sh .dayonekit/check.sh --fast)
 `;
 
 export const PROTECTED_TEMPLATE = `# Files agents must not change while building: one shell glob per line (* also matches /).
@@ -28,13 +31,14 @@ export const PROTECTED_TEMPLATE = `# Files agents must not change while building
 `;
 
 export const PRE_COMMIT_SCRIPT = `#!/bin/sh
-# DayOneKit: run the project's checks before each commit (see .agent-kit/checks.conf).
+# DayOneKit: run the project's checks before each commit (see .dayonekit/checks.conf).
 exec ${HOOK_LINE}
 `;
 
-/** Whether a git hook is exactly the kit's, as written now or before the project was renamed (until 1.9.1). */
+/** Whether a git hook is exactly the kit's, as written now, before 3.0 renamed the folder, or until 1.9.1 under the old name. */
 export function isKitHook(text: string | null): boolean {
-  return text === PRE_COMMIT_SCRIPT || text === PRE_COMMIT_SCRIPT.replace("# DayOneKit:", "# Agent Engineering Kit:");
+  const before3 = PRE_COMMIT_SCRIPT.replaceAll(`${KIT_STATE_DIR}/`, `${OLD_STATE_DIR}/`);
+  return text !== null && [PRE_COMMIT_SCRIPT, before3, before3.replace("# DayOneKit:", "# Agent Engineering Kit:")].includes(text);
 }
 
 /** Whether a checks.conf has at least one command, not only comments and section headers. */

@@ -267,7 +267,7 @@
       "faq": [
         {
           "q": "Does the installer change my files without asking?",
-          "a": "No. Nothing is written until you confirm, and you can see every change first. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
+          "a": "No. Nothing is written until you confirm, and you can see every change first. Files that change are backed up to `.dayonekit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
         },
         {
           "q": "Which AI coding tools does it work with?",

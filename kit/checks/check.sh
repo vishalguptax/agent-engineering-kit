@@ -1,12 +1,12 @@
 #!/bin/sh
 # DayOneKit — project checks, for any AI tool (and humans).
-# Runs the commands in .agent-kit/checks.conf, refuses changes to files listed in .agent-kit/protected, and runs
-# .agent-kit/anti-cheat.sh when it is installed.
+# Runs the commands in .dayonekit/checks.conf, refuses changes to files listed in .dayonekit/protected, and runs
+# .dayonekit/anti-cheat.sh when it is installed.
 #
-#   sh .agent-kit/check.sh                    check all uncommitted changes (the verify skill and the stop-gate run this)
-#   sh .agent-kit/check.sh --staged           check what is about to be committed (the pre-commit hook runs this)
-#   sh .agent-kit/check.sh --fast [file ...]  run only the [fast] checks, on these files (paths from the kit's folder)
-#   sh .agent-kit/check.sh --base <ref>       check everything since the branch left <ref>, committed or not (for CI)
+#   sh .dayonekit/check.sh                    check all uncommitted changes (the verify skill and the stop-gate run this)
+#   sh .dayonekit/check.sh --staged           check what is about to be committed (the pre-commit hook runs this)
+#   sh .dayonekit/check.sh --fast [file ...]  run only the [fast] checks, on these files (paths from the kit's folder)
+#   sh .dayonekit/check.sh --base <ref>       check everything since the branch left <ref>, committed or not (for CI)
 #
 # checks.conf has two tiers: [fast] (lint, type-check: seconds) and [gate] (tests, build). Lines before any section
 # header are [gate], so a file without headers runs as it always has. A full run does [fast], then [gate].
@@ -88,12 +88,16 @@ case "${GIT_WORK_TREE:-/}" in /* | [A-Za-z]:*) ;; *) GIT_WORK_TREE=$(pwd)/$GIT_W
 # with the kit's files, from here up to the repository root. In a monorepo that can be a package, not the root. With
 # --base it is always this folder: looking further would let a branch pick another folder's looser checks.
 has_kit() {
-  [ -f "$1/.agent-kit/check.sh" ] || [ -f "$1/.agent-kit/checks.conf" ]
+  [ -f "$1/.dayonekit/check.sh" ] || [ -f "$1/.dayonekit/checks.conf" ]
 }
 find_root() {
   here=$(cd "$(dirname "$0")" && pwd)
   case "$here" in
-    */.agent-kit)
+    */.dayonekit)
+      printf '%s\n' "${here%/.dayonekit}"
+      return
+      ;;
+    */.agent-kit) # the kit's folder before 3.0: an update leaves a copy of this script there for hooks and CI that call it
       printf '%s\n' "${here%/.agent-kit}"
       return
       ;;
@@ -114,9 +118,9 @@ trap 'rm -rf "$tmp"' EXIT
 in_git=0
 git rev-parse --git-dir >/dev/null 2>&1 && in_git=1
 
-conf=.agent-kit/checks.conf
-protected=.agent-kit/protected
-anti_cheat=.agent-kit/anti-cheat.sh
+conf=.dayonekit/checks.conf
+protected=.dayonekit/protected
+anti_cheat=.dayonekit/anti-cheat.sh
 base=""
 if [ -n "$base_ref" ]; then
   if ! tip=$(git rev-parse --verify -q "$base_ref^{commit}"); then
@@ -129,9 +133,10 @@ if [ -n "$base_ref" ]; then
   fi
 fi
 
-# With --base: the file as it is in <ref>, so the branch can't loosen its own gate.
+# With --base: the file as it is in <ref>, so the branch can't loosen its own gate. Before 3.0 the folder was called
+# .agent-kit, so on the branch that updates the kit, <ref> still has it there.
 from_ref() {
-  git show "$tip:./$1" > "$2" 2>/dev/null
+  git show "$tip:./$1" > "$2" 2>/dev/null || git show "$tip:./.agent-kit/${1#.dayonekit/}" > "$2" 2>/dev/null
 }
 if [ -n "$base" ] && ! from_ref "$conf" "$tmp/checks.conf"; then
   echo "check.sh: $base_ref has no $conf in this folder ($root). Merge the kit there first, and run this in its folder"
@@ -175,18 +180,22 @@ gate_changed() {
 }
 if [ -n "$base" ]; then
   for file in check.sh anti-cheat.sh stop-gate.mjs run.sh checks.conf anti-cheat.allow; do
-    if from_ref ".agent-kit/$file" "$tmp/theirs"; then
-      cmp -s "$tmp/theirs" ".agent-kit/$file" || gate_changed ".agent-kit/$file" "it differs from $base_ref; if you didn't change it, merge $base_ref first"
-    elif [ -e ".agent-kit/$file" ] && [ "$file" != anti-cheat.sh ] && [ "$file" != stop-gate.mjs ] && [ "$file" != run.sh ]; then
-      gate_changed ".agent-kit/$file" "it isn't in $base_ref"
+    if from_ref ".dayonekit/$file" "$tmp/theirs"; then
+      cmp -s "$tmp/theirs" ".dayonekit/$file" || gate_changed ".dayonekit/$file" "it differs from $base_ref; if you didn't change it, merge $base_ref first"
+    elif [ -e ".dayonekit/$file" ] && [ "$file" != anti-cheat.sh ] && [ "$file" != stop-gate.mjs ] && [ "$file" != run.sh ]; then
+      gate_changed ".dayonekit/$file" "it isn't in $base_ref"
     fi
   done
+  # The copy at the old path, which older hooks and CI steps run: while <ref> has it, it can't change or go unseen.
+  if git show "$tip:./.agent-kit/check.sh" > "$tmp/theirs" 2>/dev/null; then
+    cmp -s "$tmp/theirs" .agent-kit/check.sh || gate_changed .agent-kit/check.sh "it differs from $base_ref"
+  fi
   # Protecting more files makes the gate stricter, so only removed lines count.
-  if from_ref .agent-kit/protected "$tmp/theirs"; then
+  if from_ref .dayonekit/protected "$tmp/theirs"; then
     while IFS= read -r line || [ -n "$line" ]; do
       case "$line" in '' | '#'*) continue ;; esac
-      if ! grep -qxF -e "$line" .agent-kit/protected 2>/dev/null; then
-        gate_changed .agent-kit/protected "\"$line\" was removed"
+      if ! grep -qxF -e "$line" .dayonekit/protected 2>/dev/null; then
+        gate_changed .dayonekit/protected "\"$line\" was removed"
       fi
     done < "$tmp/theirs"
   fi
@@ -195,7 +204,7 @@ if [ -n "$base" ]; then
   conf="$tmp/checks.conf"
   if from_ref "$protected" "$tmp/protected"; then protected="$tmp/protected"; fi
   if from_ref "$anti_cheat" "$tmp/anti-cheat.sh"; then anti_cheat="$tmp/anti-cheat.sh"; fi
-  from_ref .agent-kit/anti-cheat.allow "$tmp/anti-cheat.allow" || : > "$tmp/anti-cheat.allow"
+  from_ref .dayonekit/anti-cheat.allow "$tmp/anti-cheat.allow" || : > "$tmp/anti-cheat.allow"
 fi
 
 # 1. Protected files: one shell glob per line (* also matches /). Lines starting with # are comments.
@@ -207,7 +216,7 @@ if [ "$fast" -eq 0 ] && [ -f "$protected" ]; then
       # shellcheck disable=SC2254 # the pattern is meant to be a glob
       case "$file" in
         $pattern)
-          echo "protected file changed: $file (it matches \"$pattern\" in .agent-kit/protected; remove that line if the change is intended)"
+          echo "protected file changed: $file (it matches \"$pattern\" in .dayonekit/protected; remove that line if the change is intended)"
           failed=1
           ;;
       esac
@@ -294,7 +303,7 @@ run_command() {
 
 conf_problem() {
   if [ "$report" -eq 1 ]; then
-    echo ".agent-kit/checks.conf line $number$1"
+    echo ".dayonekit/checks.conf line $number$1"
     failed=1
   fi
 }
@@ -377,9 +386,9 @@ fi
 if [ "$failed" -eq 0 ] && [ -n "$passed" ]; then echo "checks passed: $passed"; fi
 if [ "$failed" -eq 0 ] && [ -z "$passed" ] && [ "$fast" -eq 0 ]; then
   if [ -n "$skipped" ]; then
-    echo "nothing was checked: no section in .agent-kit/checks.conf covers the changed files"
+    echo "nothing was checked: no section in .dayonekit/checks.conf covers the changed files"
   else
-    echo "nothing was checked: .agent-kit/checks.conf has no commands. Add this project's lint and test commands to it"
+    echo "nothing was checked: .dayonekit/checks.conf has no commands. Add this project's lint and test commands to it"
   fi
   if [ -n "$base" ] && [ -z "$skipped" ]; then failed=1; fi
 fi

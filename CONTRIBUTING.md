@@ -27,12 +27,12 @@ Before opening a PR:
 
 Edit files under `kit/`. The installer reads them live, so run it against a scratch project to see the result.
 
-This repo also has the kit installed for its own development (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agent-kit/`). Those are installed copies, so after changing `kit/`, refresh them with `node installer/dist/index.js --target .` (after `npm run build`) and commit them together with your change.
+This repo also has the kit installed for its own development (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.dayonekit/`). Those are installed copies, so after changing `kit/`, refresh them with `node installer/dist/index.js --target .` (after `npm run build`) and commit them together with your change.
 
 - **Write for every tool.** Say "the feature skill" or "the verifier agent", not Claude-only syntax like `$ARGUMENTS` or a specific tool name. Skills and agents have one canonical frontmatter (`name`, `description`, plus `disable-model-invocation` for skills and `access: read-only|edit` for agents); the renderers in `installer/src/render/` turn it into each tool's format.
 
 - **Adding or removing a file** means updating [`installer/kit.manifest.json`](installer/kit.manifest.json). The manifest test fails if a kit file isn't listed or a listed file is missing.
-- **Writing a project-relative path** like `.agent-kit/RULES.md` into a file? Global installs need it to point into `~/.claude`. Add a `globalRewrites` entry for it.
+- **Writing a project-relative path** like `.dayonekit/RULES.md` into a file? Global installs need it to point into `~/.claude`. Add a `globalRewrites` entry for it.
 - **Bump `kitVersion`** in the manifest and add a [CHANGELOG](CHANGELOG.md) entry for anything users will notice.
 
 ## Add a component
@@ -79,7 +79,7 @@ Tools are data. Only a new *format* needs code.
 
 - **Core logic** lives in `installer/src/core/`: scan, plan, apply, merge, uninstall, the record and path safety. It has no UI code, and the front ends (`src/cli.ts` for flags, `src/wizard.ts` for the quick setup and the guided steps) only call into it. Keep it that way.
 - **Write the test first** for any logic change. Fixtures for the five project shapes (empty, existing settings, AGENTS.md only, already installed, invalid settings) are in `installer/test/fixtures.ts`.
-- **Treat the target project as untrusted.** Read and write only through `resolveInside` / `readTargetFile`, and never trust paths from `.agent-kit/install.json` without validating them. `installer/test/security.test.ts` holds the regression tests; add one for any new file operation.
+- **Treat the target project as untrusted.** Read and write only through `resolveInside` / `readTargetFile`, and never trust paths from `.dayonekit/install.json` without validating them. `installer/test/security.test.ts` holds the regression tests; add one for any new file operation.
 - **No runtime dependencies.** If you think one is needed, open an issue first explaining why.
 
 ## Change the website
