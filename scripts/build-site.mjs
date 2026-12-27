@@ -19,7 +19,7 @@ import { presetSelection } from "../installer/dist/core/resolve.js";
 import { projectTarget } from "../installer/dist/core/target.js";
 import { capabilitiesOf } from "../installer/dist/tools/capabilities.js";
 import { TOOL_PROFILES } from "../installer/dist/tools/profiles.js";
-import { iconSvg } from "../site/squares.js";
+import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "site");
