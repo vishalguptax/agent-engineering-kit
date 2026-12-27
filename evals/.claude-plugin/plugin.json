@@ -1,5 +1,5 @@
 {
-  "name": "agent-kit",
+  "name": "dayonekit",
   "description": "DayOneKit as a Claude Code user gets it, for measuring it against no kit. Maintainer-only; built by sync-kit.mjs.",
   "experimental": { "evals": "cases" }
 }

@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Manifest } from "./manifest.js";
 import { resolveInside } from "./paths.js";
 import type { Action, ConflictChoice, Plan } from "./plan.js";
-import { findEntry, hashText, readRecord, type InstallRecord, type RecordEntry } from "./record.js";
+import { findEntry, hashText, hasUnreliableHashes, readRecord, sharedEntries, type InstallRecord, type RecordEntry } from "./record.js";
 import { absolute, backupRel, legacyRecordRel, readTargetFile, recordRel, type Target } from "./target.js";
 
 export interface ApplyInput {
@@ -50,6 +50,8 @@ export function applyPlan({ manifest, plan, resolutions = {}, now = new Date() }
   resolveInside(target.root, recordRel());
 
   const record = existing ?? newRecord(manifest, target, now);
+  // Clears them for good: once this version is in the record, nothing else tells them from reliable ones.
+  if (hasUnreliableHashes(record)) for (const entry of sharedEntries(record)) entry.installedHash = "";
   // Files recorded as the user's own are only ever created or added to, so they need no backup.
   const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned), now);
   if (backup) record.backups.push(backup.dir);
@@ -178,6 +180,9 @@ function updateEntries(record: InstallRecord, plan: Plan, writes: FileWrite[], b
     };
     const entry = findEntry(record, write.path);
     if (entry) {
+      // In a shared file the user edited, the new text holds their edits too, so the old hash stays: it must not look untouched.
+      const isShared = fields.block !== undefined || fields.jsonAdded !== undefined;
+      if (isShared && action.before !== null && hashText(action.before) !== entry.installedHash) fields.installedHash = entry.installedHash;
       // Project info, once added, stays the user's: keep the flag across later updates.
       Object.assign(entry, fields, entry.userContent || action.userContent ? { userContent: true } : {});
       continue;
