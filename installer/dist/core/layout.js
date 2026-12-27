@@ -7,16 +7,16 @@ import { secretGuardAddition, secretGuardIgnoreLines } from "../render/secret-gu
 import { codexSkillPolicy, isManualOnlySkill, renderSkill } from "../render/skill.js";
 import { agentFileName, chooseLocations } from "../tools/locations.js";
 import { TOOL_PROFILES, toolById } from "../tools/profiles.js";
-import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf } from "./checks.js";
+import { ANTI_CHEAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, OLD_CHECK_SCRIPT, PRE_COMMIT_HOOK, PRE_COMMIT_SCRIPT, PROTECTED_LIST, PROTECTED_TEMPLATE, renderChecksConf } from "./checks.js";
 import { HARNESS_CONF, PROFILE_READERS, renderHarnessConf } from "./harness.js";
 import { readKitFile } from "./kit.js";
 import { HOOK_RUNNER_SOURCE } from "./manifest.js";
-import { KIT_STATE_DIR } from "./target.js";
+import { KIT_STATE_DIR, OLD_STATE_DIR } from "./target.js";
 /** The kit's reference files live in its own folder, so a project's docs/ stays the project's. */
 export const RULEBOOK_PATH = `${KIT_STATE_DIR}/RULES.md`;
 export const PLAN_TEMPLATE_PATH = `${KIT_STATE_DIR}/plan-template.md`;
 export const AGENT_REFERENCE_DIR = `${KIT_STATE_DIR}/agents`;
-/** Keeps the installer's backups (copies of the project's own files) out of git, though .agent-kit/ is committed. */
+/** Keeps the installer's backups (copies of the project's own files) out of git, though .dayonekit/ is committed. */
 export const KIT_GITIGNORE = `${KIT_STATE_DIR}/.gitignore`;
 /** Where kit 1.0 and 1.1 put those reference files. */
 const RETIRED_REFERENCE_DIR = "docs/agent-engineering";
@@ -280,14 +280,19 @@ export function knownJsonAdditions(target) {
             ...[...formatsOf("senseHook")].flatMap((format) => [senseHookAddition(format), senseHookAddition(format, true)]),
         ]
         : [];
-    const hooks = [...harness, ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode))];
+    const current = [...harness, ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode))];
+    const hooks = [...current, ...current.map(viaRunner)];
     return [
         ...hooks,
-        ...hooks.map(viaRunner),
+        ...hooks.map(asBefore3),
         secretGuardAddition(),
         geminiContextAddition(),
         { path: ["hooks", "PostToolUse"], items: [{ hooks: [{ type: "command", command: VERSION_1_HOOK_COMMANDS[target.mode] }] }], identity: "hooks.*.command" },
     ];
+}
+/** A hook entry as kits before 3.0 wrote it, under the folder's and the hooks' old names. */
+function asBefore3(addition) {
+    return JSON.parse(JSON.stringify(addition).replaceAll(`${KIT_STATE_DIR}/`, `${OLD_STATE_DIR}/`).replaceAll('"dayonekit-', '"agent-kit-'));
 }
 function agentNames(manifest) {
     return manifest.components.flatMap((c) => c.artifacts.flatMap((a) => (a.kind === "agent" ? [a.name] : [])));
@@ -335,6 +340,6 @@ export function installablePaths(manifest, target) {
     // The git hook and the backup ignore file are only ever created (never modified), so they have no .kit-new twin;
     // see record validation.
     if (target.mode === "project")
-        paths.add(PRE_COMMIT_HOOK).add(KIT_GITIGNORE);
+        paths.add(PRE_COMMIT_HOOK).add(KIT_GITIGNORE).add(OLD_CHECK_SCRIPT);
     return paths;
 }

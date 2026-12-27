@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "2.0.0",
+  "kitVersion": "3.0.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-27T17:36:24.338Z",
+  "updatedAt": "2026-12-27T20:52:48.281Z",
   "components": [
     "rules",
     "instructions",
@@ -35,7 +35,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "9c7fb3be3499232fe5d6f7510e196d53f6f66f09d74078dea0f9387805616973",
+      "installedHash": "",
       "block": "html",
       "userContent": true
     },
@@ -47,7 +47,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "8e38970c72ce971071e62bf3c258de5b6c06539545f5960ded79c2c0572068f3",
+      "installedHash": "",
       "block": "html"
     },
     {
@@ -58,7 +58,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "1a1e7b8c69686f2b4ef92054b3e80a73dd170d337f771511c07daca60e644e18"
+      "installedHash": "64132ebd985481294ac24fe0af2cdfcfb370e928b165b367f0b3ce03ac7e0ba2"
     },
     {
       "path": ".claude/agents/code-simplifier.md",
@@ -68,7 +68,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "003d75c1f2faedebd2f3f78b78f821d94b9f51354cff0c05379c8495e16006f8"
+      "installedHash": "b5c83f2a0b1ec9b3b8cbb94727076ae1157b50c113471b5f860180e61d9ecb1b"
     },
     {
       "path": ".claude/agents/security-reviewer.md",
@@ -98,7 +98,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "ccadc64f4c953851049cc732a46ad27b4eeffa8cbebaad6bfa808d8fd21a481c"
+      "installedHash": "c784125c20a337e896a26efcdb6d006f16fc80a4dc3f86d3da428810e9bf2c7a"
     },
     {
       "path": ".claude/agents/silent-failure-hunter.md",
@@ -128,7 +128,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "904d5ca4e4881bd9a9233ebf40633065c77aff6b0d868605705d45aac5c61472"
+      "installedHash": "ac7ede0a145c3957cdd2b2ebc693681e07e98e34644489e8c5fc34d455c2605c"
     },
     {
       "path": ".claude/skills/quick-fix/SKILL.md",
@@ -138,7 +138,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "e74c1d6d66dd75b550c1ef8fb6f81cd065b047aec2033544bbd960b7ef7dc544"
+      "installedHash": "d16351fb2a6426762cfd4c8f165efa0816b647dd002b06386168faaf0d7ca90b"
     },
     {
       "path": ".claude/skills/verify-change/SKILL.md",
@@ -148,7 +148,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "5ddf7721646ff811d4063d88588d007fe8ba0f06011a2c8e28146cec2af8e75b"
+      "installedHash": "88aaea5f6916cc1cb4a9f11a975955b7790b9820b79b50240d7cabba7769d572"
     },
     {
       "path": ".claude/skills/learn/SKILL.md",
@@ -158,7 +158,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "9f6211bc62ad78a8d465dbbae2485ddf0e343400784a26c96bd7f0dc069365d8"
+      "installedHash": "eb217c130e446a1ca14019459aa5e1528d17cd3b86095c1814a259a41e3617ba"
     },
     {
       "path": ".claude/skills/project-conventions/SKILL.md",
@@ -168,17 +168,17 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "3ffbf4f59573a212332924dc4ad5a2b3f0cb6c98008023721e9bdb6fad451ab9"
+      "installedHash": "a60f7644b3c24a0a9d8909697bd8978960e59fe746c8207c5d3b80276b05a14e"
     },
     {
-      "path": ".agent-kit/format.mjs",
+      "path": ".dayonekit/format.mjs",
       "componentIds": [
         "format-hook"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "64e786040f1b97d2bc0f5da422be71aa2a11bd6ee25271a7c5d8ebc29f8a1d31"
+      "installedHash": "9666ff8dbb0700f173b9a8ea8a3121dc09d5198ecfb83be3438757d235a950ab"
     },
     {
       "path": ".claude/settings.json",
@@ -189,28 +189,9 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "9889af3bbd31413fc61bd71698217808058d62943d66c37798aa50a6776a9099",
+      "installedHash": "",
       "jsonAdded": {
         "additions": [
-          {
-            "path": [
-              "hooks",
-              "PostToolUse"
-            ],
-            "items": [
-              {
-                "matcher": "Edit|MultiEdit|Write",
-                "hooks": [
-                  {
-                    "type": "command",
-                    "command": "node \"$CLAUDE_PROJECT_DIR/.agent-kit/format.mjs\" --from claude",
-                    "timeout": 30
-                  }
-                ]
-              }
-            ],
-            "identity": "hooks.*.command"
-          },
           {
             "path": [
               "permissions",
@@ -223,6 +204,25 @@
               "Read(./**/.env.*)",
               "Read(./secrets/**)"
             ]
+          },
+          {
+            "path": [
+              "hooks",
+              "PostToolUse"
+            ],
+            "items": [
+              {
+                "matcher": "Edit|MultiEdit|Write",
+                "hooks": [
+                  {
+                    "type": "command",
+                    "command": "node \"$CLAUDE_PROJECT_DIR/.dayonekit/format.mjs\" --from claude",
+                    "timeout": 30
+                  }
+                ]
+              }
+            ],
+            "identity": "hooks.*.command"
           }
         ],
         "createdKeys": [
@@ -235,47 +235,47 @@
       }
     },
     {
-      "path": ".agent-kit/RULES.md",
+      "path": ".dayonekit/RULES.md",
       "componentIds": [
         "rules"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "f942a87bfb91e8c56ce4e6123e145d26cd24fa7af1d211e29b4352c4b2b29ffe"
+      "installedHash": "c84338ff1c08bce404b0fbabee1a5a854fa04b27e9c3792448a6e7a94e66b882"
     },
     {
-      "path": ".agent-kit/plan-template.md",
+      "path": ".dayonekit/plan-template.md",
       "componentIds": [
         "rules"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "480d0ff15bdca4ca2b3edad1a3acd8c38ff25829bd3d3422c1add06ce02a9e40"
+      "installedHash": "1d5e7440daf4aecc9e2d69fbdd6a333f6997ff2c8f2ac8b8e53463037d776041"
     },
     {
-      "path": ".agent-kit/agents/verifier.md",
+      "path": ".dayonekit/agents/verifier.md",
       "componentIds": [
         "verifier"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "65a8b7704f41f31018aeec7723274e83b2d4e83683668fe2131d14e75f0758ff"
+      "installedHash": "c8087392d19027da2cdd950c37273c38cd28a48732bff8b5f21c415d64af88ad"
     },
     {
-      "path": ".agent-kit/agents/code-simplifier.md",
+      "path": ".dayonekit/agents/code-simplifier.md",
       "componentIds": [
         "code-simplifier"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "5d13953740f22dca4fb7c27e392239b7428280104fe352a595e92f955938502d"
+      "installedHash": "c04b33600449389c3b8512931dcbb465c8d52b62eb94e8dc935965c18624c699"
     },
     {
-      "path": ".agent-kit/agents/security-reviewer.md",
+      "path": ".dayonekit/agents/security-reviewer.md",
       "componentIds": [
         "security-reviewer"
       ],
@@ -285,7 +285,7 @@
       "installedHash": "e290482ec96e4114b2610a7e863ce0fe64a99acf693ed830fdc1f943e8176ee8"
     },
     {
-      "path": ".agent-kit/agents/code-explorer.md",
+      "path": ".dayonekit/agents/code-explorer.md",
       "componentIds": [
         "code-explorer"
       ],
@@ -295,17 +295,17 @@
       "installedHash": "bfd656f8332e864046d339a408317d048c014268b86b55555e6e96c2f319a333"
     },
     {
-      "path": ".agent-kit/agents/code-architect.md",
+      "path": ".dayonekit/agents/code-architect.md",
       "componentIds": [
         "code-architect"
       ],
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "6d1f07927bd3120ff15aeb395589b7680e1ea6f9c155acd3a48c69f6d5913d72"
+      "installedHash": "35dcc3b2d2f19b7850b1eade03b92d43c6a965978456912ef151c6e9c393aa26"
     },
     {
-      "path": ".agent-kit/agents/silent-failure-hunter.md",
+      "path": ".dayonekit/agents/silent-failure-hunter.md",
       "componentIds": [
         "silent-failure-hunter"
       ],
@@ -315,7 +315,7 @@
       "installedHash": "0461b68342513a952d330cda0554041917b40a622f1c28027ffc9c2165f7691c"
     },
     {
-      "path": ".agent-kit/agents/test-analyzer.md",
+      "path": ".dayonekit/agents/test-analyzer.md",
       "componentIds": [
         "test-analyzer"
       ],
@@ -325,7 +325,7 @@
       "installedHash": "e819f3604a81e852d58fbc128aba9e873bd54830f63ccebe1b90bcdf93cbff3f"
     },
     {
-      "path": ".agent-kit/.gitignore",
+      "path": ".dayonekit/.gitignore",
       "componentIds": [
         "rules",
         "instructions",
@@ -358,7 +358,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "d6a0f611bab370d4247c7613c003e018e6075a5ba9d7c95de4498e023fc23cbf"
+      "installedHash": "465dc2b98af678fbaa608fde2e25407da9cbcdf887a2ed3d2971d7fac02711db"
     }
   ],
   "filesModified": [],
@@ -371,34 +371,35 @@
     ".claude/skills/ship-change",
     ".claude/agents",
     ".claude/skills",
-    ".agent-kit/agents",
+    ".dayonekit/agents",
     ".claude",
-    ".agent-kit"
+    ".dayonekit"
   ],
   "backups": [
-    ".agent-kit/backup/2026-10-09T09-56-37Z",
-    ".agent-kit/backup/2026-10-09T10-40-20Z",
-    ".agent-kit/backup/2026-11-30T05-25-16Z",
-    ".agent-kit/backup/2026-12-07T20-44-25Z",
-    ".agent-kit/backup/2026-12-21T19-20-50Z",
-    ".agent-kit/backup/2026-12-21T19-46-53Z",
-    ".agent-kit/backup/2026-12-22T04-37-15Z",
-    ".agent-kit/backup/2026-12-22T05-09-07Z",
-    ".agent-kit/backup/2026-12-22T05-09-52Z",
-    ".agent-kit/backup/2026-12-22T05-14-52Z",
-    ".agent-kit/backup/2026-12-25T05-40-40Z",
-    ".agent-kit/backup/2026-12-25T12-12-08Z",
-    ".agent-kit/backup/2026-12-25T12-15-16Z",
-    ".agent-kit/backup/2026-12-25T12-35-11Z",
-    ".agent-kit/backup/2026-12-25T12-37-33Z",
-    ".agent-kit/backup/2026-12-25T12-40-19Z",
-    ".agent-kit/backup/2026-12-25T12-42-53Z",
-    ".agent-kit/backup/2026-12-25T12-44-35Z",
-    ".agent-kit/backup/2026-12-26T10-56-32Z",
-    ".agent-kit/backup/2026-12-26T10-59-30Z",
-    ".agent-kit/backup/2026-12-26T11-01-27Z",
-    ".agent-kit/backup/2026-12-27T15-55-28Z",
-    ".agent-kit/backup/2026-12-27T17-04-32Z",
-    ".agent-kit/backup/2026-12-27T17-36-24Z"
+    ".dayonekit/backup/2026-10-09T09-56-37Z",
+    ".dayonekit/backup/2026-10-09T10-40-20Z",
+    ".dayonekit/backup/2026-11-30T05-25-16Z",
+    ".dayonekit/backup/2026-12-07T20-44-25Z",
+    ".dayonekit/backup/2026-12-21T19-20-50Z",
+    ".dayonekit/backup/2026-12-21T19-46-53Z",
+    ".dayonekit/backup/2026-12-22T04-37-15Z",
+    ".dayonekit/backup/2026-12-22T05-09-07Z",
+    ".dayonekit/backup/2026-12-22T05-09-52Z",
+    ".dayonekit/backup/2026-12-22T05-14-52Z",
+    ".dayonekit/backup/2026-12-25T05-40-40Z",
+    ".dayonekit/backup/2026-12-25T12-12-08Z",
+    ".dayonekit/backup/2026-12-25T12-15-16Z",
+    ".dayonekit/backup/2026-12-25T12-35-11Z",
+    ".dayonekit/backup/2026-12-25T12-37-33Z",
+    ".dayonekit/backup/2026-12-25T12-40-19Z",
+    ".dayonekit/backup/2026-12-25T12-42-53Z",
+    ".dayonekit/backup/2026-12-25T12-44-35Z",
+    ".dayonekit/backup/2026-12-26T10-56-32Z",
+    ".dayonekit/backup/2026-12-26T10-59-30Z",
+    ".dayonekit/backup/2026-12-26T11-01-27Z",
+    ".dayonekit/backup/2026-12-27T15-55-28Z",
+    ".dayonekit/backup/2026-12-27T17-04-32Z",
+    ".dayonekit/backup/2026-12-27T17-36-24Z",
+    ".dayonekit/backup/2026-12-27T20-52-48Z"
   ]
 }

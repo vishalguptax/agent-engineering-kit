@@ -47,7 +47,7 @@ test("--yes installs; a second run changes nothing; --uninstall restores the pro
   assert.equal(first.code, 0, first.err);
   assert.match(first.out, /Done: \d+ file\(s\) changed/);
   assert.match(first.out, /\/plugin install mattpocock-skills|Restart Claude Code/);
-  assert.equal(read(dir, "CLAUDE.md"), "<!-- agent-engineering-kit:start -->\n@AGENTS.md\n<!-- agent-engineering-kit:end -->\n");
+  assert.equal(read(dir, "CLAUDE.md"), "<!-- dayonekit:start -->\n@AGENTS.md\n<!-- dayonekit:end -->\n");
   const installed = snapshotTree(dir);
 
   const second = cli("--target", dir, "--yes");
@@ -57,7 +57,7 @@ test("--yes installs; a second run changes nothing; --uninstall restores the pro
 
   const removed = cli("--target", dir, "--uninstall", "--yes");
   assert.equal(removed.code, 0, removed.err);
-  assert.deepEqual(snapshotTree(dir, [".agent-kit"]), original);
+  assert.deepEqual(snapshotTree(dir, [".dayonekit"]), original);
 });
 
 test("--project-info adds the user's Markdown above the kit's block", () => {
@@ -65,7 +65,7 @@ test("--project-info adds the user's Markdown above the kit's block", () => {
   const info = path.join(tempDir("kit-info-"), "about.md");
   writeFileSync(info, "## Project Overview\nA tiny CLI for invoices.\n");
   assert.equal(cli("--target", dir, "--components", "instructions", "--project-info", info, "--yes").code, 0);
-  assert.ok(read(dir, "AGENTS.md").startsWith("## Project Overview\nA tiny CLI for invoices.\n\n<!-- agent-engineering-kit:start -->"));
+  assert.ok(read(dir, "AGENTS.md").startsWith("## Project Overview\nA tiny CLI for invoices.\n\n<!-- dayonekit:start -->"));
 });
 
 test("--checks sets the pre-commit commands from a file, and needs the checks component", () => {
@@ -73,7 +73,7 @@ test("--checks sets the pre-commit commands from a file, and needs the checks co
   const file = path.join(tempDir("kit-checks-"), "checks.conf");
   writeFileSync(file, "lint: npm run lint\ntest: npm test\n");
   assert.equal(cli("--target", dir, "--components", "checks", "--tools", "generic", "--checks", file, "--yes").code, 0);
-  assert.match(read(dir, ".agent-kit/checks.conf"), /^lint: npm run lint\ntest: npm test$/m);
+  assert.match(read(dir, ".dayonekit/checks.conf"), /^lint: npm run lint\ntest: npm test$/m);
   assert.match(cli("--target", makeFixture("empty"), "--components", "rules", "--checks", file, "--dry-run").err, /--checks needs the checks component/);
 });
 

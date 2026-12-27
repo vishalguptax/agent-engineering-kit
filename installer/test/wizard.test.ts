@@ -79,7 +79,7 @@ test("an existing install offers update / add-remove / uninstall, and uninstall 
 
   const { code, printed } = await wizard(["1", dir, "3", "y"]);
   assert.equal(code, 0, printed);
-  assert.deepEqual(snapshotTree(dir, [".agent-kit"]), original);
+  assert.deepEqual(snapshotTree(dir, [".dayonekit"]), original);
 });
 
 test("relative paths resolve against the working directory and bad folders are asked again", async () => {
@@ -128,18 +128,18 @@ test("the presets come from the manifest, and the optional Profile step pre-fill
   assert.equal(code, 0, printed);
   assert.match(printed, /3\) Full/);
   assert.doesNotMatch(printed, /Everything|Harness lite|Harness full/);
-  const conf = read(dir, ".agent-kit/harness.conf");
+  const conf = read(dir, ".dayonekit/harness.conf");
   assert.match(conf, /^mode: strict /m);
   assert.match(conf, /^verification: continuous /m);
   assert.match(conf, /^ask: kickoff /m);
-  assert.ok(existsSync(path.join(dir, ".agent-kit/check.sh")), "the preset's checks dependency is installed");
+  assert.ok(existsSync(path.join(dir, ".dayonekit/check.sh")), "the preset's checks dependency is installed");
 });
 
 test("skipping the Profile step writes no harness.conf (the agent offers it at the first task)", async () => {
   const dir = makeFixture("empty");
   const { code, printed } = await wizard(["1", dir, "", "3", "", "n", "", "n", "y"]);
   assert.equal(code, 0, printed);
-  assert.ok(!existsSync(path.join(dir, ".agent-kit/harness.conf")));
+  assert.ok(!existsSync(path.join(dir, ".dayonekit/harness.conf")));
 });
 
 /** The quick setup (the default with no flags), run in `cwd` with scripted answers. */
@@ -229,11 +229,11 @@ test("quick setup: a wrong answer is asked again", async () => {
 
 test("quick setup: Uninstall restores the project exactly", async () => {
   const dir = makeFixture("existing-settings");
-  const original = snapshotTree(dir, [".agent-kit"]);
+  const original = snapshotTree(dir, [".dayonekit"]);
   await setup([""], dir);
   const { code, printed } = await setup(["3"], dir);
   assert.equal(code, 0, printed);
-  assert.deepEqual(snapshotTree(dir, [".agent-kit"]), original);
+  assert.deepEqual(snapshotTree(dir, [".dayonekit"]), original);
 });
 
 test("quick setup: Update puts back a kit file that was deleted", async () => {
@@ -261,8 +261,8 @@ test("quick setup: a broken settings.json stops with the reason and writes nothi
 
 test("quick setup: a forged install record is refused, with the reason", async () => {
   const dir = makeFixture("empty");
-  mkdirSync(path.join(dir, ".agent-kit"));
-  writeFileSync(path.join(dir, ".agent-kit/install.json"), JSON.stringify({ schemaVersion: 2, kitVersion: "1.0.0", mode: "project", components: ["rules"], tools: ["generic"], filesCreated: [{ path: "../outside.txt", componentIds: ["rules"], toolIds: ["generic"], installedHash: "x" }], filesModified: [], createdDirs: [], backups: [] }));
+  mkdirSync(path.join(dir, ".dayonekit"));
+  writeFileSync(path.join(dir, ".dayonekit/install.json"), JSON.stringify({ schemaVersion: 2, kitVersion: "1.0.0", mode: "project", components: ["rules"], tools: ["generic"], filesCreated: [{ path: "../outside.txt", componentIds: ["rules"], toolIds: ["generic"], installedHash: "x" }], filesModified: [], createdDirs: [], backups: [] }));
   const before = snapshotTree(dir);
   const { code, printed } = await setup([], dir);
   assert.equal(code, 1);
@@ -297,7 +297,7 @@ test("guided: a global install goes into ~/.claude for Claude Code", async () =>
   const code = await runWizard(manifest, { input, output, cwd: tempDir("kit-cwd-"), homeDir: home , machine: { pathEnv: "", appsDir: null }});
   assert.equal(code, 0, printed);
   assert.ok(existsSync(path.join(home, ".claude/CLAUDE.md")));
-  assert.ok(existsSync(path.join(home, ".claude/.agent-kit/RULES.md")));
+  assert.ok(existsSync(path.join(home, ".claude/.dayonekit/RULES.md")));
 });
 
 test("guided: a conflict answered 'use the kit's' replaces the file and backs it up; a wrong answer is asked again", async () => {
@@ -306,8 +306,8 @@ test("guided: a conflict answered 'use the kit's' replaces the file and backs it
   assert.equal(code, 0, printed);
   assert.match(printed, /Please type k, u or s/);
   assert.doesNotMatch(read(dir, ".claude/agents/verifier.md"), /My own verifier/);
-  const backups = readdirSync(path.join(dir, ".agent-kit/backup"));
-  assert.equal(read(path.join(dir, ".agent-kit/backup", backups[0]), ".claude/agents/verifier.md"), "---\nname: verifier\n---\nMy own verifier.\n");
+  const backups = readdirSync(path.join(dir, ".dayonekit/backup"));
+  assert.equal(read(path.join(dir, ".dayonekit/backup", backups[0]), ".claude/agents/verifier.md"), "---\nname: verifier\n---\nMy own verifier.\n");
 });
 
 test("guided: a wrong Profile answer is asked again", async () => {
@@ -315,7 +315,7 @@ test("guided: a wrong Profile answer is asked again", async () => {
   const { code, printed } = await wizard(["1", dir, "", "3", "", "n", "", "y", "7", "", "", "", "", "y"]);
   assert.equal(code, 0, printed);
   assert.match(printed, /Please type a number from 1 to 3/);
-  assert.match(read(dir, ".agent-kit/harness.conf"), /^ask: kickoff /m);
+  assert.match(read(dir, ".dayonekit/harness.conf"), /^ask: kickoff /m);
 });
 
 test("guided: removing a part from an existing install removes its files", async () => {
@@ -333,5 +333,5 @@ test("guided: custom check commands are written to checks.conf in tiers", async 
   const checks = manifest.components.findIndex((c) => c.id === "checks") + 1;
   const { code, printed } = await wizard(["1", dir, "", "2", String(checks), "", "n", "[fast]", "lint: true", "[gate]", "test: true", "", "y"]);
   assert.equal(code, 0, printed);
-  assert.match(read(dir, ".agent-kit/checks.conf"), /\[fast\]\nlint: true\n\[gate\]\ntest: true\n$/);
+  assert.match(read(dir, ".dayonekit/checks.conf"), /\[fast\]\nlint: true\n\[gate\]\ntest: true\n$/);
 });

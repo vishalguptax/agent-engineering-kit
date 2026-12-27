@@ -5,7 +5,7 @@ import type { Manifest } from "./manifest.js";
 import { resolveInside } from "./paths.js";
 import type { Action, ConflictChoice, Plan } from "./plan.js";
 import { findEntry, hashText, hasUnreliableHashes, readRecord, sharedEntries, type InstallRecord, type RecordEntry } from "./record.js";
-import { absolute, backupRel, legacyRecordRel, readTargetFile, recordRel, type Target } from "./target.js";
+import { absolute, BACKUP_PREFIX, backupRel, legacyRecordRel, moveFolderBack, moveOldFolder, readTargetFile, recordRel, type Target } from "./target.js";
 
 export interface ApplyInput {
   manifest: Manifest;
@@ -29,6 +29,8 @@ interface FileWrite {
   path: string;
   /** null deletes the file. */
   content: string | null;
+  /** A conflict where the user's version stays, with only the kit's new folder name put in. */
+  isKept?: boolean;
 }
 
 /** Runs a plan: checks every path, backs up, writes, then updates the install record. */
@@ -40,7 +42,7 @@ export function applyPlan({ manifest, plan, resolutions = {}, now = new Date() }
   const writes: FileWrite[] = [];
   for (const action of plan.actions) {
     const write = toWrite(action, resolutions[action.path] ?? "keep");
-    if (action.kind === "CONFLICT" && !write) keptConflicts.push(action.path);
+    if (action.kind === "CONFLICT" && (!write || write.isKept)) keptConflicts.push(action.path);
     if (write && readTargetFile(target, write.path) !== write.content) writes.push(write);
   }
   if (writes.length === 0 && !plan.updatesRecord) return { changedFiles: [], backupDir: null, keptConflicts };
@@ -49,35 +51,85 @@ export function applyPlan({ manifest, plan, resolutions = {}, now = new Date() }
   for (const write of writes) resolveInside(target.root, write.path);
   resolveInside(target.root, recordRel());
 
-  const record = existing ?? newRecord(manifest, target, now);
-  // Clears them for good: once this version is in the record, nothing else tells them from reliable ones.
-  if (hasUnreliableHashes(record)) for (const entry of sharedEntries(record)) entry.installedHash = "";
-  // Files recorded as the user's own are only ever created or added to, so they need no backup.
-  const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned), now);
-  if (backup) record.backups.push(backup.dir);
-
-  for (const write of writes) {
-    const file = resolveInside(target.root, write.path);
-    if (write.content === null) {
-      unlinkSync(file);
-      continue;
-    }
-    record.createdDirs.push(...ensureDir(target, path.dirname(file)));
-    writeAtomically(target, write.path, write.content, write.action.executable && write.path === write.action.path);
+  const undo = new Undo(target);
+  try {
+    if (moveOldFolder(target)) undo.moved = true;
+    return writeAll();
+  } catch (error) {
+    undo.run(error as Error);
+    throw error;
   }
 
-  updateEntries(record, plan, writes, backup);
-  record.kitVersion = manifest.kitVersion;
-  record.updatedAt = now.toISOString();
-  record.components = plan.selected;
-  record.tools = plan.tools;
-  saveRecordAndTidy(target, record);
+  function writeAll(): ApplyResult {
+    undo.remember(recordRel());
+    const record = existing ?? newRecord(manifest, target, now);
+    // Clears them for good: once this version is in the record, nothing else tells them from reliable ones.
+    if (hasUnreliableHashes(record)) for (const entry of sharedEntries(record)) entry.installedHash = "";
+    // The user's own files are only created, which needs no backup, or have the kit's old folder name replaced.
+    const backup = backupFiles(target, writes.filter((w) => !w.action.userOwned || w.action.kind === "UPDATE"), now);
+    if (backup) record.backups.push(backup.dir);
 
-  return {
-    changedFiles: writes.map((w) => w.path),
-    backupDir: backup ? absolute(target, backup.dir) : null,
-    keptConflicts,
-  };
+    for (const write of writes) {
+      const file = resolveInside(target.root, write.path);
+      undo.remember(write.path, write.action.executable);
+      if (write.content === null) {
+        unlinkSync(file);
+        continue;
+      }
+      record.createdDirs.push(...ensureDir(target, path.dirname(file)));
+      writeAtomically(target, write.path, write.content, write.action.executable && write.path === write.action.path);
+    }
+
+    updateEntries(record, plan, writes, backup);
+    record.kitVersion = manifest.kitVersion;
+    record.updatedAt = now.toISOString();
+    record.components = plan.selected;
+    record.tools = plan.tools;
+    saveRecordAndTidy(target, record);
+
+    return {
+      changedFiles: writes.map((w) => w.path),
+      backupDir: backup ? absolute(target, backup.dir) : null,
+      keptConflicts,
+    };
+  }
+}
+
+/** Puts everything back when a run fails partway, so it either finishes or changes nothing. */
+class Undo {
+  moved = false;
+  private files: { path: string; before: string | null; isExecutable: boolean }[] = [];
+  constructor(private target: Target) {}
+
+  remember(rel: string, isExecutable = false) {
+    this.files.push({ path: rel, before: readTargetFile(this.target, rel), isExecutable });
+  }
+
+  run(cause: Error) {
+    try {
+      for (const { path: rel, before, isExecutable } of this.files.reverse()) {
+        const file = resolveInside(this.target.root, rel);
+        if (before !== null && readTargetFile(this.target, rel) !== before) {
+          mkdirSync(path.dirname(file), { recursive: true });
+          writeAtomically(this.target, rel, before, isExecutable);
+        } else if (before === null && existsSync(file)) {
+          unlinkSync(file);
+          this.removeEmptyDirs(path.dirname(rel));
+        }
+      }
+      if (this.moved) moveFolderBack(this.target);
+    } catch (error) {
+      cause.message += `\nPutting the files back failed too (${(error as Error).message}). Your originals are in the newest folder in ${BACKUP_PREFIX}.`;
+    }
+  }
+
+  private removeEmptyDirs(rel: string) {
+    for (let dir = rel; dir !== "."; dir = path.posix.dirname(dir)) {
+      const abs = resolveInside(this.target.root, dir);
+      if (readdirSync(abs).length > 0) return;
+      rmdirSync(abs);
+    }
+  }
 }
 
 function toWrite(action: Action, choice: ConflictChoice): FileWrite | null {
@@ -85,7 +137,7 @@ function toWrite(action: Action, choice: ConflictChoice): FileWrite | null {
     case "SKIP":
       return null;
     case "CONFLICT":
-      if (choice === "keep") return null;
+      if (choice === "keep") return action.kept === undefined ? null : { action, path: action.path, content: action.kept, isKept: true };
       return { action, path: choice === "kit-new" ? `${action.path}.kit-new` : action.path, content: action.after };
     default:
       return { action, path: action.path, content: action.after };
@@ -133,7 +185,7 @@ function newRecord(manifest: Manifest, target: Target, now: Date): InstallRecord
   };
 }
 
-/** Copies every existing file that is about to change into .agent-kit/backup/<timestamp>/. */
+/** Copies every existing file that is about to change into .dayonekit/backup/<timestamp>/. */
 function backupFiles(target: Target, writes: FileWrite[], now: Date): { dir: string; paths: Set<string> } | null {
   const existing = writes.filter((w) => existsSync(absolute(target, w.path)));
   if (existing.length === 0) return null;
@@ -160,6 +212,7 @@ function updateEntries(record: InstallRecord, plan: Plan, writes: FileWrite[], b
   for (const action of plan.actions) {
     if (action.userOwned) continue;
     const write = writes.find((w) => w.action === action);
+    if (write?.isKept) continue; // The hash stays the kit's, so the file still counts as edited.
     if (action.dropEntry || write?.content === null) {
       removeEntry(record, action.path);
       continue;
@@ -180,9 +233,9 @@ function updateEntries(record: InstallRecord, plan: Plan, writes: FileWrite[], b
     };
     const entry = findEntry(record, write.path);
     if (entry) {
-      // In a shared file the user edited, the new text holds their edits too, so the old hash stays: it must not look untouched.
-      const isShared = fields.block !== undefined || fields.jsonAdded !== undefined;
-      if (isShared && action.before !== null && hashText(action.before) !== entry.installedHash) fields.installedHash = entry.installedHash;
+      // When the user edited the file and the new text holds their edits too, the old hash stays: it must not look untouched.
+      const keepsEdits = fields.block !== undefined || fields.jsonAdded !== undefined || action.kind === "UPDATE" || action.kind === "APPEND";
+      if (keepsEdits && action.before !== null && hashText(action.before) !== entry.installedHash) fields.installedHash = entry.installedHash;
       // Project info, once added, stays the user's: keep the flag across later updates.
       Object.assign(entry, fields, entry.userContent || action.userContent ? { userContent: true } : {});
       continue;

@@ -2,8 +2,8 @@ import type { ArrayAddition, JsonObject } from "../core/json-merge.js";
 import type { HarnessHookFormat } from "../tools/profiles.js";
 
 /** The harness hook scripts, relative to the project root. */
-export const STOP_GATE_SCRIPT = ".agent-kit/stop-gate.mjs";
-export const SENSE_SCRIPT = ".agent-kit/sense.mjs";
+export const STOP_GATE_SCRIPT = ".dayonekit/stop-gate.mjs";
+export const SENSE_SCRIPT = ".dayonekit/sense.mjs";
 
 /** Generous: the stop-gate runs the project's whole test suite. Units differ per tool (seconds or milliseconds). */
 const STOP_TIMEOUT_S = 600;
@@ -49,7 +49,7 @@ export function stopHookAddition(format: HarnessHookFormat): ArrayAddition {
     case "gemini-settings":
       return {
         path: ["hooks", "AfterAgent"],
-        items: [group({ name: "agent-kit-stop-gate", type: "command", command: cmd, timeout: STOP_TIMEOUT_S * 1000 }, "*")],
+        items: [group({ name: "dayonekit-stop-gate", type: "command", command: cmd, timeout: STOP_TIMEOUT_S * 1000 }, "*")],
         identity: "hooks.*.command",
       };
     case "cursor-hooks":
@@ -61,7 +61,7 @@ export function stopHookAddition(format: HarnessHookFormat): ArrayAddition {
       return { path: ["Stop"], items: [group({ type: "command", command: cmd, timeout: STOP_TIMEOUT_S })], identity: "hooks.*.command" };
     case "antigravity-hooks":
       // .agents/hooks.json is keyed by hook name, each holding its events.
-      return { path: ["agent-kit-stop-gate", "Stop"], items: [{ type: "command", command: cmd, timeout: STOP_TIMEOUT_S }], identity: "command" };
+      return { path: ["dayonekit-stop-gate", "Stop"], items: [{ type: "command", command: cmd, timeout: STOP_TIMEOUT_S }], identity: "command" };
     case "augment-settings":
       throw new Error("Augment has no blocking stop hook; its profile must not ask for one.");
   }
@@ -81,7 +81,7 @@ export function senseHookAddition(format: HarnessHookFormat, withFormat = false)
     case "gemini-settings":
       return {
         path: ["hooks", "AfterTool"],
-        items: [group({ name: "agent-kit-sense", type: "command", command: cmd, timeout: SENSE_TIMEOUT_S * 1000 }, "write_file|replace")],
+        items: [group({ name: "dayonekit-sense", type: "command", command: cmd, timeout: SENSE_TIMEOUT_S * 1000 }, "write_file|replace")],
         identity: "hooks.*.command",
       };
     case "augment-settings":

@@ -33,9 +33,9 @@ function uninstall(target: Target) {
 
 /** The project's files as the user sees them: the kit's backups (kept on purpose) are left out. */
 function userTree(dir: string, original: Record<string, string>) {
-  const tree = snapshotTree(dir, [".agent-kit/backup"]);
-  const holdsOnlyBackups = !Object.keys(tree).some((k) => k.startsWith(".agent-kit/") && k !== ".agent-kit/");
-  if (!(".agent-kit/" in original) && holdsOnlyBackups) delete tree[".agent-kit/"];
+  const tree = snapshotTree(dir, [".dayonekit/backup"]);
+  const holdsOnlyBackups = !Object.keys(tree).some((k) => k.startsWith(".dayonekit/") && k !== ".dayonekit/");
+  if (!(".dayonekit/" in original) && holdsOnlyBackups) delete tree[".dayonekit/"];
   return tree;
 }
 
@@ -86,7 +86,7 @@ test("updating a 1.0.0 install renames fix and verify to quick-fix and verify-ch
   const target = projectTarget(dir);
   install(target, resolveSelection(manifest, ["quick-fix"]).selected, {}, ["claude-code"]);
   // Rewrite the install as 1.0.0 left it: the old skill folders and component ids.
-  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const recordFile = path.join(dir, ".dayonekit/install.json");
   for (const [from, to] of [["quick-fix", "fix"], ["verify-change", "verify"]]) {
     const text = read(dir, `.claude/skills/${from}/SKILL.md`).replace(`name: "${from}"`, `name: "${to}"`);
     mkdirSync(path.join(dir, `.claude/skills/${to}`), { recursive: true });
@@ -105,17 +105,17 @@ test("updating a 1.0.0 install renames fix and verify to quick-fix and verify-ch
   assert.deepEqual(readRecord(target, manifest)!.components.sort(), ["quick-fix", "rules", "verifier", "verify-change"].sort());
 });
 
-test("updating a 1.1.0 install moves the reference files from docs/agent-engineering/ to .agent-kit/, leaving docs/ untouched", () => {
+test("updating a 1.1.0 install moves the reference files from docs/agent-engineering/ to .dayonekit/, leaving docs/ untouched", () => {
   const dir = makeFixture("empty");
   const target = projectTarget(dir);
   install(target);
   // Rewrite the install as 1.1.0 left it: the rulebook, plan template and agent references under docs/agent-engineering/.
-  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const recordFile = path.join(dir, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
   const moved: string[] = [];
   for (const entry of record.filesCreated) {
-    if (!/^\.agent-kit\/(RULES\.md|plan-template\.md|agents\/)/.test(entry.path)) continue;
-    const old = entry.path.replace(".agent-kit/", "docs/agent-engineering/");
+    if (!/^\.dayonekit\/(RULES\.md|plan-template\.md|agents\/)/.test(entry.path)) continue;
+    const old = entry.path.replace(".dayonekit/", "docs/agent-engineering/");
     mkdirSync(path.dirname(path.join(dir, old)), { recursive: true });
     writeFileSync(path.join(dir, old), read(dir, entry.path));
     rmSync(path.join(dir, entry.path));
@@ -131,10 +131,10 @@ test("updating a 1.1.0 install moves the reference files from docs/agent-enginee
   assert.deepEqual(update.blockers, [], "the 1.1.0 record is trusted");
   const kinds = Object.fromEntries(update.actions.map((a) => [a.path, a.kind]));
   for (const old of moved) assert.equal(kinds[old], "REMOVE", old);
-  assert.equal(kinds[".agent-kit/RULES.md"], "CREATE");
+  assert.equal(kinds[".dayonekit/RULES.md"], "CREATE");
   applyPlan({ manifest, plan: update });
   assert.ok(!existsSync(path.join(dir, "docs")), "the kit's empty docs/ folders are removed");
-  assert.ok(existsSync(path.join(dir, ".agent-kit/RULES.md")) && existsSync(path.join(dir, ".agent-kit/agents/verifier.md")));
+  assert.ok(existsSync(path.join(dir, ".dayonekit/RULES.md")) && existsSync(path.join(dir, ".dayonekit/agents/verifier.md")));
   assert.deepEqual([...new Set(plan(target).actions.map((a) => a.kind))], ["SKIP"], "a second run changes nothing");
 });
 
@@ -142,11 +142,11 @@ test("updating a 1.1.0 install keeps the project's own docs/ folder and files", 
   const dir = makeFixture("empty");
   const target = projectTarget(dir);
   install(target);
-  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const recordFile = path.join(dir, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
-  const rules = record.filesCreated.find((e: { path: string }) => e.path === ".agent-kit/RULES.md");
+  const rules = record.filesCreated.find((e: { path: string }) => e.path === ".dayonekit/RULES.md");
   mkdirSync(path.join(dir, "docs/agent-engineering"), { recursive: true });
-  writeFileSync(path.join(dir, "docs/agent-engineering/RULES.md"), read(dir, ".agent-kit/RULES.md"));
+  writeFileSync(path.join(dir, "docs/agent-engineering/RULES.md"), read(dir, ".dayonekit/RULES.md"));
   writeFileSync(path.join(dir, "docs/guide.md"), "# Our guide\n");
   rules.path = "docs/agent-engineering/RULES.md";
   record.createdDirs.push("docs/agent-engineering");
@@ -156,12 +156,12 @@ test("updating a 1.1.0 install keeps the project's own docs/ folder and files", 
   assert.ok(!existsSync(path.join(dir, "docs/agent-engineering")));
 });
 
-test("backs up every file it changes and writes a v2 install record in .agent-kit/", () => {
+test("backs up every file it changes and writes a v2 install record in .dayonekit/", () => {
   const dir = makeFixture("existing-settings");
   const originals = { settings: read(dir, ".claude/settings.json"), claudeMd: read(dir, "CLAUDE.md"), verifier: read(dir, ".claude/agents/verifier.md") };
   const result = install(projectTarget(dir), recommended, { ".claude/agents/verifier.md": "kit" });
 
-  assert.ok(result.backupDir?.includes(`${path.sep}.agent-kit${path.sep}backup${path.sep}`));
+  assert.ok(result.backupDir?.includes(`${path.sep}.dayonekit${path.sep}backup${path.sep}`));
   const backup = (rel: string) => readFileSync(path.join(result.backupDir!, rel), "utf8");
   assert.equal(backup(".claude/settings.json"), originals.settings);
   assert.equal(backup("CLAUDE.md"), originals.claudeMd);
@@ -177,8 +177,8 @@ test("backs up every file it changes and writes a v2 install record in .agent-ki
   assert.ok(record.filesCreated.some((e) => e.path === "AGENTS.md" && e.block === "html"));
   const settingsEntry = record.filesModified.find((e) => e.path === ".claude/settings.json")!;
   assert.equal(settingsEntry.installedHash, hashText(read(dir, ".claude/settings.json")));
-  assert.ok(settingsEntry.originalBackup?.startsWith(".agent-kit/backup/"));
-  assert.ok(existsSync(path.join(dir, ".agent-kit/install.json")));
+  assert.ok(settingsEntry.originalBackup?.startsWith(".dayonekit/backup/"));
+  assert.ok(existsSync(path.join(dir, ".dayonekit/install.json")));
   assert.ok(!existsSync(path.join(dir, ".claude/.kit-install.json")));
 });
 
@@ -246,7 +246,7 @@ for (const kind of ["empty", "agents-only", "existing-settings"] as FixtureKind[
 
     for (const file of edited) {
       assert.match(read(dir, file), /# Mine: deploy on Tuesdays/, file);
-      assert.ok(!read(dir, file).includes("agent-engineering-kit:"), `${file}: the kit's block is gone`);
+      assert.ok(!/(dayonekit|agent-engineering-kit):start/.test(read(dir, file)), `${file}: the kit's block is gone`);
     }
     assert.ok(JSON.parse(read(dir, ".claude/settings.json")).permissions.allow.includes("Bash(mine)"));
   });
@@ -271,7 +271,7 @@ test("uninstall keeps the user's text in a file an update by an older version ha
     install(target, recommended, {}, ["codex"]);
     const mine = "\nDeploy only on Tuesdays.\n";
     writeFileSync(path.join(dir, "AGENTS.md"), read(dir, "AGENTS.md") + mine);
-    const file = path.join(dir, ".agent-kit/install.json");
+    const file = path.join(dir, ".dayonekit/install.json");
     const record = JSON.parse(readFileSync(file, "utf8"));
     Object.assign(record, { kitVersion: "2.1.0", updatedAt: new Date(Date.now() + 60_000).toISOString() });
     record.filesCreated.find((e: { path: string }) => e.path === "AGENTS.md").installedHash = hashText(read(dir, "AGENTS.md"));
@@ -290,7 +290,7 @@ test("deselecting a component removes its files and only its entries in a shared
   const without = resolveSelection(manifest, recommended.filter((id) => id !== "format-hook")).selected;
   const next = plan(target, without);
   const kinds = Object.fromEntries(next.actions.filter((a) => a.kind !== "SKIP").map((a) => [a.path, a.kind]));
-  assert.deepEqual(kinds, { ".agent-kit/format.mjs": "REMOVE", ".claude/settings.json": "MERGE" });
+  assert.deepEqual(kinds, { ".dayonekit/format.mjs": "REMOVE", ".claude/settings.json": "MERGE" });
 
   applyPlan({ manifest, plan: next });
   assert.deepEqual(Object.keys(JSON.parse(read(target.root, ".claude/settings.json"))), ["permissions"]);
@@ -318,7 +318,7 @@ test("update: a kit file the user never edited is UPDATEd; an edited one is a CO
   const target = projectTarget(dir);
   install(target);
   // Pretend an older kit version was installed: the files hold old content and the record agrees.
-  const recordFile = path.join(dir, ".agent-kit/install.json");
+  const recordFile = path.join(dir, ".dayonekit/install.json");
   const record = JSON.parse(readFileSync(recordFile, "utf8"));
   for (const rel of [".claude/agents/verifier.md", ".claude/agents/code-simplifier.md"]) {
     writeFileSync(path.join(dir, rel), "old kit version\n");
@@ -343,7 +343,7 @@ test("a symlink planted after planning is still refused at write time", () => {
   const dir = makeFixture("empty");
   const planned = plan(projectTarget(dir), ["rules"]);
   const outside = tempDir("kit-outside-");
-  symlinkSync(outside, path.join(dir, ".agent-kit"), "dir");
+  symlinkSync(outside, path.join(dir, ".dayonekit"), "dir");
   assert.throws(() => applyPlan({ manifest, plan: planned }), /outside/);
   assert.deepEqual(snapshotTree(outside), {});
 });
@@ -357,10 +357,10 @@ test("global install and uninstall with a fake home never leave ~/.claude", () =
   install(target);
   assert.ok(read(home, ".claude/CLAUDE.md").includes(MARKER_START));
   assert.ok(existsSync(path.join(home, ".claude/skills/feature/SKILL.md")));
-  assert.ok(existsSync(path.join(home, ".claude/.agent-kit/install.json")));
+  assert.ok(existsSync(path.join(home, ".claude/.dayonekit/install.json")));
   assert.deepEqual(Object.keys(snapshotTree(home)).filter((k) => !k.startsWith(".claude")), []);
   uninstall(target);
-  assert.deepEqual(snapshotTree(home, [".claude/.agent-kit"]), original);
+  assert.deepEqual(snapshotTree(home, [".claude/.dayonekit"]), original);
 });
 
 // ---------- migration from the pre-release installer (Claude Code only, record in .claude/.kit-install.json) ----------
@@ -428,7 +428,7 @@ test("migration (block in CLAUDE.md): CLAUDE.md becomes an import, the hub moves
   const kinds = Object.fromEntries(migration.actions.map((a) => [a.path, a.kind]));
   assert.equal(kinds["docs/AGENT_ENGINEERING_RULES.md"], "REMOVE", "the old, unchanged rulebook goes");
   assert.equal(kinds[".claude/hooks/format.sh"], "REMOVE");
-  assert.equal(kinds[".agent-kit/RULES.md"], "CREATE");
+  assert.equal(kinds[".dayonekit/RULES.md"], "CREATE");
   assert.equal(kinds["CLAUDE.md"], "APPEND");
   assert.equal(kinds["AGENTS.md"], "CREATE");
   assert.equal(kinds[".claude/agents/verifier.md"], "UPDATE", "unchanged v1 agent is updated");
@@ -436,7 +436,7 @@ test("migration (block in CLAUDE.md): CLAUDE.md becomes an import, the hub moves
   applyPlan({ manifest, plan: migration });
   assert.equal(read(dir, "CLAUDE.md"), `${MARKER_START}\n@AGENTS.md\n${MARKER_END}\n`);
   const hooks = JSON.parse(read(dir, ".claude/settings.json")).hooks.PostToolUse.flatMap((g: { hooks: { command: string }[] }) => g.hooks.map((h) => h.command));
-  assert.deepEqual(hooks, ['node "$CLAUDE_PROJECT_DIR/.agent-kit/format.mjs" --from claude']);
+  assert.deepEqual(hooks, ['node "$CLAUDE_PROJECT_DIR/.dayonekit/format.mjs" --from claude']);
   assert.ok(!existsSync(path.join(dir, ".claude/.kit-install.json")), "the old record is gone");
   assert.equal(readRecord(target, manifest)!.schemaVersion, 2);
   assert.deepEqual([...new Set(plan(target, MIGRATED).actions.map((a) => a.kind))], ["SKIP"], "a second run changes nothing");
@@ -463,5 +463,5 @@ test("migration keeps a rulebook the user edited, and installs the new one next 
   assert.match(migration.actions.find((a) => a.path === "docs/AGENT_ENGINEERING_RULES.md")!.summary, /Kept/);
   applyPlan({ manifest, plan: migration });
   assert.equal(read(dir, "docs/AGENT_ENGINEERING_RULES.md"), "# My edited rules\n");
-  assert.ok(existsSync(path.join(dir, ".agent-kit/RULES.md")));
+  assert.ok(existsSync(path.join(dir, ".dayonekit/RULES.md")));
 });

@@ -10,7 +10,7 @@ import { planUninstall } from "../src/core/uninstall.js";
 import { makeFixture, read, tempDir } from "./fixtures.js";
 
 const manifest = loadManifest();
-const NOTES = ".agent-kit/verify.md";
+const NOTES = ".dayonekit/verify.md";
 const kitFile = (...parts: string[]) => readFileSync(path.join(KIT_ROOT, ...parts), "utf8");
 
 test("the verifier starts from the project's verify notes, which can't excuse a check", () => {

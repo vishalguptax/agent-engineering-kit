@@ -1,3 +1,3 @@
-<!-- agent-engineering-kit:start -->
+<!-- dayonekit:start -->
 @AGENTS.md
-<!-- agent-engineering-kit:end -->
+<!-- dayonekit:end -->

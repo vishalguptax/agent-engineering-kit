@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JsonParseError, mergeJson, unmergeJson, type ArrayAddition } from "../src/core/json-merge.js";
 
-const HOOK = "node .agent-kit/format.mjs --from claude";
+const HOOK = "node .dayonekit/format.mjs --from claude";
 const DENY: ArrayAddition = { path: ["permissions", "deny"], items: ["Read(./.env)", "Read(./secrets/**)"] };
 const HOOKS: ArrayAddition = {
   path: ["hooks", "PostToolUse"],

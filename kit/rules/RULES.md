@@ -21,7 +21,7 @@
 The **feature** and **quick-fix** skills run this workflow. When one of the optional skills they mention isn't installed, do that step as described here. Scale each step to the task: seconds for a one-line fix, real effort for a feature.
 
 1. **Align.** Restate the goal in a sentence or two. Read the code paths involved end to end, and the glossary and ADRs if they exist. If anything is ambiguous, interview the human one focused question at a time until the important branches are resolved. If the request seems wrong or risky, say so first.
-2. **Plan.** For anything beyond a trivial change, use the plan template (`.agent-kit/plan-template.md`): Must vs Flexible requirements, No-Gos, Rabbit Holes, binary Done When items, small slices. Get it approved before implementing; use your tool's plan mode if it has one.
+2. **Plan.** For anything beyond a trivial change, use the plan template (`.dayonekit/plan-template.md`): Must vs Flexible requirements, No-Gos, Rabbit Holes, binary Done When items, small slices. Get it approved before implementing; use your tool's plan mode if it has one.
 3. **Build test-first.** For logic and bug fixes: write a failing test, make it pass, then refactor. For a bug, the failing test reproduces it. Keep the code working after every slice. If the plan proves wrong, stop and re-plan with the human instead of improvising a detour.
 4. **Verify** with the **verify-change** skill. If something can't be verified (no test setup, no access), say so; never claim it works.
 5. **Simplify** your own changes: remove dead code and duplication, flatten nesting, inline one-use abstractions, fix vague names. Verify again.
@@ -184,7 +184,7 @@ Every item is true or false; a false item gets fixed before the change is presen
 
 Asking costs the human's attention; guessing costs rework. Ask at a few fixed points, then work.
 
-**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.agent-kit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **harness-setup** skill writes it once; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
+**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.dayonekit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **harness-setup** skill writes it once; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
 
 **Ask only at these gates**
 - **G1** Project setup: the **harness-setup** skill, once per project (offered at the first non-trivial task; never forced).
@@ -213,7 +213,7 @@ Asking costs the human's attention; guessing costs rework. Ask at a few fixed po
 **Execution choices and their cost**
 - **Single session:** cheapest; slowest on big tasks.
 - **Sub-agents in parallel:** faster wall-clock, more tokens. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
-- **Fresh session:** for a heavy context or a long task: write `.agent-kit/sessions/NNN-handoff.md` and print a ready-to-paste prompt.
+- **Fresh session:** for a heavy context or a long task: write `.dayonekit/sessions/NNN-handoff.md` and print a ready-to-paste prompt.
 - **Verification:** a final gate saves tokens; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
 
 ---
@@ -252,7 +252,7 @@ The project section of `AGENTS.md` sits above the kit's block and is the project
 
 ## Workflow Preferences
 Optional: how this team wants the workflow skills to behave. Leave out a line to keep the kit's default.
-- Plans: (default: a plan file in .agent-kit/plans/ for every feature)
+- Plans: (default: a plan file in .dayonekit/plans/ for every feature)
 - Tests: (default: test-first; e.g. "no test suite for scripts/: verify by running them")
 - Commits: (default: Conventional Commits)
 - Ask before: (default: anything non-trivial)

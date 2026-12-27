@@ -18,7 +18,7 @@ import { makeFixture, tempDir } from "./fixtures.js";
 const manifest = loadManifest();
 const isPosix = process.platform !== "win32";
 const HOOKS = ["format-hook", "stop-gate", "sense-hook"];
-const RUNNER = ".agent-kit/run.sh";
+const RUNNER = ".dayonekit/run.sh";
 
 function install(dir: string, nodeAvailable: boolean, components = HOOKS, tools: ToolId[] = ["claude-code", "cursor", "codex"]) {
   const plan = planInstall({ manifest, target: projectTarget(dir), selected: resolveSelection(manifest, components).selected, tools, homeDir: tempDir("kit-home-"), nodeAvailable });
@@ -28,15 +28,15 @@ function install(dir: string, nodeAvailable: boolean, components = HOOKS, tools:
 
 const text = (dir: string, file: string) => readFileSync(path.join(dir, file), "utf8");
 const commands = (dir: string) =>
-  [".claude/settings.json", ".cursor/hooks.json", ".codex/hooks.json"].flatMap((file) => [...text(dir, file).matchAll(/"command": "((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`) as string)).filter((c) => c.includes(".agent-kit"));
+  [".claude/settings.json", ".cursor/hooks.json", ".codex/hooks.json"].flatMap((file) => [...text(dir, file).matchAll(/"command": "((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`) as string)).filter((c) => c.includes(".dayonekit"));
 
 test("without Node every hook entry goes through run.sh; with Node nothing changes", () => {
   const without = makeFixture("empty");
   install(without, false);
   assert.ok(existsSync(path.join(without, RUNNER)));
   assert.ok(commands(without).length >= 5);
-  for (const command of commands(without)) assert.match(command, /^sh "?[^"]*\.agent-kit\/run\.sh"? (format|sense|stop-gate)\.mjs --from \w+( --format)?$/);
-  assert.ok(commands(without).includes('sh "$CLAUDE_PROJECT_DIR/.agent-kit/run.sh" stop-gate.mjs --from claude'));
+  for (const command of commands(without)) assert.match(command, /^sh "?[^"]*\.dayonekit\/run\.sh"? (format|sense|stop-gate)\.mjs --from \w+( --format)?$/);
+  assert.ok(commands(without).includes('sh "$CLAUDE_PROJECT_DIR/.dayonekit/run.sh" stop-gate.mjs --from claude'));
 
   const withNode = makeFixture("empty");
   install(withNode, true);
@@ -64,7 +64,7 @@ test("security: an install record may only claim run.sh entries the kit writes",
   assert.match(known, /run\.sh\\\\\\" stop-gate\.mjs --from claude|run\.sh\\" stop-gate\.mjs --from claude/);
   const dir = makeFixture("empty");
   install(dir, false);
-  const file = path.join(dir, ".agent-kit/install.json");
+  const file = path.join(dir, ".dayonekit/install.json");
   writeFileSync(file, readFileSync(file, "utf8").replaceAll("stop-gate.mjs --from claude", "../../evil.mjs --from claude"));
   assert.throws(() => readRecord(projectTarget(dir), manifest), /can't be trusted/);
 });
@@ -83,9 +83,9 @@ test("hasNode: always under Node; the standalone program looks on the PATH", { s
 /** A project with run.sh and one script, and a PATH without Node. */
 function runnerProject() {
   const dir = tempDir("kit run ");
-  mkdirSync(path.join(dir, ".agent-kit"));
+  mkdirSync(path.join(dir, ".dayonekit"));
   copyFileSync(path.join(KIT_ROOT, "hooks/run.sh"), path.join(dir, RUNNER));
-  writeFileSync(path.join(dir, ".agent-kit/hello.mjs"), "import { readFileSync } from 'node:fs'; console.log('node', process.argv.slice(2).join(','), readFileSync(0, 'utf8'));\n");
+  writeFileSync(path.join(dir, ".dayonekit/hello.mjs"), "import { readFileSync } from 'node:fs'; console.log('node', process.argv.slice(2).join(','), readFileSync(0, 'utf8'));\n");
   const bin = tempDir("kit-bin-");
   for (const tool of ["dirname", "basename"]) writeFileSync(path.join(bin, tool), `#!/bin/sh\nexec /usr/bin/${tool} "$@"\n`, { mode: 0o755 });
   const run = (env: NodeJS.ProcessEnv) => spawnSync("/bin/sh", [path.join(dir, RUNNER), "hello.mjs", "--from", "claude"], { input: "{}", encoding: "utf8", env: { PATH: bin, HOME: dir, ...env } });
@@ -107,7 +107,7 @@ test("run.sh falls back to the DayOneKit program, told not to load the project's
 
   mkdirSync(path.join(dir, ".dayonekit/bin"), { recursive: true });
   writeFileSync(path.join(dir, ".dayonekit/bin/dayonekit"), '#!/bin/sh\necho "bun=$BUN_BE_BUN args=$*"\n', { mode: 0o755 });
-  assert.equal(run({}).stdout.trim(), `bun=1 args=--config=/dev/null --no-env-file --tsconfig-override=/dev/null ${dir}/.agent-kit/hello.mjs --from claude`);
+  assert.equal(run({}).stdout.trim(), `bun=1 args=--config=/dev/null --no-env-file --tsconfig-override=/dev/null ${dir}/.dayonekit/hello.mjs --from claude`);
 
   const elsewhere = tempDir("kit elsewhere ");
   mkdirSync(path.join(elsewhere, "bin"));

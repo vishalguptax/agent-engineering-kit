@@ -48,8 +48,8 @@
 
   <div class="w docs"><!-- bake:side -->
     <nav class="side" aria-label="Docs">
-      <ul><li><a href="/start/">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/" aria-current="true">Tools</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
-      <details><summary>Docs: Tools</summary><ul><li><a href="/start/">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/" aria-current="true">Tools</a></li><li><a href="/how-it-works/">How it works</a></li></ul></details>
+      <ul><li><a href="/start/">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/" aria-current="true">Tools</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/architecture/">How agents work</a></li></ul>
+      <details><summary>Docs: Tools</summary><ul><li><a href="/start/">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/" aria-current="true">Tools</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/architecture/">How agents work</a></li></ul></details>
     </nav>
     <!-- /bake:side -->
     <main id="main"><!-- bake:setup -->
@@ -87,11 +87,11 @@
         <div><code>.claude/skills/</code><p>9 skills: feature, harness-setup, kickoff, learn, new-project, project-conventions, quick-fix, ship-change, verify-change</p></div>
         <div><code>.claude/agents/</code><p>7 sub-agents, in Claude Code’s own format</p></div>
         <div><code>.claude/settings.json</code><p>the format-on-edit hook and the .env and secrets/ guard</p></div>
-        <div><code>.agent-kit/</code><p>the rulebook, 7 reviewer and helper instructions, the plan template, the format script, the install record and backups</p></div>
+        <div><code>.dayonekit/</code><p>the rulebook, 7 reviewer and helper instructions, the plan template, the format script, the install record and backups</p></div>
       </div>
       <details>
         <summary>All 32 files, with the install record</summary>
-        <ul class="files"><li><code>.agent-kit/.gitignore</code></li><li><code>.agent-kit/RULES.md</code></li><li><code>.agent-kit/agents/code-architect.md</code></li><li><code>.agent-kit/agents/code-explorer.md</code></li><li><code>.agent-kit/agents/code-simplifier.md</code></li><li><code>.agent-kit/agents/security-reviewer.md</code></li><li><code>.agent-kit/agents/silent-failure-hunter.md</code></li><li><code>.agent-kit/agents/test-analyzer.md</code></li><li><code>.agent-kit/agents/verifier.md</code></li><li><code>.agent-kit/format.mjs</code></li><li><code>.agent-kit/install.json</code></li><li><code>.agent-kit/plan-template.md</code></li><li><code>.claude/agents/code-architect.md</code></li><li><code>.claude/agents/code-explorer.md</code></li><li><code>.claude/agents/code-simplifier.md</code></li><li><code>.claude/agents/security-reviewer.md</code></li><li><code>.claude/agents/silent-failure-hunter.md</code></li><li><code>.claude/agents/test-analyzer.md</code></li><li><code>.claude/agents/verifier.md</code></li><li><code>.claude/settings.json</code></li><li><code>.claude/skills/feature/SKILL.md</code></li><li><code>.claude/skills/harness-setup/SKILL.md</code></li><li><code>.claude/skills/kickoff/SKILL.md</code></li><li><code>.claude/skills/learn/SKILL.md</code></li><li><code>.claude/skills/new-project/SKILL.md</code></li><li><code>.claude/skills/project-conventions/SKILL.md</code></li><li><code>.claude/skills/quick-fix/SKILL.md</code></li><li><code>.claude/skills/ship-change/SKILL.md</code></li><li><code>.claude/skills/verify-change/SKILL.md</code></li><li><code>AGENTS.md</code></li><li><code>CLAUDE.md</code></li><li><code>REVIEW.md</code></li></ul>
+        <ul class="files"><li><code>.claude/agents/code-architect.md</code></li><li><code>.claude/agents/code-explorer.md</code></li><li><code>.claude/agents/code-simplifier.md</code></li><li><code>.claude/agents/security-reviewer.md</code></li><li><code>.claude/agents/silent-failure-hunter.md</code></li><li><code>.claude/agents/test-analyzer.md</code></li><li><code>.claude/agents/verifier.md</code></li><li><code>.claude/settings.json</code></li><li><code>.claude/skills/feature/SKILL.md</code></li><li><code>.claude/skills/harness-setup/SKILL.md</code></li><li><code>.claude/skills/kickoff/SKILL.md</code></li><li><code>.claude/skills/learn/SKILL.md</code></li><li><code>.claude/skills/new-project/SKILL.md</code></li><li><code>.claude/skills/project-conventions/SKILL.md</code></li><li><code>.claude/skills/quick-fix/SKILL.md</code></li><li><code>.claude/skills/ship-change/SKILL.md</code></li><li><code>.claude/skills/verify-change/SKILL.md</code></li><li><code>.dayonekit/.gitignore</code></li><li><code>.dayonekit/RULES.md</code></li><li><code>.dayonekit/agents/code-architect.md</code></li><li><code>.dayonekit/agents/code-explorer.md</code></li><li><code>.dayonekit/agents/code-simplifier.md</code></li><li><code>.dayonekit/agents/security-reviewer.md</code></li><li><code>.dayonekit/agents/silent-failure-hunter.md</code></li><li><code>.dayonekit/agents/test-analyzer.md</code></li><li><code>.dayonekit/agents/verifier.md</code></li><li><code>.dayonekit/format.mjs</code></li><li><code>.dayonekit/install.json</code></li><li><code>.dayonekit/plan-template.md</code></li><li><code>AGENTS.md</code></li><li><code>CLAUDE.md</code></li><li><code>REVIEW.md</code></li></ul>
       </details>
     </section>
 
@@ -99,12 +99,12 @@
       <h2 id="output">What the installer prints</h2>
       <p>From a real install in an empty project. Each file is listed before it’s written.</p>
       <div class="code-block"><pre data-output>Plan:
-  CREATE   .agent-kit/RULES.md  Create .agent-kit/RULES.md.
-  CREATE   .agent-kit/plan-template.md  Create .agent-kit/plan-template.md.
+  CREATE   .dayonekit/RULES.md  Create .dayonekit/RULES.md.
+  CREATE   .dayonekit/plan-template.md  Create .dayonekit/plan-template.md.
   CREATE   AGENTS.md  Create AGENTS.md with a project section (stack and commands filled in where found), plus the kit's block.
   CREATE   CLAUDE.md  Create CLAUDE.md with the kit's block.
   CREATE   REVIEW.md  Create REVIEW.md with the kit's block.
-  CREATE   .agent-kit/agents/verifier.md  Create .agent-kit/agents/verifier.md.
+  CREATE   .dayonekit/agents/verifier.md  Create .dayonekit/agents/verifier.md.
   … 25 more
 
 Done: 31 file(s) changed.</pre></div>
@@ -113,9 +113,9 @@ Done: 31 file(s) changed.</pre></div>
     <section class="section">
       <h2 id="inside">What’s inside the files</h2>
       <p class="file-name">CLAUDE.md</p>
-      <div class="code-block"><pre data-file="CLAUDE.md">&lt;!-- agent-engineering-kit:start --&gt;
+      <div class="code-block"><pre data-file="CLAUDE.md">&lt;!-- dayonekit:start --&gt;
 @AGENTS.md
-&lt;!-- agent-engineering-kit:end --&gt;</pre></div>
+&lt;!-- dayonekit:end --&gt;</pre></div>
       <p>Claude Code reads CLAUDE.md, so the kit adds one import there. Your rules stay in AGENTS.md, where every other tool finds them too.</p>
       <p class="file-name">.claude/settings.json</p>
       <div class="code-block"><pre data-file=".claude/settings.json">{
@@ -126,7 +126,7 @@ Done: 31 file(s) changed.</pre></div>
         &quot;hooks&quot;: [
           {
             &quot;type&quot;: &quot;command&quot;,
-            &quot;command&quot;: &quot;node \&quot;$CLAUDE_PROJECT_DIR/.agent-kit/format.mjs\&quot; --from claude&quot;,
+            &quot;command&quot;: &quot;node \&quot;$CLAUDE_PROJECT_DIR/.dayonekit/format.mjs\&quot; --from claude&quot;,
             &quot;timeout&quot;: 30
           }
         ]
@@ -168,7 +168,7 @@ You are a strict QA engineer. Your job is to prove whether the current change wo
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

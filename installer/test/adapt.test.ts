@@ -58,29 +58,29 @@ test("no AI tool in the project: quick setup offers the ones on this computer", 
 test("Update offers the commands of an app added after the install, when checks.conf has none", async () => {
   const dir = makeFixture("empty");
   install(dir, ["rules", "checks"]);
-  const conf = read(dir, ".agent-kit/checks.conf");
+  const conf = read(dir, ".dayonekit/checks.conf");
   writeFileSync(path.join(dir, "package.json"), APP);
   const no = await setup(["1", "n"], dir);
   assert.match(no.printed, /test: npm run test/);
-  assert.equal(read(dir, ".agent-kit/checks.conf"), conf);
+  assert.equal(read(dir, ".dayonekit/checks.conf"), conf);
   await setup(["1", "y"], dir);
-  assert.equal(read(dir, ".agent-kit/checks.conf"), `${conf}\n[gate]\ntest: npm run test\n`);
+  assert.equal(read(dir, ".dayonekit/checks.conf"), `${conf}\n[gate]\ntest: npm run test\n`);
 });
 
 test("Update never touches a checks.conf that has commands, and the CLI only mentions new ones", async () => {
   const dir = makeFixture("empty");
   install(dir, ["rules", "checks"], { checks: "mine: true" });
   writeFileSync(path.join(dir, "package.json"), APP);
-  const before = read(dir, ".agent-kit/checks.conf");
+  const before = read(dir, ".dayonekit/checks.conf");
   await setup(["1"], dir);
-  assert.equal(read(dir, ".agent-kit/checks.conf"), before);
+  assert.equal(read(dir, ".dayonekit/checks.conf"), before);
 
   const empty = makeFixture("empty");
   install(empty, ["rules", "checks"]);
   writeFileSync(path.join(empty, "package.json"), APP);
   const plan = planInstall({ manifest, target: projectTarget(empty), selected: ["rules", "checks"], tools: ["claude-code"], homeDir: HOME });
   assert.match(plan.notes.join("\n"), /checks\.conf has no commands[\s\S]*test: npm run test/);
-  assert.equal(plan.actions.find((a) => a.path === ".agent-kit/checks.conf")!.kind, "SKIP");
+  assert.equal(plan.actions.find((a) => a.path === ".dayonekit/checks.conf")!.kind, "SKIP");
 });
 
 test("Update offers a tool the project started using since", async () => {
@@ -101,7 +101,7 @@ test("a package under a root install gets only its own project section", async (
   assert.deepEqual(Object.keys(snapshotTree(web)).sort(), ["AGENTS.md", "CLAUDE.md", "package.json"]);
   assert.match(read(web, "AGENTS.md"), /^## Project Overview\n- Tech stack: JavaScript\/Node\.js\n\n## Commands\n- test: `npm run test`\n$/);
   assert.equal(read(web, "CLAUDE.md"), "@AGENTS.md\n");
-  assert.ok(existsSync(path.join(dir, ".agent-kit/install.json")));
+  assert.ok(existsSync(path.join(dir, ".dayonekit/install.json")));
 });
 
 test("a package's own files are added to, never replaced, and a second run changes nothing", async () => {

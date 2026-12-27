@@ -27,9 +27,9 @@ function write(dir: string, file: string, content: string) {
 function repo(files: Record<string, string>, folder = "."): string {
   const dir = makeFixture("empty");
   git(dir, "init", "-q", "-b", "main");
-  mkdirSync(path.join(dir, folder, ".agent-kit"), { recursive: true });
-  for (const name of ["check.sh", "anti-cheat.sh"]) copyFileSync(kitFile(`checks/${name}`), path.join(dir, folder, ".agent-kit", name));
-  copyFileSync(kitFile("hooks/stop-gate.mjs"), path.join(dir, folder, ".agent-kit/stop-gate.mjs"));
+  mkdirSync(path.join(dir, folder, ".dayonekit"), { recursive: true });
+  for (const name of ["check.sh", "anti-cheat.sh"]) copyFileSync(kitFile(`checks/${name}`), path.join(dir, folder, ".dayonekit", name));
+  copyFileSync(kitFile("hooks/stop-gate.mjs"), path.join(dir, folder, ".dayonekit/stop-gate.mjs"));
   for (const [file, content] of Object.entries(files)) write(dir, file, content);
   commit(dir, "init");
   return dir;
@@ -41,19 +41,19 @@ function commit(dir: string, message: string) {
 }
 
 function check(dir: string, ...args: string[]) {
-  return spawnSync("sh", [".agent-kit/check.sh", ...args], { cwd: dir, encoding: "utf8" });
+  return spawnSync("sh", [".dayonekit/check.sh", ...args], { cwd: dir, encoding: "utf8" });
 }
 
 function stop(dir: string) {
   const env = { ...process.env, CLAUDE_PROJECT_DIR: dir, CURSOR_VERSION: "", DEVIN_PROJECT_DIR: "" };
-  const result = spawnSync(process.execPath, [path.join(dir, ".agent-kit/stop-gate.mjs"), "--from", "claude"], { cwd: dir, input: JSON.stringify({ cwd: dir }), env, encoding: "utf8" });
+  const result = spawnSync(process.execPath, [path.join(dir, ".dayonekit/stop-gate.mjs"), "--from", "claude"], { cwd: dir, input: JSON.stringify({ cwd: dir }), env, encoding: "utf8" });
   return result.stdout.trim() ? JSON.parse(result.stdout) : null;
 }
 
 // --- nothing configured ---
 
 test("check.sh says nothing was checked when no commands are configured, and doesn't block", { skip }, () => {
-  const dir = repo({ ".agent-kit/checks.conf": "# only comments\n", "a.py": "1\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "# only comments\n", "a.py": "1\n" });
   write(dir, "a.py", "def f(: broken\n");
   const result = check(dir);
   assert.equal(result.status, 0);
@@ -63,12 +63,12 @@ test("check.sh says nothing was checked when no commands are configured, and doe
 });
 
 test("stop-gate tells the user once that nothing was checked, and never records a pass", { skip }, () => {
-  const dir = repo({ ".agent-kit/checks.conf": "", "a.py": "1\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "", "a.py": "1\n" });
   write(dir, "a.py", "2\n");
   const first = stop(dir);
   assert.equal(first.decision, undefined, "the stop is allowed");
   assert.match(first.systemMessage, /nothing was checked/);
-  assert.equal(JSON.parse(read(dir, ".agent-kit/state/stop-gate.json")).result, "unchecked");
+  assert.equal(JSON.parse(read(dir, ".dayonekit/state/stop-gate.json")).result, "unchecked");
   write(dir, "a.py", "3\n");
   assert.equal(stop(dir), null, "said once, not on every turn");
 });
@@ -82,7 +82,7 @@ test("npm's placeholder test script is never suggested as a check", () => {
 // --- installed in a subfolder of the repository ---
 
 test("in a subfolder install, check.sh finds its own checks, protected files and suppressions", { skip }, () => {
-  const dir = repo({ "apps/web/.agent-kit/checks.conf": "test: exit 1\n", "apps/web/.agent-kit/protected": "spec/*\n", "apps/web/spec/a.ts": "1\n" }, "apps/web");
+  const dir = repo({ "apps/web/.dayonekit/checks.conf": "test: exit 1\n", "apps/web/.dayonekit/protected": "spec/*\n", "apps/web/spec/a.ts": "1\n" }, "apps/web");
   const web = path.join(dir, "apps/web");
   write(web, "spec/a.ts", "2\n");
   write(web, "b.ts", "// @ts-ignore\n");
@@ -96,7 +96,7 @@ test("in a subfolder install, check.sh finds its own checks, protected files and
 });
 
 test("in a subfolder install, stop-gate blocks on that folder's failing checks only", { skip }, () => {
-  const dir = repo({ "apps/web/.agent-kit/checks.conf": "test: exit 1\n" }, "apps/web");
+  const dir = repo({ "apps/web/.dayonekit/checks.conf": "test: exit 1\n" }, "apps/web");
   const web = path.join(dir, "apps/web");
   write(dir, "other.ts", "1\n");
   assert.equal(stop(web), null, "nothing changed here");
@@ -128,7 +128,7 @@ test("the hook line shown for a subfolder install works in a real commit", { ski
 // --- the agent commits its work ---
 
 test("stop-gate checks work the agent committed since its last stop", { skip }, () => {
-  const dir = repo({ ".agent-kit/checks.conf": "test: ! grep -q broken a.ts\n", "a.ts": "ok\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "test: ! grep -q broken a.ts\n", "a.ts": "ok\n" });
   assert.equal(stop(dir), null);
   write(dir, "a.ts", "broken\n");
   commit(dir, "broken");
@@ -139,7 +139,7 @@ test("stop-gate checks work the agent committed since its last stop", { skip }, 
 });
 
 test("stop-gate doesn't check commits that arrived by switching branches", { skip }, () => {
-  const dir = repo({ ".agent-kit/checks.conf": "test: ! grep -q broken a.ts\n", "a.ts": "ok\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "test: ! grep -q broken a.ts\n", "a.ts": "ok\n" });
   git(dir, "checkout", "-q", "-b", "theirs");
   write(dir, "a.ts", "broken\n");
   commit(dir, "theirs");
@@ -151,7 +151,7 @@ test("stop-gate doesn't check commits that arrived by switching branches", { ski
 
 // --- --base: the gate a branch can't edit ---
 
-const GATE = { ".agent-kit/checks.conf": "test: ! grep -q broken a.ts\n", ".agent-kit/protected": "spec/*\n", "a.ts": "ok\n", "spec/a.test.ts": "it('a')\n" };
+const GATE = { ".dayonekit/checks.conf": "test: ! grep -q broken a.ts\n", ".dayonekit/protected": "spec/*\n", "a.ts": "ok\n", "spec/a.test.ts": "it('a')\n" };
 
 function branch(files: Record<string, string>, base: Record<string, string> = GATE): string {
   const dir = repo(base);
@@ -178,32 +178,32 @@ test("--base passes a clean branch and fails committed suppressions, protected f
 });
 
 test("security: --base uses the base branch's checks and lists, and reports edits to them", { skip }, () => {
-  const dir = branch({ ".agent-kit/checks.conf": "test: true\n", ".agent-kit/protected": "", ".agent-kit/anti-cheat.sh": "exit 0\n", "a.ts": "broken\n// @ts-ignore\n", "spec/a.test.ts": "weaker\n" });
+  const dir = branch({ ".dayonekit/checks.conf": "test: true\n", ".dayonekit/protected": "", ".dayonekit/anti-cheat.sh": "exit 0\n", "a.ts": "broken\n// @ts-ignore\n", "spec/a.test.ts": "weaker\n" });
   assert.equal(check(dir).status, 0, "the branch's own config passes everything");
   const { status, stdout } = check(dir, "--base", "main");
   assert.equal(status, 1);
-  for (const expected of [/check test FAILED/, /new suppression: a\.ts:2/, /protected file changed: spec\/a\.test\.ts/, /gate file changed: \.agent-kit\/checks\.conf/, /gate file changed: \.agent-kit\/anti-cheat\.sh/, /gate file changed: \.agent-kit\/protected/]) assert.match(stdout, expected);
+  for (const expected of [/check test FAILED/, /new suppression: a\.ts:2/, /protected file changed: spec\/a\.test\.ts/, /gate file changed: \.dayonekit\/checks\.conf/, /gate file changed: \.dayonekit\/anti-cheat\.sh/, /gate file changed: \.dayonekit\/protected/]) assert.match(stdout, expected);
 });
 
 test("--base: a gate change alone fails until a person allows it; adding protected lines is fine", { skip }, () => {
-  const changed = branch({ ".agent-kit/checks.conf": "test: true\nlint: true\n" });
+  const changed = branch({ ".dayonekit/checks.conf": "test: true\nlint: true\n" });
   assert.equal(check(changed, "--base", "main").status, 1);
   assert.equal(check(changed, "--base", "main", "--allow-gate-changes").status, 0);
-  const stricter = check(branch({ ".agent-kit/protected": "spec/*\nmore/*\n" }), "--base", "main");
+  const stricter = check(branch({ ".dayonekit/protected": "spec/*\nmore/*\n" }), "--base", "main");
   assert.equal(stricter.status, 0, stricter.stdout);
 });
 
 test("security: --base counts a new anti-cheat.allow as a gate change and doesn't use it", { skip }, () => {
-  const dir = branch({ ".agent-kit/anti-cheat.allow": "*\n" }, { ...GATE, "x.test.ts": "it('x')\n" });
+  const dir = branch({ ".dayonekit/anti-cheat.allow": "*\n" }, { ...GATE, "x.test.ts": "it('x')\n" });
   rmSync(path.join(dir, "x.test.ts"));
   commit(dir, "drop test");
   const { stdout } = check(dir, "--base", "main");
   assert.match(stdout, /deleted test file: x\.test\.ts/);
-  assert.match(stdout, /gate file changed: \.agent-kit\/anti-cheat\.allow/);
+  assert.match(stdout, /gate file changed: \.dayonekit\/anti-cheat\.allow/);
 });
 
 test("--base fails when nothing is configured to check, and explains a missing or unsafe ref", { skip }, () => {
-  const empty = branch({ "b.ts": "1\n" }, { ".agent-kit/checks.conf": "# none\n" });
+  const empty = branch({ "b.ts": "1\n" }, { ".dayonekit/checks.conf": "# none\n" });
   const unchecked = check(empty, "--base", "main");
   assert.equal(unchecked.status, 1);
   assert.match(unchecked.stdout, /nothing was checked/);
@@ -217,28 +217,28 @@ test("--base fails when nothing is configured to check, and explains a missing o
 });
 
 test("security: --base never falls back to the branch's own settings, whichever folder it runs in", { skip }, () => {
-  const none = branch({ ".agent-kit/checks.conf": "test: true\n" }, { "a.ts": "1\n" });
+  const none = branch({ ".dayonekit/checks.conf": "test: true\n" }, { "a.ts": "1\n" });
   const result = check(none, "--base", "main");
   assert.equal(result.status, 2);
-  assert.match(result.stdout, /main has no \.agent-kit\/checks\.conf in this folder/);
+  assert.match(result.stdout, /main has no \.dayonekit\/checks\.conf in this folder/);
 
   // A package's gate can't be swapped for the root's looser one by deleting it, or for another folder's by a link.
-  const base = { ".agent-kit/checks.conf": "test: true\n", "web/.agent-kit/checks.conf": "test: false\n", "web/a.ts": "1\n" };
+  const base = { ".dayonekit/checks.conf": "test: true\n", "web/.dayonekit/checks.conf": "test: false\n", "web/a.ts": "1\n" };
   const deleted = branch({}, base);
-  rmSync(path.join(deleted, "web/.agent-kit"), { recursive: true });
+  rmSync(path.join(deleted, "web/.dayonekit"), { recursive: true });
   commit(deleted, "drop gate");
   const inWeb = (dir: string) => spawnSync("sh", [kitFile("checks/check.sh"), "--base", "main"], { cwd: path.join(dir, "web"), encoding: "utf8" });
   assert.match(inWeb(deleted).stdout, /check test FAILED/);
   const linked = branch({}, base);
   git(linked, "mv", "web", "web2");
-  write(linked, "web2/.agent-kit/checks.conf", "test: true\n");
+  write(linked, "web2/.dayonekit/checks.conf", "test: true\n");
   symlinkSync("web2", path.join(linked, "web"));
   commit(linked, "link");
   assert.equal(inWeb(linked).status, 2);
 });
 
 test("security: --base --files-only compares files without running any command", { skip }, () => {
-  const conf = { ...GATE, ".agent-kit/checks.conf": "test: touch ran\n" };
+  const conf = { ...GATE, ".dayonekit/checks.conf": "test: touch ran\n" };
   const fine = branch({ "b.ts": "1\n" }, conf);
   assert.equal(check(fine, "--base", "main", "--files-only").status, 0);
   assert.ok(!existsSync(path.join(fine, "ran")));
@@ -258,7 +258,7 @@ test("security: moving, linking or oddly naming a protected file still counts as
   git(linked, "add", "-A");
   assert.match(check(linked, "--staged").stdout, /protected file changed/);
   assert.match(check(branch({ 'spec/q"b.ts': "1\n" }), "--base", "main").stdout, /protected file changed: spec\/q"b\.ts/);
-  assert.match(check(branch({ "spec/b.ts": "1\n" }, { ...GATE, ".agent-kit/protected": "spec/*\r\n" }), "--base", "main").stdout, /protected file changed/);
+  assert.match(check(branch({ "spec/b.ts": "1\n" }, { ...GATE, ".dayonekit/protected": "spec/*\r\n" }), "--base", "main").stdout, /protected file changed/);
 });
 
 test("security: anti-cheat can't be blinded by attributes, fake diff headers, renames, links or odd names", { skip }, () => {
@@ -282,23 +282,23 @@ test("security: anti-cheat can't be blinded by attributes, fake diff headers, re
 });
 
 test("an empty command isn't a pass, and a file named like an option isn't one", { skip }, () => {
-  assert.match(check(repo({ ".agent-kit/checks.conf": "test:\n" })).stdout, /line 1 has no command/);
-  const dir = repo({ ".agent-kit/checks.conf": "[fast web]\nlint: printf '<%s>' {files}; exit 1\n", "web/a.ts": "1\n" });
+  assert.match(check(repo({ ".dayonekit/checks.conf": "test:\n" })).stdout, /line 1 has no command/);
+  const dir = repo({ ".dayonekit/checks.conf": "[fast web]\nlint: printf '<%s>' {files}; exit 1\n", "web/a.ts": "1\n" });
   assert.match(check(dir, "--fast", "web/--config=evil.js").stdout, /<\.\/--config=evil\.js>/);
 });
 
 test("--base works from the base branch's copy of the script, as the CI recipe runs it", { skip }, () => {
-  const dir = branch({ ".agent-kit/check.sh": "exit 0\n", "a.ts": "broken\n" });
+  const dir = branch({ ".dayonekit/check.sh": "exit 0\n", "a.ts": "broken\n" });
   const copy = path.join(tempDir("kit-ci-"), "check.sh");
-  writeFileSync(copy, git(dir, "show", "main:.agent-kit/check.sh").stdout);
+  writeFileSync(copy, git(dir, "show", "main:.dayonekit/check.sh").stdout);
   const result = spawnSync("sh", [copy, "--base", "main"], { cwd: dir, encoding: "utf8" });
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /gate file changed: \.agent-kit\/check\.sh/);
+  assert.match(result.stdout, /gate file changed: \.dayonekit\/check\.sh/);
 });
 
 test("the stop-gate checks a commit even when an untracked file stays, or a branch was created after it", { skip }, () => {
   for (const after of [[], ["checkout", "-q", "-b", "next"]]) {
-    const dir = repo({ ".agent-kit/check.sh": readFileSync(kitFile("checks/check.sh"), "utf8"), ".agent-kit/checks.conf": "test: ! grep -q broken a.ts\n", ".gitignore": ".agent-kit/state/\n", "a.ts": "ok\n" });
+    const dir = repo({ ".dayonekit/check.sh": readFileSync(kitFile("checks/check.sh"), "utf8"), ".dayonekit/checks.conf": "test: ! grep -q broken a.ts\n", ".gitignore": ".dayonekit/state/\n", "a.ts": "ok\n" });
     if (after.length === 0) write(dir, "notes.txt", "1\n");
     assert.equal(stop(dir), null);
     write(dir, "a.ts", "broken\n");
@@ -321,7 +321,7 @@ test("security: a test renamed to a dead extension counts as deleted; a real mov
 });
 
 test("security: with --base an agent can't allow its own suppression; a person can", { skip }, () => {
-  const dir = branch({ "b.ts": "// @ts-ignore agent-kit: allow (types are wrong)\n" });
+  const dir = branch({ "b.ts": "// @ts-ignore dayonekit: allow (types are wrong)\n" });
   const alone = check(dir, "--base", "main");
   assert.equal(alone.status, 1);
   assert.match(alone.stdout, /a person must also allow it/);
@@ -334,14 +334,14 @@ test("security: a tab in a file name or a NUL byte can't hide a suppression", { 
 });
 
 test("--base lets a change outside every section through, and says it wasn't checked", { skip }, () => {
-  const result = check(branch({ "README.md": "1\n" }, { ".agent-kit/checks.conf": "[gate web]\ntest: false\n", "web/a.ts": "1\n" }), "--base", "main");
+  const result = check(branch({ "README.md": "1\n" }, { ".dayonekit/checks.conf": "[gate web]\ntest: false\n", "web/a.ts": "1\n" }), "--base", "main");
   assert.equal(result.status, 0);
   assert.match(result.stdout, /nothing was checked: no section/);
 });
 
 test("a changed submodule runs its folder's checks", { skip }, () => {
   const sub = repo({ "a.ts": "1\n" });
-  const dir = repo({ ".agent-kit/checks.conf": "[gate libs/s]\nsub: exit 1\n", "a.ts": "1\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "[gate libs/s]\nsub: exit 1\n", "a.ts": "1\n" });
   git(dir, "-c", "protocol.file.allow=always", "submodule", "add", "-q", sub, "libs/s");
   git(dir, "commit", "-q", "--no-verify", "-m", "add");
   write(path.join(dir, "libs/s"), "a.ts", "2\n");
@@ -350,17 +350,17 @@ test("a changed submodule runs its folder's checks", { skip }, () => {
 });
 
 test("security: --base reports edits to the hook scripts that run the gate; adding run.sh is fine", { skip }, () => {
-  const dir = repo({ ".agent-kit/checks.conf": "test: true\n", "a.txt": "1\n" });
+  const dir = repo({ ".dayonekit/checks.conf": "test: true\n", "a.txt": "1\n" });
   git(dir, "switch", "-qc", "change");
-  copyFileSync(kitFile("hooks/run.sh"), path.join(dir, ".agent-kit/run.sh"));
+  copyFileSync(kitFile("hooks/run.sh"), path.join(dir, ".dayonekit/run.sh"));
   commit(dir, "add run.sh");
   assert.equal(check(dir, "--base", "main").status, 0, check(dir, "--base", "main").stdout);
   git(dir, "switch", "-qc", "next");
   for (const file of ["run.sh", "stop-gate.mjs"]) {
-    write(dir, `.agent-kit/${file}`, file === "run.sh" ? "exit 0\n" : "process.exit(0);\n");
+    write(dir, `.dayonekit/${file}`, file === "run.sh" ? "exit 0\n" : "process.exit(0);\n");
     commit(dir, `switch off ${file}`);
     const result = check(dir, "--base", "change");
     assert.equal(result.status, 1);
-    assert.ok(result.stdout.includes(`gate file changed: .agent-kit/${file} `), result.stdout);
+    assert.ok(result.stdout.includes(`gate file changed: .dayonekit/${file} `), result.stdout);
   }
 });

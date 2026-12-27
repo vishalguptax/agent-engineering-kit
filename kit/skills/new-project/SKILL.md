@@ -26,7 +26,7 @@ Skip anything the user already said. Wait for the answer.
 
 ## 3. Tell the agent about the project
 1. Fill in the project section of `AGENTS.md`: what it does, stack, commands, key folders. Use only commands you have run.
-2. If `.agent-kit/check.sh` exists, put the lint and type-check commands under `[fast]` and the test and build commands under `[gate]` in `.agent-kit/checks.conf`, then run `sh .agent-kit/check.sh`. It must say "checks passed", not "nothing was checked".
+2. If `.dayonekit/check.sh` exists, put the lint and type-check commands under `[fast]` and the test and build commands under `[gate]` in `.dayonekit/checks.conf`, then run `sh .dayonekit/check.sh`. It must say "checks passed", not "nothing was checked".
 3. If it doesn't exist, say that the kit's **Pre-commit checks** can run these before each commit, and offer to add them.
 
 ## 4. Report

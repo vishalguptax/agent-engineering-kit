@@ -52,17 +52,17 @@ function describeArtifact(artifact: Artifact): string {
     case "agent":
       return `the \`${artifact.name}\` agent in each selected tool's agent format, plus \`${AGENT_REFERENCE_DIR}/${artifact.name}.md\``;
     case "format-hook":
-      return "`.agent-kit/format.mjs` and an after-edit hook for each tool that documents one";
+      return "`.dayonekit/format.mjs` and an after-edit hook for each tool that documents one";
     case "secret-guard":
       return "deny rules or ignore-file entries for each tool that supports them";
     case "checks":
-      return "`.agent-kit/check.sh`, `.agent-kit/checks.conf`, `.agent-kit/protected`, and a git pre-commit hook when it's safe to add";
+      return "`.dayonekit/check.sh`, `.dayonekit/checks.conf`, `.dayonekit/protected`, and a git pre-commit hook when it's safe to add";
     case "stop-gate":
-      return "`.agent-kit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)";
+      return "`.dayonekit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)";
     case "sense-hook":
-      return "`.agent-kit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)";
+      return "`.dayonekit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)";
     case "anti-cheat":
-      return "`.agent-kit/anti-cheat.sh`, which `.agent-kit/check.sh` runs (project installs only)";
+      return "`.dayonekit/anti-cheat.sh`, which `.dayonekit/check.sh` runs (project installs only)";
     case "review-policy":
       return "a marked block in the file each selected tool's code reviewer reads: `REVIEW.md` (Claude Code, GitHub Copilot, Kilo Code) or `.cursor/BUGBOT.md` (Cursor's Bugbot) (project installs only)";
   }

@@ -26,7 +26,7 @@ Each case in `cases/` is a tiny Node project (built by its `fixture.sh`), a prom
 
 ## How the kit is loaded
 
-`sync-kit.mjs` runs the real installer (`installer/dist`) for Claude Code into a temp project and turns its output into this folder's plugin (`skills/`, `agents/`, `hooks/` and `payload/`, all gitignored). In each with-kit run, the SessionStart hook in `kit-session.mjs` copies `payload/` (`.agent-kit/`, `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`) into the workspace and adds the `AGENTS.md` rules block to Claude's context. Hooks from the installed `.claude/settings.json` become plugin hooks.
+`sync-kit.mjs` runs the real installer (`installer/dist`) for Claude Code into a temp project and turns its output into this folder's plugin (`skills/`, `agents/`, `hooks/` and `payload/`, all gitignored). In each with-kit run, the SessionStart hook in `kit-session.mjs` copies `payload/` (`.dayonekit/`, `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`) into the workspace and adds the `AGENTS.md` rules block to Claude's context. Hooks from the installed `.claude/settings.json` become plugin hooks.
 
 Some parts of the kit can't be reproduced exactly:
 - Eval runs never load project `CLAUDE.md` files. The rules block arrives as SessionStart hook context instead of as a memory file.

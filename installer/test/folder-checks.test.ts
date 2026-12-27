@@ -23,7 +23,7 @@ function monorepo(conf: string): string {
   const dir = makeFixture("empty");
   git(dir, "init", "-q");
   for (const file of ["apps/web/a.ts", "services/api/a.go", "packages/ui/a.ts", "README.md"]) write(dir, file, "1\n");
-  write(dir, ".agent-kit/checks.conf", conf);
+  write(dir, ".dayonekit/checks.conf", conf);
   git(dir, "add", "-A");
   git(dir, "commit", "-q", "-m", "init");
   return dir;

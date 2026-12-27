@@ -75,7 +75,7 @@ const edit = run(sh, ["-c", commands.find((command) => /format|sense/.test(comma
 assert.equal(readFileSync(path.join(app, "a.ts"), "utf8"), "formatted undefined\n", edit.stdout + edit.stderr);
 step("the format hook formats, without reading the project's .env");
 
-writeFileSync(path.join(app, ".agent-kit/checks.conf"), '[gate]\ntest: echo "switch=[$BUN_BE_BUN]" && exit 1\n');
+writeFileSync(path.join(app, ".dayonekit/checks.conf"), '[gate]\ntest: echo "switch=[$BUN_BE_BUN]" && exit 1\n');
 const stop = run(sh, ["-c", commands.find((command) => command.includes("stop-gate"))!], JSON.stringify({ cwd: app }));
 const answer = JSON.parse(stop.stdout || "{}");
 assert.equal(answer.decision, "block", stop.stdout + stop.stderr);
@@ -87,5 +87,5 @@ step("nothing from the project's bunfig.toml or tsconfig.json ran");
 
 const uninstall = run(program, ["--target", ".", "--uninstall", "--yes"]);
 assert.equal(uninstall.status, 0, uninstall.stdout + uninstall.stderr);
-assert.ok(!existsSync(path.join(app, ".agent-kit/run.sh")) && !existsSync(path.join(app, "AGENTS.md")));
+assert.ok(!existsSync(path.join(app, ".dayonekit/run.sh")) && !existsSync(path.join(app, "AGENTS.md")));
 step("uninstalls cleanly");

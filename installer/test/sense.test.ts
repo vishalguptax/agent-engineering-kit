@@ -13,12 +13,12 @@ const isPosix = process.platform !== "win32";
 function project(checks: string, harness: string | null = "verification: continuous\n"): string {
   const dir = makeFixture("empty");
   spawnSync("git", ["init", "-q"], { cwd: dir });
-  mkdirSync(path.join(dir, ".agent-kit"));
+  mkdirSync(path.join(dir, ".dayonekit"));
   mkdirSync(path.join(dir, "src"));
   writeFileSync(path.join(dir, "src/a.ts"), "x\n");
-  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".agent-kit/check.sh"));
-  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), checks);
-  if (harness !== null) writeFileSync(path.join(dir, ".agent-kit/harness.conf"), harness);
+  copyFileSync(path.join(KIT_ROOT, "checks", "check.sh"), path.join(dir, ".dayonekit/check.sh"));
+  writeFileSync(path.join(dir, ".dayonekit/checks.conf"), checks);
+  if (harness !== null) writeFileSync(path.join(dir, ".dayonekit/harness.conf"), harness);
   return dir;
 }
 
@@ -52,7 +52,7 @@ test("sense: 200 lines of lint errors come back as at most 40 lines", { skip: !i
   const dir = project("[fast]\nlint: i=0; while [ $i -lt 200 ]; do echo error $i; i=$((i+1)); done; exit 1\n");
   const text: string = sense(dir, "claude", claudeEdit(dir)).json.hookSpecificOutput.additionalContext;
   assert.ok(text.split("\n").length <= 40, `${text.split("\n").length} lines`);
-  assert.match(text, /more lines: run sh \.agent-kit\/check\.sh --fast to see them all/);
+  assert.match(text, /more lines: run sh \.dayonekit\/check\.sh --fast to see them all/);
 });
 
 test("sense runs only when the Harness Profile says continuous, or in Strict mode", { skip: !isPosix }, () => {
@@ -68,7 +68,7 @@ test("sense runs only when the Harness Profile says continuous, or in Strict mod
 
 test("sense --format formats the file first, even when continuous checking is off", { skip: !isPosix }, () => {
   const dir = project("[fast]\nlint: exit 1\n", null);
-  copyFileSync(path.join(KIT_ROOT, "hooks", "format.mjs"), path.join(dir, ".agent-kit/format.mjs"));
+  copyFileSync(path.join(KIT_ROOT, "hooks", "format.mjs"), path.join(dir, ".dayonekit/format.mjs"));
   mkdirSync(path.join(dir, "node_modules/prettier"), { recursive: true });
   writeFileSync(path.join(dir, "node_modules/prettier/package.json"), JSON.stringify({ name: "prettier", bin: { prettier: "bin.cjs" } }));
   writeFileSync(path.join(dir, "node_modules/prettier/bin.cjs"), 'require("fs").writeFileSync(require("path").join(process.cwd(), "formatted.json"), JSON.stringify(process.argv.slice(2)));\n');
@@ -129,7 +129,7 @@ test("sense reads harness.conf case-insensitively and with Windows line endings"
 });
 
 for (const [conf, warning] of [
-  ["verification = continuous\n", /ignored "verification = continuous" in \.agent-kit\/harness\.conf/],
+  ["verification = continuous\n", /ignored "verification = continuous" in \.dayonekit\/harness\.conf/],
   ["verification: continous\n", /"verification: continous"; use one of final, continuous/],
 ] as const) {
   test(`sense warns about a harness.conf it can't use: ${conf.trim()}`, { skip: !isPosix }, () => {

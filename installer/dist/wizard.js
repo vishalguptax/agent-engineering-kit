@@ -311,7 +311,7 @@ async function askHarness(ui) {
     for (const [key, [question, labels]] of Object.entries(HARNESS_QUESTIONS)) {
         answers[key] = HARNESS_SETTINGS[key].values[await ui.select(question, labels.map((label) => ({ label })))];
     }
-    ui.log(["", "These go into .agent-kit/harness.conf when you apply (an existing one is kept); the agent writes the matching section in AGENTS.md on first use."]);
+    ui.log(["", "These go into .dayonekit/harness.conf when you apply (an existing one is kept); the agent writes the matching section in AGENTS.md on first use."]);
     return harnessAnswers(answers);
 }
 /** The commands the pre-commit check runs, starting from the ones found in the project's scripts. */

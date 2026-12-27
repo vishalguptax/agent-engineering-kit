@@ -48,8 +48,8 @@
 
   <div class="w docs"><!-- bake:side -->
     <nav class="side" aria-label="Docs">
-      <ul><li><a href="/start/" aria-current="page">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/">Tools</a></li><li><a href="/how-it-works/">How it works</a></li></ul>
-      <details><summary>Docs: Get started</summary><ul><li><a href="/start/" aria-current="page">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/">Tools</a></li><li><a href="/how-it-works/">How it works</a></li></ul></details>
+      <ul><li><a href="/start/" aria-current="page">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/">Tools</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/architecture/">How agents work</a></li></ul>
+      <details><summary>Docs: Get started</summary><ul><li><a href="/start/" aria-current="page">Get started</a></li><li><a href="/install/">Install</a></li><li><a href="/rules/">Rules</a></li><li><a href="/agents/">Agents</a></li><li><a href="/skills/">Skills</a></li><li><a href="/safety/">Safety</a></li><li><a href="/tools/">Tools</a></li><li><a href="/how-it-works/">How it works</a></li><li><a href="/architecture/">How agents work</a></li></ul></details>
     </nav>
     <!-- /bake:side -->
     <main id="main"><!-- bake:doc -->
@@ -89,13 +89,13 @@
 <div class="table-wrap"><table><thead><tr><th>You want</th><th>Tell your agent</th><th>What happens</th></tr></thead><tbody><tr><td>A fix</td><td><em>&quot;Fix the date on the invoice&quot;</em></td><td><code>quick-fix</code>: a small change, then proof that it works</td></tr><tr><td>A feature</td><td><em>&quot;Add CSV export&quot;</em></td><td><code>feature</code>: questions, a plan you approve, then build, test and review</td></tr><tr><td>A new module</td><td><em>&quot;Add a billing module&quot;</em></td><td><code>feature</code>, copying the structure of your existing modules</td></tr></tbody></table></div>
 <p><strong>Left for you:</strong> read the project section in <code>AGENTS.md</code>. If you ran <code>npx dayonekit</code> yourself, it holds only the stack and commands it could detect, so ask your agent: <em>&quot;Use the project-conventions skill to complete the project section of AGENTS.md from this project's files.&quot;</em></p>
 <h2 id="examples-by-language">Examples by language</h2>
-<p>The kit works with any language, because it runs your own commands. Setup suggests these when it sees that your project uses them. You can write any others in <code>.agent-kit/checks.conf</code>.</p>
+<p>The kit works with any language, because it runs your own commands. Setup suggests these when it sees that your project uses them. You can write any others in <code>.dayonekit/checks.conf</code>.</p>
 <div class="table-wrap"><table><thead><tr><th>Your project</th><th>Quick checks, under <code>[fast]</code></th><th>Full checks, under <code>[gate]</code></th></tr></thead><tbody><tr><td>JavaScript, TypeScript</td><td><code>lint: npm run lint</code></td><td><code>test: npm run test</code></td></tr><tr><td>Python</td><td><code>lint: uv run ruff check .</code></td><td><code>test: uv run pytest</code></td></tr><tr><td>Go</td><td><code>vet: go vet ./...</code></td><td><code>test: go test ./...</code></td></tr><tr><td>Rust</td><td><code>check: cargo check</code></td><td><code>test: cargo test</code></td></tr><tr><td>Java, Kotlin</td><td></td><td><code>test: ./gradlew test</code> or <code>./mvnw -q test</code></td></tr><tr><td>C#, .NET</td><td></td><td><code>test: dotnet test</code></td></tr><tr><td>PHP, Ruby, Swift, Dart, others</td><td>write your own, e.g. <code>lint: composer lint</code></td><td>e.g. <code>test: flutter test</code></td></tr></tbody></table></div>
-<p>Run them yourself at any time with <code>sh .agent-kit/check.sh</code>.</p>
+<p>Run them yourself at any time with <code>sh .dayonekit/check.sh</code>.</p>
 <h2 id="monorepo-and-teams">Monorepo and teams</h2>
 <p><strong>Install once, at the root.</strong> Setup lists the packages it finds and the commands for each one.</p>
 <ul>
-<li><strong>Checks per package.</strong> Add the <strong>Pre-commit checks</strong> part, and <code>.agent-kit/checks.conf</code> gets a section for each package:
+<li><strong>Checks per package.</strong> Add the <strong>Pre-commit checks</strong> part, and <code>.dayonekit/checks.conf</code> gets a section for each package:
 <pre class="code-block"><code>[gate apps/web]
 test: pnpm test
 
@@ -139,7 +139,7 @@ test: go test ./...</code></pre>
 **/migrations/           @your-team
 package.json             @your-team
 *lock*                   @your-team
-/.agent-kit/             @your-team
+/.dayonekit/             @your-team
 /.github/                @your-team</code></pre>
 </li>
 <li>Run the agent with an account that can't bypass the ruleset.</li>
@@ -159,7 +159,7 @@ package.json             @your-team
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

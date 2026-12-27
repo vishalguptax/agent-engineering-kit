@@ -267,7 +267,7 @@
       "faq": [
         {
           "q": "Does the installer change my files without asking?",
-          "a": "No. Nothing is written until you confirm, and you can see every change first. Files that change are backed up to `.agent-kit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
+          "a": "No. Nothing is written until you confirm, and you can see every change first. Files that change are backed up to `.dayonekit/backup/`, and `AGENTS.md`, `CLAUDE.md` and settings files are merged, never overwritten."
         },
         {
           "q": "Which AI coding tools does it work with?",
@@ -300,6 +300,16 @@
       "description": "How the installer previews every change, merges AGENTS.md and settings without overwriting, backs up files, records what it did and uninstalls cleanly.",
       "ogTitle": "What the installer does to your files.",
       "llms": "Where files go, how existing files are merged, backups, the install record, update, uninstall and the safety checks."
+    },
+    {
+      "path": "/architecture/",
+      "file": "site/architecture/index.html",
+      "og": "architecture",
+      "nav": "How agents work",
+      "title": "Harness Engineering: How AI Agents Work in Your Project",
+      "description": "Animated flowcharts of how an AI agent fixes a bug, builds a feature or starts a project, and the rules, hooks and reviews that keep it honest.",
+      "ogTitle": "How agents work in your project.",
+      "llms": "Harness engineering in flowcharts: how an agent picks a way of working, fixes a bug, starts a project, builds a feature, which subagents review it, and how checks send it back."
     },
     {
       "path": "/guides/",

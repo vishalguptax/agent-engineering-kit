@@ -1,22 +1,23 @@
 #!/bin/sh
-# DayOneKit — anti-cheat checks, run by .agent-kit/check.sh when this file is installed.
+# DayOneKit — anti-cheat checks, run by .dayonekit/check.sh when this file is installed.
 # Fails when the change adds a suppression comment, skips a test, or deletes a test file: the shortcuts an agent can
-# take to make checks pass without fixing anything. Only new lines count; Markdown, .agent-kit/ and
+# take to make checks pass without fixing anything. Only new lines count; Markdown, .dayonekit/ and
 # Codex agents (.codex/agents/*.toml) are ignored.
 #
-#   sh .agent-kit/anti-cheat.sh            look at all uncommitted changes
-#   sh .agent-kit/anti-cheat.sh --staged   look at what is about to be committed
-#   sh .agent-kit/anti-cheat.sh --base <commit> <allow file> <0|1>   look at everything since that commit (check.sh --base);
-#       1 when a person allowed it, so "agent-kit: allow" counts: an agent could have written that itself
+#   sh .dayonekit/anti-cheat.sh            look at all uncommitted changes
+#   sh .dayonekit/anti-cheat.sh --staged   look at what is about to be committed
+#   sh .dayonekit/anti-cheat.sh --base <commit> <allow file> <0|1>   look at everything since that commit (check.sh --base);
+#       1 when a person allowed it, so "dayonekit: allow" counts: an agent could have written that itself
 #
 # When one is intended, say so where a reviewer will see it:
-#   - a line: add "agent-kit: allow" and the reason to it, e.g. // @ts-ignore agent-kit: allow (the library's types are wrong)
-#   - a deleted test file: add its path (a shell glob) to .agent-kit/anti-cheat.allow
+#   - a line: add "dayonekit: allow" and the reason to it, e.g. dayonekit: allow (the library's types are wrong).
+#     "agent-kit: allow", from before 3.0, still counts
+#   - a deleted test file: add its path (a shell glob) to .dayonekit/anti-cheat.allow
 set -u
 
 staged=0
 since=""
-allow=.agent-kit/anti-cheat.allow
+allow=.dayonekit/anti-cheat.allow
 markers=1
 case "${1:-}" in
   --staged) staged=1 ;;
@@ -28,7 +29,7 @@ case "${1:-}" in
 esac
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 # check.sh starts this in the kit's folder, which in a monorepo can be a package; otherwise use the repository root.
-if [ ! -d .agent-kit ]; then cd "$(git rev-parse --show-toplevel)" || exit 1; fi
+if [ ! -d .dayonekit ]; then cd "$(git rev-parse --show-toplevel)" || exit 1; fi
 failed=0
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
@@ -89,12 +90,13 @@ added_lines | LC_ALL=C awk -F '\t' -v markers="$markers" '
     file = $1
     text = substr($0, length($1) + length($2) + 3)
     # Codex agents are instructions, like Markdown, only in TOML, and the ones from the kit name the shortcuts to look for.
-    if (file ~ /^\.agent-kit\// || file ~ /\.(md|mdx)$/ || file ~ /^\.codex\/agents\/[^\/]+\.toml$/ || (markers && text ~ /agent-kit: allow/)) next
-    if (text ~ /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|type:[ \t]*ignore|noqa|pylint:[ \t]*disable|rubocop:disable|nolint|@SuppressWarnings/) {
+    if (file ~ /^\.(dayonekit|agent-kit)\// || file ~ /\.(md|mdx)$/ || file ~ /^\.codex\/agents\/[^\/]+\.toml$/ || (markers && text ~ /(dayonekit|agent-kit): allow/)) next
+    # On the branch that updates from before 3.0, the old script reads this file too, hence: agent-kit: allow
+    if (text ~ /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|biome-ignore|type:[ \t]*ignore|noqa|pylint:[ \t]*disable|rubocop:disable|nolint|@SuppressWarnings/) { # agent-kit: allow
       print "anti-cheat: new suppression: " file ":" $2 ": " text
       found = 1
     }
-    if (text ~ /(^|[^A-Za-z0-9_])(it|test|describe|context|suite)\.(skip|only|fixme)(\.each)?[ \t]*[(`]|(^|[^A-Za-z0-9_])x(it|test|describe)[ \t]*\(|@Disabled|pytest\.(mark\.)?skip|@unittest\.skip|(^|[^A-Za-z0-9_])t\.Skip(Now|f)?\(|#\[ignore\]|@Ignore([^A-Za-z0-9_]|$)/) {
+    if (text ~ /(^|[^A-Za-z0-9_])(it|test|describe|context|suite)\.(skip|only|fixme)(\.each)?[ \t]*[(`]|(^|[^A-Za-z0-9_])x(it|test|describe)[ \t]*\(|@Disabled|pytest\.(mark\.)?skip|@unittest\.skip|(^|[^A-Za-z0-9_])t\.Skip(Now|f)?\(|#\[ignore\]|@Ignore([^A-Za-z0-9_]|$)/) { # agent-kit: allow
       print "anti-cheat: newly skipped test: " file ":" $2 ": " text
       found = 1
     }
@@ -144,7 +146,7 @@ while IFS= read -r file; do
 done < "$tmp/deleted"
 
 if [ "$failed" -eq 1 ]; then
-  echo "anti-cheat: fix the cause instead. If one is intended, add \"agent-kit: allow\" and the reason to that line, or list the deleted test in .agent-kit/anti-cheat.allow."
+  echo "anti-cheat: fix the cause instead. If one is intended, add \"dayonekit: allow\" and the reason to that line, or list the deleted test in .dayonekit/anti-cheat.allow."
   if [ "$markers" -eq 0 ]; then echo "anti-cheat: on a branch, a person must also allow it (check.sh --allow-gate-changes)."; fi
 fi
 exit "$failed"

@@ -49,7 +49,7 @@ problems = [name for name, ok in {
     "the logo": "██  ▄   █████" in text,
     "the checksum step": "checksum matches" in text,
     "the closing summary": ("Done:" if options else "✓") in text,
-    "the kit's files": (app / ".agent-kit/run.sh").exists() and (app / "AGENTS.md").exists(),
+    "the kit's files": (app / ".dayonekit/run.sh").exists() and (app / "AGENTS.md").exists(),
     "the cursor shown again": text.rfind("\x1b[?25h") > text.rfind("\x1b[?25l"),
 }.items() if not ok]
 if problems:

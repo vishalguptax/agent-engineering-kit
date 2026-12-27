@@ -5,7 +5,7 @@ import { isKnownAdded, type JsonAdded } from "./json-merge.js";
 import { installablePaths, knownJsonAdditions, retiredReferencePaths } from "./layout.js";
 import type { Manifest } from "./manifest.js";
 import type { CommentStyle } from "./text-block.js";
-import { BACKUP_PREFIX, KIT_STATE_DIR, claudeDirRel, legacyBackupPrefix, legacyRecordRel, readTargetFile, recordRel, type Target } from "./target.js";
+import { BACKUP_PREFIX, KIT_STATE_DIR, OLD_STATE_DIR, claudeDirRel, legacyBackupPrefix, legacyRecordRel, readTargetFile, recordRel, type Target } from "./target.js";
 
 /** One file the installer wrote. Paths are POSIX-style, relative to the target root. */
 export interface RecordEntry {
@@ -25,7 +25,7 @@ export interface RecordEntry {
   userContent?: boolean;
 }
 
-/** Contents of <target>/.agent-kit/install.json. */
+/** Contents of <target>/.dayonekit/install.json. */
 export interface InstallRecord {
   schemaVersion: 2;
   kitVersion: string;
@@ -49,7 +49,7 @@ export function hashText(text: string): string {
 /** Paths earlier kit versions wrote that are no longer used; allowed in a record so Update can remove them. */
 function legacyPaths(manifest: Manifest, target: Target): string[] {
   const claude = target.mode === "global" ? "" : ".claude/";
-  return ["docs/AGENT_ENGINEERING_RULES.md", `${claude}hooks/format.sh`, ...retiredReferencePaths(manifest)].flatMap((p) => [p, `${p}.kit-new`]);
+  return ["docs/AGENT_ENGINEERING_RULES.md", ".github/hooks/agent-kit.json", `${claude}hooks/format.sh`, ...retiredReferencePaths(manifest)].flatMap((p) => [p, `${p}.kit-new`]);
 }
 
 /**
@@ -69,6 +69,7 @@ export function readRecord(target: Target, manifest: Manifest): InstallRecord | 
     throw new Error(`The install record ${rel} is damaged (${(error as Error).message}). Move it aside to install fresh; the installer will then treat existing files as yours.`);
   }
   const record = current !== null ? (parsed as InstallRecord) : fromVersion1(parsed, manifest);
+  if (isBeforeRename(record)) useNewFolder(record);
   if (Array.isArray(record.createdDirs)) record.createdDirs = record.createdDirs.map((dir: unknown) => repairedDir(dir, target)) as string[];
   const problems = recordProblems(record, manifest, target);
   if (problems.length > 0) {
@@ -90,6 +91,31 @@ function repairedDir(dir: unknown, target: Target): unknown {
   const withoutUps = `/${dir.replace(/^(\.\.\/)+/, "")}`;
   const root = target.root.split(path.sep).join("/").replace(/^[A-Za-z]:/, "");
   return withoutUps.startsWith(`${root}/`) ? withoutUps.slice(root.length + 1) : dir;
+}
+
+/** Whether a kit from before 3.0 wrote this record: its folder was called .agent-kit/ then. */
+export function isBeforeRename(record: InstallRecord | null): boolean {
+  return typeof record?.kitVersion === "string" && Number.parseInt(record.kitVersion, 10) < 3;
+}
+
+/** Points an old record's paths at the folder's new name. The record isn't validated yet, so anything odd is left for that. */
+function useNewFolder(record: InstallRecord) {
+  const renamed = <T>(value: T): T => (typeof value === "string" && (value === OLD_STATE_DIR || value.startsWith(`${OLD_STATE_DIR}/`)) ? ((KIT_STATE_DIR + value.slice(OLD_STATE_DIR.length)) as T) : value);
+  for (const entries of [record.filesCreated, record.filesModified]) {
+    if (!Array.isArray(entries)) continue;
+    for (const entry of entries) {
+      if (typeof entry !== "object" || entry === null) continue;
+      entry.path = renamed(entry.path);
+      if (entry.originalBackup !== undefined) entry.originalBackup = renamed(entry.originalBackup);
+    }
+  }
+  if (Array.isArray(record.createdDirs)) record.createdDirs = record.createdDirs.map(renamed);
+  if (Array.isArray(record.backups)) record.backups = record.backups.map(renamed);
+}
+
+/** The path a file had before 3.0: how a backup made then ends. */
+function oldPath(rel: string): string {
+  return rel.startsWith(`${KIT_STATE_DIR}/`) ? OLD_STATE_DIR + rel.slice(KIT_STATE_DIR.length) : rel;
 }
 
 /** True when the record on disk is still in the pre-release location (apply removes it after writing the new one). */
@@ -181,7 +207,7 @@ function recordProblems(record: InstallRecord, manifest: Manifest, target: Targe
       problems.push(`it claims to have modified "${entry.path}"`);
     }
     const backup = entry.originalBackup;
-    if (backup !== undefined && (typeof backup !== "string" || !isBackupPath(backup) || !backup.endsWith(`/${entry.path}`))) {
+    if (backup !== undefined && (typeof backup !== "string" || !isBackupPath(backup) || !(backup.endsWith(`/${entry.path}`) || backup.endsWith(`/${oldPath(entry.path)}`)))) {
       problems.push(`it points to a backup at "${String(backup)}"`);
     }
   }

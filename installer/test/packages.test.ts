@@ -111,8 +111,8 @@ test("security: a folder name that checks.conf can't hold safely is left out", (
 });
 
 test("suggested folder checks are accepted by check.sh", { skip: process.platform === "win32" }, () => {
-  const dir = project({ "apps/web/package.json": pkg({ test: "exit 0" }), ".agent-kit/x": "" });
-  writeFileSync(path.join(dir, ".agent-kit/checks.conf"), suggestChecks(projectTarget(dir)));
+  const dir = project({ "apps/web/package.json": pkg({ test: "exit 0" }), ".dayonekit/x": "" });
+  writeFileSync(path.join(dir, ".dayonekit/checks.conf"), suggestChecks(projectTarget(dir)));
   const result = spawnSync("sh", [path.join(KIT_ROOT, "checks/check.sh")], { cwd: dir, encoding: "utf8" });
   assert.equal(result.stdout, "checks passed: test (apps/web)\n");
 });

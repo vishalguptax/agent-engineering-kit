@@ -19,6 +19,7 @@ import { presetSelection } from "../installer/dist/core/resolve.js";
 import { projectTarget } from "../installer/dist/core/target.js";
 import { capabilitiesOf } from "../installer/dist/tools/capabilities.js";
 import { TOOL_PROFILES } from "../installer/dist/tools/profiles.js";
+import { diagram, diagramNames } from "./diagrams.mjs";
 import { installTabs } from "./install-commands.mjs";
 import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 
@@ -465,7 +466,7 @@ export function renderHead(page, data) {
 }
 
 // The docs' side list, in reading order. Tool setup pages belong to it too, under Tools.
-const DOCS = ["/start/", "/install/", "/rules/", "/agents/", "/skills/", "/safety/", "/tools/", "/how-it-works/"].map((docPath) => PAGES.find((p) => p.path === docPath));
+const DOCS = ["/start/", "/install/", "/rules/", "/agents/", "/skills/", "/safety/", "/tools/", "/how-it-works/", "/architecture/"].map((docPath) => PAGES.find((p) => p.path === docPath));
 const inDocs = (page) => DOCS.includes(page) || page.section === "/tools/";
 
 function navLink(href, label, { current = false, wide = false } = {}) {
@@ -662,7 +663,7 @@ function fileSummary(tool) {
   const skills = paths.filter((p) => p.endsWith("/SKILL.md"));
   if (skills.length) rows.push([`${path.posix.dirname(path.posix.dirname(skills[0]))}/`, `${skills.length} skills: ${skills.map((p) => path.posix.basename(path.posix.dirname(p))).join(", ")}`]);
   const agents = paths.filter((p) => /\/agents\/[\w.-]+\.(md|toml)$/.test(p));
-  const native = agents.filter((p) => !p.startsWith(".agent-kit/"));
+  const native = agents.filter((p) => !p.startsWith(".dayonekit/"));
   if (native.length) rows.push([`${path.posix.dirname(native[0])}/`, `${native.length} sub-agents, in ${setupName(tool)}’s own format`]);
   for (const spec of [tool.formatHook, tool.secretGuard]) {
     if (!spec || spec.kind === "note") continue;
@@ -671,13 +672,13 @@ function fileSummary(tool) {
   }
   if (tool.instructions.kind === "gemini-context") add(".gemini/settings.json", "adds AGENTS.md to the files Gemini CLI reads, keeping GEMINI.md");
   const listed = (p) => rows.some(([place]) => (place.endsWith("/") ? p.startsWith(place) : p === place));
-  const other = paths.filter((p) => !p.startsWith(".agent-kit/") && !listed(p));
+  const other = paths.filter((p) => !p.startsWith(".dayonekit/") && !listed(p));
   if (other.length) throw new Error(`${tool.id}: the setup page doesn't explain ${other.join(", ")}`);
-  rows.push([".agent-kit/", `the rulebook, ${agents.length - native.length} reviewer and helper instructions, the plan template${has(".agent-kit/format.mjs") ? ", the format script" : ""}, the install record and backups`]);
+  rows.push([".dayonekit/", `the rulebook, ${agents.length - native.length} reviewer and helper instructions, the plan template${has(".dayonekit/format.mjs") ? ", the format script" : ""}, the install record and backups`]);
   return rows;
 }
 
-const INSTALL_RECORD = ".agent-kit/install.json";
+const INSTALL_RECORD = ".dayonekit/install.json";
 
 /** What the installer prints for a real install in an empty project, from its plan to "Done", with the middle of the file list left out. */
 function installOutput(toolId) {
@@ -885,6 +886,7 @@ const BLOCKS = {
   doc: (_, page) => docBody(page),
   "tool-list": toolList,
   "install-panel": installPanel,
+  ...Object.fromEntries(diagramNames.map((name) => [`diagram-${name}`, () => diagram(name)])),
   side: renderSide,
   faq: faqBlock,
   "always-on": (d) => `\n${renderMarkdown(d.rulesBlock.replace(/^## .*\n/, ""))}\n      `,

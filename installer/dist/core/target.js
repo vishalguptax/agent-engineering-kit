@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { realpathAllowingMissing, resolveInside } from "./paths.js";
@@ -26,7 +26,9 @@ export function claudeDirRel(target) {
     return target.mode === "global" ? "" : ".claude";
 }
 /** The installer's own folder in the target: install record, backups and kit scripts. */
-export const KIT_STATE_DIR = ".agent-kit";
+export const KIT_STATE_DIR = ".dayonekit";
+/** What that folder was called before 3.0. An update moves it, with everything in it, to the new name. */
+export const OLD_STATE_DIR = ".agent-kit";
 export const BACKUP_PREFIX = `${KIT_STATE_DIR}/backup/`;
 export function recordRel() {
     return `${KIT_STATE_DIR}/install.json`;
@@ -46,11 +48,46 @@ export function legacyBackupPrefix(target) {
 export function absolute(target, rel) {
     return path.join(target.root, ...rel.split("/"));
 }
+/** True while an install from before 3.0 still has its folder under the old name. */
+export function usesOldFolder(target) {
+    return existsSync(absolute(target, `${OLD_STATE_DIR}/install.json`)) && !existsSync(absolute(target, recordRel()));
+}
+/** Why the old folder can't be moved to its new name, or null when it can (or needn't be). */
+export function moveProblem(target) {
+    if (!usesOldFolder(target) || !existsSync(absolute(target, KIT_STATE_DIR)))
+        return null;
+    return `The kit's folder is now called ${KIT_STATE_DIR}/, but this project has both ${OLD_STATE_DIR}/ (with the install record) and ${KIT_STATE_DIR}/. Move your files from ${KIT_STATE_DIR}/ into ${OLD_STATE_DIR}/, remove ${KIT_STATE_DIR}/ and run the installer again.`;
+}
+/** Gives the old folder its new name; false when there is none. One rename, so it's never left half moved. */
+export function moveOldFolder(target) {
+    if (!usesOldFolder(target))
+        return false;
+    const from = resolveInside(target.root, OLD_STATE_DIR);
+    const to = resolveInside(target.root, KIT_STATE_DIR);
+    try {
+        renameSync(from, to);
+        return true;
+    }
+    catch (error) {
+        throw new Error(`Nothing was changed: ${OLD_STATE_DIR}/ couldn't be renamed to ${KIT_STATE_DIR}/ (${error.code}). Close programs that use files in it, then run the installer again.`);
+    }
+}
+/** Undoes moveOldFolder after a failed update. */
+export function moveFolderBack(target) {
+    renameSync(resolveInside(target.root, KIT_STATE_DIR), resolveInside(target.root, OLD_STATE_DIR));
+}
 /**
  * Current contents of a target file, or null if it doesn't exist.
  * Throws for paths that escape the target or are symlinks, so nothing outside the target is ever read.
+ * Until apply moves the old folder, this shows the target as it will be after the move.
  */
 export function readTargetFile(target, rel) {
+    if (usesOldFolder(target)) {
+        if (rel.startsWith(`${OLD_STATE_DIR}/`))
+            return null;
+        if (rel.startsWith(`${KIT_STATE_DIR}/`))
+            rel = OLD_STATE_DIR + rel.slice(KIT_STATE_DIR.length);
+    }
     const file = resolveInside(target.root, rel);
     return existsSync(file) ? readFileSync(file, "utf8") : null;
 }

@@ -109,11 +109,11 @@ test("format hooks: one documented entry per tool, identified by its command", (
   const claude = formatHookAddition("claude-settings");
   assert.deepEqual(claude.path, ["hooks", "PostToolUse"]);
   const [group] = claude.items as { hooks: { command: string }[] }[];
-  assert.equal(group.hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.agent-kit/format.mjs" --from claude');
+  assert.equal(group.hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.dayonekit/format.mjs" --from claude');
   const cursor = mergeJson(null, [formatHookAddition("cursor-hooks")], ".cursor/hooks.json", formatHookSeed("cursor-hooks"));
-  assert.deepEqual(JSON.parse(cursor.text), { version: 1, hooks: { afterFileEdit: [{ command: "node .agent-kit/format.mjs --from cursor" }] } });
+  assert.deepEqual(JSON.parse(cursor.text), { version: 1, hooks: { afterFileEdit: [{ command: "node .dayonekit/format.mjs --from cursor" }] } });
   const devin = formatHookAddition("devin-hooks");
-  assert.deepEqual(devin.items, [{ command: "node .agent-kit/format.mjs --from devin", powershell: "node .agent-kit/format.mjs --from devin", show_output: false }]);
+  assert.deepEqual(devin.items, [{ command: "node .dayonekit/format.mjs --from devin", powershell: "node .dayonekit/format.mjs --from devin", show_output: false }]);
 });
 
 test("secret guard: Claude deny rules and ignore-file lines", () => {

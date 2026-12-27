@@ -1,9 +1,9 @@
 /**
- * The Harness Profile file the hooks read (.agent-kit/harness.conf). The harness-setup skill writes it (and the
+ * The Harness Profile file the hooks read (.dayonekit/harness.conf). The harness-setup skill writes it (and the
  * matching "## Harness Profile" section in AGENTS.md); the installer's optional Profile step only pre-fills it.
  * Either way it belongs to the project: never updated, recorded or removed by the installer.
  */
-export const HARNESS_CONF = ".agent-kit/harness.conf";
+export const HARNESS_CONF = ".dayonekit/harness.conf";
 
 /** Each setting's values, default first; `comment` is the order the file lists them in (as the skill's template). */
 export const HARNESS_SETTINGS = {

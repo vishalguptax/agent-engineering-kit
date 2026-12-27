@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkSite } from "./check-site.mjs";
+import { diagramNames, diagramParts } from "./diagrams.mjs";
 import { installCommands, installTabs } from "./install-commands.mjs";
 import {
   PAGES,
@@ -324,6 +325,7 @@ for (const id of ["claude-code", "codex", "cursor"]) {
 const PUBLIC_PATHS = [
   "/",
   "/agents/",
+  "/architecture/",
   "/changelog/",
   "/guides/",
   "/guides/agents-md-vs-claude-md/",
@@ -505,7 +507,7 @@ test("the npm package doesn't ship the site or the build script", () => {
 
 test("the Pages workflow builds, checks and deploys website/ on the right triggers with the right permissions", () => {
   const yml = read(".github/workflows/pages.yml").replace(/^\s*#.*$/gm, "");
-  const inputs = ["docs/install-with-an-agent.md", "install.sh", "install.ps1", "website/**", "site/**", "scripts/build-site.mjs", "scripts/install-commands.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
+  const inputs = ["docs/install-with-an-agent.md", "install.sh", "install.ps1", "website/**", "site/**", "scripts/build-site.mjs", "scripts/install-commands.mjs", "scripts/diagrams.mjs", ".github/workflows/pages.yml", "CHANGELOG.md", "kit/**", "installer/kit.manifest.json", "installer/dist/**", "package.json", "scripts/live-numbers.json", "scripts/site-content.json"];
   for (const p of inputs) assert.match(yml, new RegExp(`^\\s+- "${p.replace(/[.*/]/g, "\\$&")}"$`, "m"), p);
   assert.match(yml, /workflow_dispatch:/);
   assert.match(yml, /cron: "0 \*\/12 \* \* \*"/);
@@ -559,5 +561,20 @@ test("every link inside a docs page points to a heading on it", () => {
   for (const page of PAGES.filter((p) => p.doc)) {
     const html = docBody(page);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `${page.doc}: #${id}`);
+  }
+});
+
+test("the flowcharts: every arrow joins two boxes, every run is a path without gaps, and every source exists", () => {
+  for (const name of diagramNames) {
+    const { ends, runs, sources } = diagramParts(name);
+    // CI's way back joins another arrow instead of a box.
+    for (const [arrow, [from, to]] of Object.entries(ends)) assert.ok(from && (to || arrow === "ciFail"), `${name}: ${arrow}`);
+    for (const [label, steps] of Object.entries(runs)) {
+      for (const [i, [arrow]] of steps.entries()) {
+        const [from] = ends[arrow];
+        if (i > 0 && !["guide", "look", "send"].includes(arrow)) assert.equal(from, ends[steps[i - 1][0]][1], `${name}, ${label}: ${arrow}`);
+      }
+    }
+    for (const source of sources) assert.ok(existsSync(path.join(ROOT, source)), source);
   }
 });

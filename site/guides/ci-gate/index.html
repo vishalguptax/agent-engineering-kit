@@ -53,9 +53,9 @@
       <h1>Run the gate in CI</h1>
     </div>
     <div class="prose">
-<p><strong>Why:</strong> the checks on your computer help the agent, but they can be bypassed. <code>git commit --no-verify</code> skips the pre-commit hook, a fresh clone doesn't have it, and an agent can edit <code>.agent-kit/checks.conf</code>. CI is the place it can't reach.</p>
+<p><strong>Why:</strong> the checks on your computer help the agent, but they can be bypassed. <code>git commit --no-verify</code> skips the pre-commit hook, a fresh clone doesn't have it, and an agent can edit <code>.dayonekit/checks.conf</code>. CI is the place it can't reach.</p>
 <p><strong>What you need:</strong> the kit's <strong>Pre-commit checks</strong> part (and <strong>Anti-cheat</strong>, if you want it) installed, committed, and on your main branch.</p>
-<nav class="sheet" aria-label="On this page"><p>On this page</p><ol><li><a href="#github-actions">GitHub Actions</a></li><li><a href="#make-it-count">Make it count</a></li><li><a href="#what-it-checks">What it checks</a></li><li><a href="#when-you-mean-to-change-the-gate">When you mean to change the gate</a></li><li><a href="#what-it-cant-catch">What it can't catch</a></li></ol></nav>
+<nav class="sheet" aria-label="On this page"><p>On this page</p><ol><li><a href="#github-actions">GitHub Actions</a></li><li><a href="#make-it-count">Make it count</a></li><li><a href="#updating-to-30">Updating to 3.0</a></li><li><a href="#what-it-checks">What it checks</a></li><li><a href="#when-you-mean-to-change-the-gate">When you mean to change the gate</a></li><li><a href="#what-it-cant-catch">What it can't catch</a></li></ol></nav>
 <h2 id="github-actions">GitHub Actions</h2>
 <p>Save this as <code>.github/workflows/agent-gate.yml</code>, and change the marked step to install your project:</p>
 <pre class="code-block"><code>name: Agent gate
@@ -77,23 +77,30 @@ jobs:
           BASE: refs/remotes/origin/${{ github.base_ref }}
           ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'gate-change-ok') &amp;&amp; '--allow-gate-changes' || '' }}
         run: |
-          git show &quot;$BASE:.agent-kit/check.sh&quot; &gt; &quot;$RUNNER_TEMP/check.sh&quot;
+          git show &quot;$BASE:.dayonekit/check.sh&quot; &gt; &quot;$RUNNER_TEMP/check.sh&quot;
           sh &quot;$RUNNER_TEMP/check.sh&quot; --base &quot;$BASE&quot; --files-only $ALLOW
       - run: npm ci # change this: install what your checks need
       - name: Run the checks
         env:
           BASE: refs/remotes/origin/${{ github.base_ref }}
         run: sh &quot;$RUNNER_TEMP/check.sh&quot; --base &quot;$BASE&quot; --allow-gate-changes # the step above already judged those</code></pre>
-<p><strong>In a monorepo package:</strong> add <code>working-directory: apps/web</code> to both gate steps, and read the script with <code>git show &quot;$BASE:apps/web/.agent-kit/check.sh&quot;</code>.</p>
+<p><strong>In a monorepo package:</strong> add <code>working-directory: apps/web</code> to both gate steps, and read the script with <code>git show &quot;$BASE:apps/web/.dayonekit/check.sh&quot;</code>.</p>
 <p><strong>Other CI systems:</strong> fetch the full history, then run the same commands with your base branch, in the same order: compare files first, then install, then check.</p>
 <h2 id="make-it-count">Make it count</h2>
 <ol>
 <li>In your branch protection or ruleset for the main branch, make the <strong>gate</strong> job a required check.</li>
 <li>Require a person's review for the gate's own files. In <code>CODEOWNERS</code>:
-<pre class="code-block"><code>/.agent-kit/          @your-team
+<pre class="code-block"><code>/.dayonekit/          @your-team
 /.github/workflows/   @your-team</code></pre>
 <p>This matters: GitHub runs a pull request's own version of the workflow, so without it a pull request could remove the gate.</p></li>
 </ol>
+<h2 id="updating-to-30">Updating to 3.0</h2>
+<p>Kit 3.0 renamed <code>.agent-kit/</code> to <code>.dayonekit/</code>. The pull request with that update changes the gate's own files, so a person reviews it and adds the <code>gate-change-ok</code> label. Afterwards, replace <code>.agent-kit</code> with <code>.dayonekit</code> in this workflow and in <code>CODEOWNERS</code>. Until you do, the workflow keeps working, because the update leaves a copy of <code>check.sh</code> at the old path.</p>
+<p>The gate runs that pull request with the <strong>base branch's</strong> commands and protected list. If those name files in <code>.agent-kit/</code>, it fails even with the label:</p>
+<ul>
+<li><strong>In <code>protected</code>:</strong> first merge a small pull request that removes those lines, then add them back with the new name after the update.</li>
+<li><strong>In <code>checks.conf</code>:</strong> keep a copy of the script the command runs at its old path until the update is merged.</li>
+</ul>
 <h2 id="what-it-checks">What it checks</h2>
 <p>Everything since the branch left the base branch, whether or not it's committed:</p>
 <ul>
@@ -104,10 +111,10 @@ jobs:
 <p>It fails if there are no commands at all, so an empty <code>checks.conf</code> can't look like a pass. A change outside every section's folders, such as a README, passes and says nothing was checked.</p>
 <h2 id="when-you-mean-to-change-the-gate">When you mean to change the gate</h2>
 <p>Editing <code>checks.conf</code>, updating the kit, or removing a line from <code>protected</code> fails with &quot;gate file changed&quot;. Review the change, then add the <code>gate-change-ok</code> label. The new version takes effect once merged. Remove the label if more commits arrive, so they get reviewed too. Adding lines to <code>protected</code> is always fine.</p>
-<p>The same label allows a suppression marked <code>agent-kit: allow</code>. In CI the marker alone isn't enough, because an agent could write it.</p>
+<p>The same label allows a suppression marked <code>dayonekit: allow</code>. In CI the marker alone isn't enough, because an agent could write it.</p>
 <p><strong>Removing a package that has its own section?</strong> Remove the section in one pull request, then the folder in the next.</p>
 <h2 id="what-it-cant-catch">What it can't catch</h2>
-<p>A pull request can still change what a command <em>does</em>, such as the <code>test</code> script in <code>package.json</code> or the tests themselves. It also runs its own code during install, so treat the second step as you would any CI test run. Protect important tests in <code>.agent-kit/protected</code>, and keep a person reviewing.</p>
+<p>A pull request can still change what a command <em>does</em>, such as the <code>test</code> script in <code>package.json</code> or the tests themselves. It also runs its own code during install, so treat the second step as you would any CI test run. Protect important tests in <code>.dayonekit/protected</code>, and keep a person reviewing.</p>
 <p><a href="https://github.com/vishalguptax/dayonekit/blob/main/docs/ci-gate.md">Read or edit this page on GitHub</a></p>
     </div>
   <!-- /bake:doc --></main>
@@ -115,7 +122,7 @@ jobs:
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

@@ -59,7 +59,7 @@ test("review policy: a project's own REVIEW.md and BUGBOT.md keep their text thr
   applyPlan({ manifest, plan: install });
   for (const file of ["REVIEW.md", ".cursor/BUGBOT.md"]) {
     const text = readFileSync(path.join(dir, file), "utf8");
-    assert.ok(text.startsWith(own) && text.includes("agent-engineering-kit:start"), file);
+    assert.ok(text.startsWith(own) && text.includes("dayonekit:start"), file);
   }
   applyPlan({ manifest, plan: planUninstall(manifest, projectTarget(dir)) });
   for (const file of ["REVIEW.md", ".cursor/BUGBOT.md"]) assert.equal(readFileSync(path.join(dir, file), "utf8"), own, file);

@@ -106,17 +106,17 @@ Guides that help with or without the kit:
 
 | Part | What it does |
 |---|---|
-| **Engineering rules** | The rulebook (`.agent-kit/RULES.md`): stack, workflow, principles, code quality, testing, security, UI, a review checklist, debugging and git. Reference only: skills and agents open the section they need |
+| **Engineering rules** | The rulebook (`.dayonekit/RULES.md`): stack, workflow, principles, code quality, testing, security, UI, a review checklist, debugging and git. Reference only: skills and agents open the section they need |
 | **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
 | **Skills** | `feature` (plan to review, for bigger work), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
 | **Approach skills** | `new-project` (from an empty folder to a running app with one test), `kickoff` (one message before non-trivial work: what it understood, at most 3 costed questions, or "use my Profile defaults") and `harness-setup` (asks once how the agent should work here and saves it as the `## Harness Profile` in `AGENTS.md`) |
 | **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
-| **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.agent-kit/format.mjs`, run by Node) |
+| **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.dayonekit/format.mjs`, run by Node) |
 | **Review policy** | `REVIEW.md`, and `.cursor/BUGBOT.md` for Cursor: what an automatic code reviewer should look for |
 | **Secret guard** | Keeps agents' file tools away from `.env` files and `secrets/`, in the tools that support it |
-| **Pre-commit checks** (optional) | Runs the commands in `.agent-kit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
-| **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `agent-kit: allow` |
+| **Pre-commit checks** (optional) | Runs the commands in `.dayonekit/checks.conf` (`[fast]` lint and type-check, `[gate]` tests and build) before each commit and refuses changes to protected files such as acceptance tests |
+| **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `dayonekit: allow` |
 | **Stop-gate hook** (optional) | Keeps the agent working while the checks fail (at most 3 times in a row), in the tools whose docs confirm a blocking stop hook |
 | **Continuous checks hook** (optional) | After each edit, runs the `[fast]` checks and sends only the failures back to the agent, when your Harness Profile asks for it |
 

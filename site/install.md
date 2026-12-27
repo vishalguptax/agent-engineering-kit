@@ -131,8 +131,8 @@ Run the same command without `--dry-run` and with `--yes`, only after the user s
 
 - Run the same command with `--dry-run` again: it should say **Nothing to change**.
 - Every JSON file the installer changed is still valid JSON.
-- If the format hook was installed: pipe `{"tool_input":{"file_path":"<an existing source file>"}}` into `node .agent-kit/format.mjs --from claude`. It must exit 0, and `git diff` should show nothing unexpected.
-- If checks were installed: `sh .agent-kit/check.sh` passes.
+- If the format hook was installed: pipe `{"tool_input":{"file_path":"<an existing source file>"}}` into `node .dayonekit/format.mjs --from claude`. It must exit 0, and `git diff` should show nothing unexpected.
+- If checks were installed: `sh .dayonekit/check.sh` passes.
 
 ## 9. Finish
 

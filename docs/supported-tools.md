@@ -5,7 +5,7 @@
 Pick your tools in the installer (or pass `--tools a,b,c`; `--list-tools` prints this list). The kit is written once and installed in each tool's own format. Shared files such as `AGENTS.md` and `.agents/skills/` are written once for every tool that reads them.
 
 - **✓** the installer writes it.
-- **as reference** the tool has no file-based sub-agents, so the skills tell it to read `.agent-kit/agents/<name>.md` and do that review itself.
+- **as reference** the tool has no file-based sub-agents, so the skills tell it to read `.dayonekit/agents/<name>.md` and do that review itself.
 - **note** it can't be set safely from the project, so the preview tells you exactly what to do.
 - **—** the tool doesn't support it. The optional pre-commit checks still apply, whichever tool made the change.
 - In the post-edit feedback, blocking stop and question UI columns, each mark links to the tool's doc page that shows it.
@@ -81,8 +81,8 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Agents:** Agents in .github/agents (or a shared folder it also reads).
 - **Format on edit:** Copilot's hook input doesn't document which file was edited, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.
 - **Secret guard:** Copilot can't be told to skip .env from inside the repo. Use content exclusion in your GitHub repository or organization settings (not supported in VS Code agent mode).
-- **Post-edit feedback:** An after-edit hook that sends the [fast] checks' failures to the agent, in .github/hooks/agent-kit.json. Copilot's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks in VS Code are a preview and need a trusted folder. ([docs](https://docs.github.com/en/copilot/reference/hooks-reference))
-- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .github/hooks/agent-kit.json. Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.github.com/en/copilot/reference/hooks-reference))
+- **Post-edit feedback:** An after-edit hook that sends the [fast] checks' failures to the agent, in .github/hooks/dayonekit.json. Copilot's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks in VS Code are a preview and need a trusted folder. ([docs](https://docs.github.com/en/copilot/reference/hooks-reference))
+- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .github/hooks/dayonekit.json. Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback. ([docs](https://docs.github.com/en/copilot/reference/hooks-reference))
 - **Question UI:** The agent can ask multiple-choice questions with askQuestions (VS Code). ([docs](https://code.visualstudio.com/docs/agents/reference/tools-reference))
 - **Detected by:** `.github/copilot-instructions.md`, `.github/instructions`, `.github/agents`, `.github/prompts`, `.github/skills`
 - **Docs** (checked 2026-12-22): <https://code.visualstudio.com/docs/agent-customization/custom-instructions>, <https://code.visualstudio.com/docs/agent-customization/agent-skills>, <https://code.visualstudio.com/docs/agent-customization/custom-agents>, <https://docs.github.com/en/copilot/reference/customization-cheat-sheet>
@@ -109,7 +109,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Format on edit:** Antigravity's hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it. The optional pre-commit check covers formatting.
 - **Secret guard:** Set a deny rule for read_file(.env) in Antigravity's permission settings (Settings UI, or ~/.gemini/antigravity-cli/settings.json for the CLI).
 - **Post-edit feedback:** Antigravity's PostToolUse hook can't send text back to the agent, so there's no feedback after edits; the verify skill and the pre-commit checks still run the [fast] checks. ([docs](https://antigravity.google/docs/hooks))
-- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .agents/hooks.json. Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .agent-kit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in. ([docs](https://antigravity.google/docs/hooks/))
+- **Blocking stop:** A stop hook that keeps the agent working while the checks fail, in .agents/hooks.json. Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .dayonekit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in. ([docs](https://antigravity.google/docs/hooks/))
 - **Question UI:** The agent can ask multiple-choice questions with ask_question. ([docs](https://antigravity.google/docs/hooks))
 - **Detected by:** `.agents/rules`, `.agents/workflows`, `.agents/hooks.json`, `.agents/mcp_config.json`, `.agent`
 - **Docs** (checked 2026-12-22): <https://antigravity.google/docs/rules>, <https://antigravity.google/docs/skills>, <https://antigravity.google/docs/subagents>, <https://antigravity.google/docs/permissions>
@@ -118,7 +118,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .grok/skills (or a shared folder it also reads).
-- **Agents:** Grok Build's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Grok Build's custom agent file format isn't documented yet. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Grok Build has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Add a deny rule for reading .env to [permission] rules in .grok/config.toml.
 - **Post-edit feedback:** Grok Build has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://docs.grok.com/build/features/hooks))
@@ -131,7 +131,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .agents/skills (or a shared folder it also reads).
-- **Agents:** Cascade has no file-based sub-agents. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Cascade has no file-based sub-agents. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Devin Desktop (formerly Windsurf) now reads hooks from .devin/hooks.v1.json, and its hook input doesn't document the edited file's path, so the kit doesn't install a format hook for it (and removes the one kit 1.2 wrote in .devin/hooks.json). The optional pre-commit check covers formatting.
 - **Secret guard:** Entries in .codeiumignore. Devin Local's own file tools don't honour ignore files; to keep it out of .env, list it in .gitignore and turn off Gitignore access in its settings.
 - **Post-edit feedback:** An after-edit hook that sends the [fast] checks' failures to the agent, in .devin/hooks.v1.json. Devin's hook input doesn't document the edited file, so the [fast] checks run on the whole project. Hooks don't run in Restricted Mode. ([docs](https://docs.devin.ai/cli/extensibility/hooks/overview))
@@ -211,7 +211,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .cline/skills (or a shared folder it also reads).
-- **Agents:** Cline's custom agent file format isn't documented yet. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Cline's custom agent file format isn't documented yet. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Cline has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Cline's .clineignore is being deprecated and doesn't block reads. To keep Cline out of .env, add its documented PreToolUse guard hook (.clinerules/hooks/PreToolUse, with Enable Hooks on), or install its "Block Ignored File Access" plugin, which uses .gitignore but doesn't block shell commands.
 - **Post-edit feedback:** Cline's hooks are TypeScript SDK plugins (CLI and Kanban only), not shell hooks, and the kit doesn't ship one; the verify skill and the pre-commit checks run the [fast] checks. ([docs](https://docs.cline.bot/sdk/plugins.md))
@@ -224,7 +224,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .agents/skills (or a shared folder it also reads).
-- **Agents:** Zed has no file-based sub-agents. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Zed has no file-based sub-agents. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Zed has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Deny agent access to .env with agent.tool_permissions in your Zed settings.
 - **Post-edit feedback:** Zed has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://zed.dev/docs/tasks.md))
@@ -238,7 +238,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .agents/skills (or a shared folder it also reads).
-- **Agents:** Amp creates sub-agents through its plugin API, not files. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Amp creates sub-agents through its plugin API, not files. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Amp has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Amp has no ignore file; disable file reads of .env through a tool.call plugin or amp.tools.disable.
 - **Post-edit feedback:** Amp runs TypeScript plugins, not shell hooks, and the kit doesn't ship a plugin yet; the verify skill and the pre-commit checks run the [fast] checks. ([docs](https://ampcode.com/docs/plugin-api))
@@ -251,7 +251,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .agents/skills (or a shared folder it also reads).
-- **Agents:** Warp's agent profiles are set in the app, not files. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Warp's agent profiles are set in the app, not files. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Warp has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Restrict file reads in your Warp agent profile's permissions.
 - **Post-edit feedback:** Warp has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://docs.warp.dev/agents/))
@@ -267,7 +267,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 - **Agents:** Aider has no sub-agents.
 - **Format on edit:** Aider has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Entries in .aiderignore.
-- **Post-edit feedback:** Aider has no hooks, but it lints after each edit: set lint-cmd to "sh .agent-kit/check.sh --fast" in .aider.conf.yml (it passes the edited files) to get the [fast] checks. ([docs](https://aider.chat/docs/usage/lint-test.html))
+- **Post-edit feedback:** Aider has no hooks, but it lints after each edit: set lint-cmd to "sh .dayonekit/check.sh --fast" in .aider.conf.yml (it passes the edited files) to get the [fast] checks. ([docs](https://aider.chat/docs/usage/lint-test.html))
 - **Blocking stop:** Aider has no hook that can keep the agent from finishing; the verify skill and the pre-commit checks are the fallback. ([docs](https://aider.chat/docs/config/aider_conf.html))
 - **Question UI:** Aider has no documented question tool; the agent asks with numbered options. ([docs](https://aider.chat/docs/config/options.html))
 - **Detected by:** `.aider.conf.yml`, `.aiderignore`
@@ -277,7 +277,7 @@ Only behaviour the tools' own docs describe is used. Global installs (`--global`
 
 - **Rules:** Reads the kit's block in AGENTS.md.
 - **Skills:** Skills in .agents/skills (or a shared folder it also reads).
-- **Agents:** Generic agents get the agent instructions as reference files. The skills point to .agent-kit/agents/ instead.
+- **Agents:** Generic agents get the agent instructions as reference files. The skills point to .dayonekit/agents/ instead.
 - **Format on edit:** Any other agent (AGENTS.md) has no documented after-edit hook; use the pre-commit checks.
 - **Secret guard:** Any other agent (AGENTS.md) has no way to block file reads.
 - **Post-edit feedback:** Any other agent (AGENTS.md) has no hook that can send feedback to the agent after an edit; the verify skill and the pre-commit checks cover it. ([docs](https://agents.md/))

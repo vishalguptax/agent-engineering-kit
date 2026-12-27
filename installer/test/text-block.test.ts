@@ -56,8 +56,8 @@ test("the project template is read from Appendix A of the rules file", () => {
 
 test("hash-comment files (ignore files, shell scripts) use # markers", () => {
   const { start, end } = markersFor("hash");
-  assert.equal(start, "# agent-engineering-kit:start");
-  assert.equal(end, "# agent-engineering-kit:end");
+  assert.equal(start, "# dayonekit:start");
+  assert.equal(end, "# dayonekit:end");
   const installed = upsertBlock("node_modules/\n", ".env\nsecrets/\n", "hash").text;
   assert.equal(installed, `node_modules/\n\n${start}\n.env\nsecrets/\n${end}\n`);
   assert.deepEqual(removeBlock(installed, "hash"), { text: "node_modules/\n", found: true });

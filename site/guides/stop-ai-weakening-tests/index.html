@@ -82,8 +82,8 @@
 
       <section class="section">
         <h2 id="guard">A commit that touches a protected test is refused.</h2>
-      <p>The kit’s optional pre-commit check (<code>.agent-kit/check.sh</code>) refuses commits that change any file matching a pattern in <code>.agent-kit/protected</code>. List your acceptance tests there, one pattern per line. When the <code>feature</code> skill’s plan is approved, it adds that plan’s acceptance tests to the file, so they can’t be weakened while the feature is built.</p>
-        <pre class="code-block"><code>protected file changed: test/checkout.test.ts (it matches "test/checkout.test.ts" in .agent-kit/protected; remove that line if the change is intended)</code></pre>
+      <p>The kit’s optional pre-commit check (<code>.dayonekit/check.sh</code>) refuses commits that change any file matching a pattern in <code>.dayonekit/protected</code>. List your acceptance tests there, one pattern per line. When the <code>feature</code> skill’s plan is approved, it adds that plan’s acceptance tests to the file, so they can’t be weakened while the feature is built.</p>
+        <pre class="code-block"><code>protected file changed: test/checkout.test.ts (it matches "test/checkout.test.ts" in .dayonekit/protected; remove that line if the change is intended)</code></pre>
         <div class="prose">
           <p>It runs as a git pre-commit hook, so it applies whichever AI tool (or person) made the change. If a change to a protected test really is intended, a human removes the line: the decision stays with you.</p>
           <p>Its limits: <code>git commit --no-verify</code> skips it, and <code>.git/hooks</code> isn’t shared by clones, so each developer installs it.</p>
@@ -100,7 +100,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">2.1.2</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>
