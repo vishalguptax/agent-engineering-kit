@@ -1,5 +1,7 @@
 # How the installer works
 
+This page is about installing. What happens afterwards, while your agent works, is on [the website, as flowcharts](https://dayonekit.vishalg.in/architecture/).
+
 The installer puts the contents of [`kit/`](../kit) into a project (or `~/.claude` for Claude Code) without breaking or silently overwriting what's already there, in the format of each AI tool you pick. It reads the kit's files live, so edits to `kit/` show up the next time you run it.
 
 ## Five ways to run it

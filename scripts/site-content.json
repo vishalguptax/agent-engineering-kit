@@ -302,6 +302,16 @@
       "llms": "Where files go, how existing files are merged, backups, the install record, update, uninstall and the safety checks."
     },
     {
+      "path": "/architecture/",
+      "file": "site/architecture/index.html",
+      "og": "architecture",
+      "nav": "Behind the scenes",
+      "title": "How DayOneKit Works in Your Project, in Flowcharts",
+      "description": "Animated flowcharts of what happens while an AI agent works: the rules it reads, the hooks that run after an edit, and the checks that send it back.",
+      "ogTitle": "What happens behind the scenes.",
+      "llms": "What happens in a project while an agent works: the files it reads, which skill it picks, the hooks after an edit, and how the stop-gate decides."
+    },
+    {
       "path": "/guides/",
       "file": "site/guides/index.html",
       "og": "guides",
