@@ -46,7 +46,7 @@ text = shown.decode("utf-8", "replace")
 problems = [name for name, ok in {
     "exit code 0": status == 0,
     "colour only when wanted": ("\x1b[38;" not in text) == no_color,
-    "the logo": "█████████▄▄" in text,
+    "the logo": "██  ▄   █████" in text,
     "the checksum step": "checksum matches" in text,
     "the closing summary": ("Done:" if options else "✓") in text,
     "the kit's files": (app / ".agent-kit/run.sh").exists() and (app / "AGENTS.md").exists(),
