@@ -19,6 +19,7 @@ import { presetSelection } from "../installer/dist/core/resolve.js";
 import { projectTarget } from "../installer/dist/core/target.js";
 import { capabilitiesOf } from "../installer/dist/tools/capabilities.js";
 import { TOOL_PROFILES } from "../installer/dist/tools/profiles.js";
+import { installTabs } from "./install-commands.mjs";
 import { FIELD, fieldSvg, iconSvg } from "../site/squares.js";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -838,12 +839,8 @@ function installPanel() {
           </ul>
         </div>
         <div class="way" data-way="run" hidden>
-          <p>To update, uninstall, or install without an agent. On macOS, Linux or Git Bash:</p>
-          <div class="row line"><code>curl -fsSL ${SITE_URL}/install.sh | bash</code><button class="copy" type="button">Copy command</button></div>
-          <p>On Windows, in PowerShell:</p>
-          <div class="row line"><code>irm ${SITE_URL}/install.ps1 | iex</code><button class="copy" type="button">Copy command</button></div>
-          <p>With Node.js 18 or newer:</p>
-          <div class="row line"><code>npx dayonekit</code><button class="copy" type="button">Copy command</button></div>
+          <p>To update, uninstall, or install without an agent, run this in your project’s folder:</p>
+          ${installTabs(SITE_URL)}
           <pre class="term"><span><em>◇</em> Found in ~/code/my-app</span><span><i>  Tools   </i>Claude Code, Cursor</span><span><i>  Stack   </i>TypeScript (pnpm)</span><span><i>  Checks  </i>lint, typecheck, test</span><span></span><span><em>◆</em> What next?</span><span>  <em>●</em> Install</span><span><i>  ○ Customize…</i></span><span><i>  ○ Show the changes first</i></span><span><i>  ○ Cancel</i></span></pre>
         </div>
       </div>

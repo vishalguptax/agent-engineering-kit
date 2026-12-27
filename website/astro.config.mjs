@@ -22,7 +22,7 @@ export default defineConfig({
         { tag: "meta", attrs: { name: "theme-color", content: "#f5f7f9", media: "(prefers-color-scheme: light)" } },
         { tag: "meta", attrs: { name: "theme-color", content: "#090c12", media: "(prefers-color-scheme: dark)" } },
       ],
-      customCss: ["./src/styles/docs.css"],
+      customCss: ["./src/styles/docs.css", "./src/styles/shell.css"],
       components: {
         Header: "./src/components/Header.astro",
         Footer: "./src/components/Footer.astro",
