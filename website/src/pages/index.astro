@@ -4,6 +4,8 @@ import Logo from "../components/Logo.astro";
 import { AGENTS, defs, factory, farewell, lock, survey, yard } from "../home/art.js";
 import { STEPS } from "../home/steps.js";
 import css from "../home/home.css?inline";
+import shell from "../styles/shell.css?inline";
+import { installTabs } from "../../../scripts/install-commands.mjs";
 import { faq, pages, toolCount } from "../generated/pages.json";
 
 const page = pages.find((p) => p.path === "/")!;
@@ -39,7 +41,7 @@ const image = new URL(page.image!, Astro.site).href;
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
-<style is:inline set:html={css}></style>
+<style is:inline set:html={css + shell}></style>
 <script is:inline>{
   // The same choice as in the docs, before the first paint.
   const root = document.documentElement;
@@ -113,7 +115,7 @@ const image = new URL(page.image!, Astro.site).href;
   <div><h2>Install it in your project.</h2><ul><li>You see every change before it’s written.</li><li>Your files are merged, never overwritten.</li><li>Uninstall removes only what the kit added.</li></ul></div>
   <div class="ways">
     <div><h3>Paste this into your agent</h3><p>It reads your project first, so the setup fits it.</p><pre id="prompt">Install DayOneKit in this project. Read and follow https://dayonekit.vishalg.in/install.md and ask me before anything that changes my files.</pre><button class="btn" data-copy="#prompt"><span data-label>Copy prompt</span></button></div>
-    <div><h3>Update, uninstall, or no agent?</h3><p>Run it yourself in your project folder. On macOS, Linux or Git Bash:</p><div class="cmd"><code id="cmd">curl -fsSL https://dayonekit.vishalg.in/install.sh | bash</code><button data-copy="#cmd">Copy</button></div><p>On Windows, in PowerShell:</p><div class="cmd"><code id="ps">irm https://dayonekit.vishalg.in/install.ps1 | iex</code><button data-copy="#ps">Copy</button></div><p>Or with Node.js:</p><div class="cmd"><code id="npx">npx dayonekit</code><button data-copy="#npx">Copy</button></div></div>
+    <div><h3>Update, uninstall, or no agent?</h3><p>Run it yourself in your project folder:</p><Fragment set:html={installTabs("https://dayonekit.vishalg.in")} /></div>
   </div>
 </section>
 
@@ -131,6 +133,7 @@ const image = new URL(page.image!, Astro.site).href;
   <div class="links"><a href="/start/">Start here</a><a href="/setup/">Setup by tool</a><a href="/guides/">Guides</a><a href="/changelog/">Changelog</a><a href="https://github.com/vishalguptax/dayonekit">GitHub</a><a href="https://www.npmjs.com/package/dayonekit">npm</a><a href="https://github.com/sponsors/vishalguptax">Sponsor</a><p>By <a href="https://vishalg.in">Vishal Gupta</a>. MIT licence.</p></div>
 </footer>
 <script>
+  import "../components/install-tabs.js";
   import "../home/page.js";
   import "../home/demo.js";
 </script>

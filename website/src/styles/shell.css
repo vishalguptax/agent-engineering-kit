@@ -1,0 +1,14 @@
+/* The install commands, as a small terminal. Dark in both themes, like a terminal. */
+.shell { margin-top: 14px; border: 1px solid #1e2733; border-radius: 12px; background: #0d1219; color: #edf1f6; overflow: hidden; color-scheme: dark; }
+.shell-tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid #1e2733; background: #121923; overflow-x: auto; }
+.shell .shell-tabs button { flex: none; margin: 0; padding: 12px 12px 10px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: #97a3b2; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.shell .shell-tabs button:hover { color: #edf1f6; } .shell .shell-tabs [aria-selected="true"] { border-color: #86a8ff; color: #edf1f6; }
+.shell :focus-visible { outline: 2px solid #86a8ff; outline-offset: -3px; }
+.shell [hidden] { display: none !important; } .shell :is([role="tabpanel"], .shell-line, .shell-line > *) { margin: 0; }
+.shell-line { display: flex; align-items: center; gap: 10px; padding: 14px 10px 6px 18px; font-family: "Geist Mono", ui-monospace, Consolas, monospace; font-size: 15px; }
+.shell-prompt { color: #5fd38d; user-select: none; }
+.shell .shell-line code { flex: 1; min-width: 0; margin: 0; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; overflow-x: auto; }
+.tok-cmd { color: #86a8ff; } .tok-flag { color: #e3b866; } .tok-url { color: #7fd8a4; } .tok-op { color: #c792ea; }
+.shell .shell-copy { flex: none; min-width: 78px; margin: 0; padding: 7px 12px; border: 0; border-radius: 7px; background: #1e2733; color: #edf1f6; font: 500 14px "Mona Sans", system-ui, sans-serif; cursor: pointer; } .shell .shell-copy:hover { background: #2b3747; }
+.shell .shell-note { margin: 0; padding: 2px 18px 14px; color: #97a3b2; font-size: 14px; }
+@media (max-width: 30rem) { .shell .shell-tabs button { padding-inline: 9px; font-size: 14px; } .shell-line { padding-left: 14px; font-size: 13.5px; } .shell .shell-note { padding-inline: 14px; } }
