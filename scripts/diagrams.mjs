@@ -313,9 +313,9 @@ const DIAGRAMS = {
       "Start to finish": [
         ["a1", "You describe what you want, in your own words."],
         ["a2", "The agent finds your stack, your commands and your style."],
-        ["a3", "A helper maps the code that’s already there."],
+        ["a3", "A subagent maps the code that’s already there."],
         ["a4", "It asks what isn’t clear, and you decide."],
-        ["a5", "Another helper designs the change to fit your code."],
+        ["a5", "Another subagent designs the change to fit your code."],
         ["a6", "The plan says exactly what “done” means."],
         ["go", "You approve it. Only now does it touch code."],
         ["b1", "First slice: a test that fails."],
@@ -328,7 +328,7 @@ const DIAGRAMS = {
         ["b2", ""],
         ["built", ""],
         ["proven", "Now everything passes, and it has tried the feature for real."],
-        ["c1", "A helper removes what isn’t needed, and it’s checked again."],
+        ["c1", "A subagent removes what isn’t needed, and it’s checked again."],
         ["c2", "Reviewers look at the change without knowing the author’s reasons."],
         ["fix", "One finds a real problem. It’s fixed and checked again."],
         ["proven", ""],
@@ -364,7 +364,7 @@ const DIAGRAMS = {
       quick: ["box", 370, 235, "quick-fix skill|size it, fix it, prove it", "If the fix turns out bigger than a few files, it stops and says so.", "skills/quick-fix/SKILL.md"],
       kickoff: ["you", 278, 335, "kickoff skill|agree how", "One message before bigger work: what it understood, and up to three choices such as speed or extra checks. Your saved preferences answer the rest.", "skills/kickoff/SKILL.md", { w: 122 }],
       feature: ["box", 440, 335, "feature skill|plan, build, review", "Loaded only when it’s needed, so other tasks don’t pay for its text.", "skills/feature/SKILL.md", { w: 142 }],
-      helpers: ["box", 440, 450, "Helper agents|explore, design, review", "Each works in its own fresh context and returns a report. In a tool without sub-agents, the agent does it as a separate pass.", "agents", { w: 164 }],
+      helpers: ["box", 440, 450, "Subagents|explore, design, review", "Each works in its own fresh context and returns a report. In a tool without subagents, the agent does it as a separate pass.", "agents", { w: 164 }],
       book: ["box", 95, 450, "RULES.md|one section at a time", "The full rulebook. It’s for looking things up, so it isn’t loaded in every session.", "rules/RULES.md"],
       verify: ["box", 620, 235, "verify-change skill|runs the real checks", "Runs your project’s own commands and tries the changed behaviour, not only the tests.", "skills/verify-change/SKILL.md"],
       report: ["you", 620, 60, "You get a report|with the evidence", "What changed, which commands ran and what they said, and what wasn’t checked."],
@@ -391,7 +391,7 @@ const DIAGRAMS = {
         ["big", "It’s bigger than a small fix."],
         ["agree", "One message to agree how to work. If your preferences already decide it, it doesn’t ask."],
         ["look", "It opens one section of the rulebook when a step needs it."],
-        ["send", "It sends helpers to explore, design and later review."],
+        ["send", "It sends subagents to explore, design and later review."],
         ["back", "Each comes back with findings only, so the main context stays clean."],
         ["featureDone", "When it’s built, it has to be proven."],
         ["tell", "You get what changed, the proof, and what wasn’t checked."],
@@ -534,7 +534,7 @@ function boxSvg(id, box, i) {
   const { w, h } = sizeOf(box);
   const lines = text.split("|");
   // A second line that starts in lower case after a name is a note about it.
-  const hasNote = kind !== "ask" && lines.length === 2 && !/^edits/.test(lines[1]) && /(skill|\.md|agents?|checks|project|file|Guides|Reviewers)$/.test(lines[0]);
+  const hasNote = kind !== "ask" && lines.length === 2 && !/^edits/.test(lines[1]) && /(skill|\.md|[Aa]gents?|checks|project|file|Guides|Reviewers|Subagents)$/.test(lines[0]);
   const shape = kind === "ask" ? `<path d="${lineThrough([[x - w / 2, y], [x, y - h / 2], [x + w / 2, y], [x, y + h / 2]], 8, true)}"/>` : `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${kind === "you" ? h / 2 : 11}"/>`;
   const words = lines.map((line, n) => `<text x="${x}" y="${y + 4.5 + (n - (lines.length - 1) / 2) * 17}"${hasNote && n === 1 ? ' class="note"' : ""}>${escape(line)}</text>`).join("");
   return `<g class="node ${kind}${optional ? " optional" : ""}" style="--i:${i}" data-box="${id}" data-about="${escape(about)}"${source ? ` data-source="${BLOB}${source}"` : ""} data-badge="${kind === "ask" ? `${x + w / 4 + 6} ${y - h / 4 - 6}` : ""}" role="button" tabindex="0" aria-label="${escape(lines.join(" "))}">${shape}${words}</g>`;
