@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +20,6 @@ import {
   renderHead,
   renderLlms,
   renderMarkdown,
-  renderImages,
   renderPage,
   renderRobots,
   renderSitemap,
@@ -395,7 +394,10 @@ test("without app.js, a page falls back to its no-script layout, so the install 
 });
 
 test("the built site has no broken links, duplicate titles, missing entries or leftovers of the old design", () => {
-  assert.deepEqual(checkSite(path.join(ROOT, "site")), []);
+  // website/scripts/pictures.mjs draws these for the published site; check-site.mjs looks for them there, before each deploy.
+  const drawn = [...PAGES.filter((page) => page.og).map((page) => `/og/${page.og}.png`), "/favicon.svg", "/favicon-32.png", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png"];
+  const problems = checkSite(path.join(ROOT, "site")).filter((problem) => !drawn.some((file) => problem.endsWith(`: ${file} doesn't exist`)));
+  assert.deepEqual(problems, []);
 });
 
 test("checkSite reports each kind of problem", () => {
@@ -444,27 +446,6 @@ test("every committed page is exactly what the build produces (run `node scripts
     assert.equal(renderPage(html, page, data), html, `${page.file} is stale`);
     assert.match(html, new RegExp(`data-bake="version">${data.version.replace(/\./g, "\\.")}<`), `${page.file} shows the version`);
     assert.match(html, new RegExp(`data-bake="tool-count">${data.toolCount}<`), `${page.file} shows the tool count`);
-  }
-});
-
-test("a failed image render warns per image and leaves the existing file as it was", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-images-"));
-  try {
-    const fakes = { "exits 1": "exit 1", "exits 0 without writing": "exit 0" };
-    for (const [label, body] of Object.entries(fakes)) {
-      const chrome = path.join(dir, label.replace(/\W+/g, "-"));
-      writeFileSync(chrome, `#!/bin/sh\n${body}\n`);
-      chmodSync(chrome, 0o755);
-      const out = path.join(dir, `out-${label.replace(/\W+/g, "-")}`);
-      mkdirSync(path.join(out, "og"), { recursive: true });
-      writeFileSync(path.join(out, "og", "home.png"), "old image");
-      const warnings = [];
-      renderImages(chrome, { outDir: out, report: (m) => warnings.push(m) });
-      assert.equal(warnings.length, PAGES.filter((p) => p.og).length + 4, `Chrome ${label}: one warning per image`);
-      assert.equal(readFileSync(path.join(out, "og", "home.png"), "utf8"), "old image", `Chrome ${label}: existing image kept`);
-    }
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
   }
 });
 

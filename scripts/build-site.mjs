@@ -2,14 +2,14 @@
 // Builds the static site in site/ in place. The committed HTML is always complete; this script rewrites the
 // regions marked <!-- bake:NAME --> and the [data-bake] numbers from the repo's own files (tool profiles, kit
 // manifest, CHANGELOG, rules) and from live numbers (GitHub stars, npm downloads and version). A failed fetch
-// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt, llms.txt and
-// (with Chrome) the Open Graph images and icon PNGs. No dependencies.
+// keeps the last value from scripts/live-numbers.json. It also writes sitemap.xml, robots.txt and llms.txt.
+// The pictures come from website/scripts/pictures.mjs. No dependencies.
 //
 // node scripts/build-site.mjs            full build
-// node scripts/build-site.mjs --offline  no network and no Chrome: last numbers, existing images
+// node scripts/build-site.mjs --offline  no network: last numbers
 
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -994,7 +994,7 @@ export function renderLlms(pages, data) {
   return lines.join("\n");
 }
 
-// ---------- images (headless Chrome; skipped without it) ----------
+// ---------- Chrome, for the pictures that website/scripts/pictures.mjs draws ----------
 
 const runs = (bin) => spawnSync(bin, ["--version"], { stdio: "ignore", timeout: 10000 }).status === 0;
 
@@ -1008,114 +1008,12 @@ export function findChrome() {
   return ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser"].find(runs);
 }
 
-function screenshot(chrome, html, out, width, height) {
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-site-"));
-  try {
-    const file = path.join(dir, "page.html");
-    writeFileSync(file, html);
-    const shot = path.join(dir, "shot.png");
-    const result = spawnSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${dir}`, `--window-size=${width},${height}`, "--virtual-time-budget=3000", `--screenshot=${shot}`, pathToFileURL(file).href], { stdio: "pipe", timeout: 60000 });
-    if (result.status !== 0) throw new Error(`Chrome failed (status ${result.status}, signal ${result.signal}${result.error ? `, ${result.error.message}` : ""}): ${String(result.stderr).slice(0, 300)}`);
-    if (!existsSync(shot) || statSync(shot).size === 0) throw new Error("Chrome exited without writing a screenshot");
-    copyFileSync(shot, out);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-const fontFaces = () =>
-  ["instrument-sans.woff2:Instrument Sans:400 600", "geist-mono.woff2:Geist Mono:400 500"]
-    .map((spec) => {
-      const [file, family, weight] = spec.split(":");
-      if (!existsSync(path.join(SITE, "fonts", file))) throw new Error(`site/fonts/${file} is missing`);
-      return `@font-face{font-family:"${family}";src:url("${pathToFileURL(path.join(SITE, "fonts", file)).href}");font-weight:${weight}}`;
-    })
-    .join("");
-
-/** The site's look for a picture: its colors, type, the tick, and squares falling into order along the bottom. */
-function pictureHtml({ width, height, css, body, fieldHeight, dark = false }) {
-  const [paper, ink, green, glow] = dark ? ["#0d1110", "#eef2f0", "#34d58a", "52 213 138/.12"] : ["#fff", "#101312", "#00965a", "0 150 90/.13"];
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces()}
-*{box-sizing:border-box;margin:0}
-body{position:relative;width:${width}px;height:${height}px;overflow:hidden;background:${paper};color:${ink};font-family:"Instrument Sans";-webkit-font-smoothing:antialiased}
-svg{display:block;fill:${ink}}svg .a{fill:${green}}
-h1{font-weight:600;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
-.field{position:absolute;inset:auto 0 0;width:100%;height:${fieldHeight}px}
-.glow{position:absolute;inset:0;background:linear-gradient(transparent 45%,rgb(${glow}))}
-${css}</style></head><body><div class="glow"></div>
-<svg class="field" viewBox="0 0 ${FIELD.width} ${FIELD.height}" preserveAspectRatio="xMidYMax slice">${fieldSvg()}</svg>
-${body}</body></html>`;
-}
-
-function ogHtml(page) {
-  return pictureHtml({
-    width: 1200,
-    height: 630,
-    fieldHeight: 250,
-    css: `.brand{position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600}.brand svg{width:46px}
-h1{position:absolute;left:72px;top:158px;max-width:940px;font-size:${page.ogTitle.length > 44 ? 72 : 84}px}`,
-    body: `<div class="brand">${iconSvg("tick")}DayOneKit</div><h1>${escapeHtml(page.ogTitle)}</h1>`,
-  });
-}
-
-/** The README's banner. It names no version, count or number, so it can't go out of date. */
-function bannerHtml(dark) {
-  return pictureHtml({
-    width: 2560,
-    height: 800,
-    fieldHeight: 462,
-    dark,
-    css: `.field{left:auto;right:0;width:1980px;height:462px}
-.brand{position:absolute;left:150px;top:112px;display:flex;align-items:center;gap:30px;font-size:58px;font-weight:600}.brand svg{width:92px}
-h1{position:absolute;left:150px;top:240px;font-size:132px}`,
-    body: `<div class="brand">${iconSvg("tick")}DayOneKit</div><h1>One shared setup<br>for every AI coding agent.</h1>`,
-  });
-}
-
-/** Icons of 180px and up are home-screen icons, which platforms show on an opaque square. */
-function iconHtml(size) {
-  const svg = readFileSync(path.join(SITE, "favicon.svg"), "utf8");
-  const square = size >= 180;
-  const inner = square ? Math.round(size * 0.84) : size;
-  return `<!doctype html><html><head><style>*{margin:0}body{width:${size}px;height:${size}px;overflow:hidden;display:grid;place-items:center;background:${square ? "#ffffff" : "transparent"}}svg{display:block;width:${inner}px;height:${inner}px}</style></head><body>${svg}</body></html>`;
-}
-
-/** Renders every OG image and icon PNG into outDir. A failed job warns and leaves that file as it was. */
-export function renderImages(chrome, { outDir = SITE, report = warn } = {}) {
-  render(chrome, outDir, report, [
-    ...PAGES.filter((p) => p.og).map((p) => [ogHtml(p), `og/${p.og}.png`, 1200, 630]),
-    [iconHtml(32), "favicon-32.png", 32, 32],
-    [iconHtml(180), "apple-touch-icon.png", 180, 180],
-    [iconHtml(192), "icon-192.png", 192, 192],
-    [iconHtml(512), "icon-512.png", 512, 512],
-  ]);
-}
-
-function renderBanners(chrome) {
-  const outDir = path.join(ROOT, ".github", "assets");
-  mkdirSync(outDir, { recursive: true });
-  render(chrome, outDir, warn, [
-    [bannerHtml(false), "banner-light.png", 2560, 800],
-    [bannerHtml(true), "banner-dark.png", 2560, 800],
-  ]);
-}
-
-function render(chrome, outDir, report, jobs) {
-  for (const [html, out, w, h] of jobs) {
-    try {
-      screenshot(chrome, html, path.join(outDir, out), w, h);
-    } catch (err) {
-      report(`${out}: ${err.message}; keeping the existing image`);
-    }
-  }
-}
-
 // ---------- main ----------
 
 async function main() {
   const offline = process.argv.includes("--offline");
   const token = process.env.GITHUB_TOKEN;
-  delete process.env.GITHUB_TOKEN; // the installer and Chrome run below, and don't need it
+  delete process.env.GITHUB_TOKEN; // the installer runs below, and doesn't need it
   const stored = existsSync(LIVE_FILE) ? JSON.parse(readFileSync(LIVE_FILE, "utf8")) : {};
   const fetched = offline ? { stars: null, downloads: null, version: null } : await fetchLive({ token });
   const live = mergeLive(fetched, stored, JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version);
@@ -1137,13 +1035,6 @@ async function main() {
   writeFileSync(path.join(SITE, "robots.txt"), renderRobots());
   writeFileSync(path.join(SITE, "llms.txt"), renderLlms(PAGES, data));
 
-  const chrome = offline ? null : findChrome();
-  if (chrome) {
-    renderImages(chrome);
-    renderBanners(chrome);
-  } else if (!offline) warn("Chrome not found (set CHROME_PATH); keeping the existing images");
-  const missing = PAGES.filter((p) => p.og && !existsSync(path.join(SITE, "og", `${p.og}.png`)));
-  if (missing.length) throw new Error(`no Open Graph image for ${missing.map((p) => p.path).join(", ")}; run the build where Chrome is available`);
   console.log(`built ${PAGES.length} pages: version ${data.version}, ${data.toolCount} tools, stars ${live.stars ?? "unknown"}, downloads ${live.downloads ?? "unknown"}`);
 }
 
