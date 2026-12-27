@@ -276,7 +276,7 @@ test("setup pages name each tool properly and count the skills the Recommended p
 
 for (const id of ["claude-code", "codex", "cursor"]) {
   test(`/setup/${id}/ lists the files, output and contents of a real install`, () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "aek-setup-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "dayonekit-setup-"));
     const target = path.join(dir, "project");
     const home = path.join(dir, "home");
     mkdirSync(target);
@@ -402,7 +402,7 @@ test("the built site has no broken links, duplicate titles, missing entries or l
 });
 
 test("checkSite reports each kind of problem", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "aek-check-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "dayonekit-check-"));
   try {
     writeFileSync(path.join(dir, "index.html"), '<title>T</title><meta name="description" content="D"><h1>a</h1><h1>b</h1><a href="/gone/">x</a><a href="#nope">y</a><img src="/gone.png">');
     writeFileSync(path.join(dir, "two.html"), `<title>T</title><meta name="description" content="${"D".repeat(156)}"><meta property="og:image" content="https://dayonekit.vishalg.in/og/gone.png"><h1 id="a">a</h1><p id="a">Six skills</p><a href="/#elsewhere">z</a>`);
