@@ -97,6 +97,16 @@ test("install.sh finds the latest version from where GitHub redirects, and expla
   }
 });
 
+test("install.sh picks the program by the C library in use, not by a musl loader that happens to be installed", { skip }, async () => {
+  for (const [ldd, asset] of [["ldd (Ubuntu GLIBC 2.39) 2.39", "linux-x64"], ["musl libc (x86_64)", "linux-x64-musl"]]) {
+    const bin = tempDir("kit-bin-");
+    writeFileSync(path.join(bin, "uname"), '#!/bin/sh\nif [ "$1" = -m ]; then echo x86_64; else echo Linux; fi\n', { mode: 0o755 });
+    writeFileSync(path.join(bin, "ldd"), `#!/bin/sh\necho "${ldd}" >&2\nexit 1\n`, { mode: 0o755 });
+    await run({ env: { PATH: `${bin}:${process.env.PATH}` }, args: ["--help"] });
+    assert.ok(requests.includes(`GET /dayonekit-${asset}.gz`), `${ldd}: ${requests}`);
+  }
+});
+
 test("install.sh works in bash too, and without a terminal says how to start the setup", { skip }, async () => {
   const { status, stdout, home } = await run({ shell: "bash" });
   assert.equal(status, 0);
@@ -135,7 +145,7 @@ test("a download that fails says why, and a new program that can't start never r
   const { home } = await run({ args: ["--help"] });
   const working = readFileSync(program(home), "utf8").replace("9.9.9", "9.9.8");
   writeFileSync(program(home), working);
-  served = gzipSync("#!/bin/sh\necho 'libstdc++.so.6: not found' >&2\nexit 127\n");
+  served = gzipSync("#!/bin/sh\necho >&2\necho 'libstdc++.so.6: not found' >&2\nexit 127\n");
   try {
     const broken = await run({ home, digest: createHash("sha256").update(served).digest("hex"), args: ["--help"] });
     assert.equal(broken.status, 1);
