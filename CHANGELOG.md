@@ -14,6 +14,7 @@ Agent Engineering Kit is now **DayOneKit**: one shared setup for every AI coding
 - **Hooks without Node.js:** when the computer that installs has none, hooks run through `.agent-kit/run.sh`, with whatever each teammate has. Installs made with Node don't change.
 - **A new look for the setup,** with the logo and brand colours. The commands at the end have no border around them, so they copy cleanly.
 - **`--version`** prints the version.
+- **Fixed a blocked first commit.** With Codex and the full preset, the anti-cheat check stopped the first commit because of the kit's own Codex agents.
 
 ## 1.9.1 — 2026-12-27
 

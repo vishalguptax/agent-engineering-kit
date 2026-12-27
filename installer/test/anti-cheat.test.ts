@@ -9,6 +9,7 @@ import { loadManifest, KIT_ROOT } from "../src/core/manifest.js";
 import { planInstall } from "../src/core/plan.js";
 import { resolveSelection } from "../src/core/resolve.js";
 import { globalTarget, projectTarget } from "../src/core/target.js";
+import { TOOL_PROFILES } from "../src/tools/profiles.js";
 import { makeFixture, tempDir } from "./fixtures.js";
 
 const manifest = loadManifest();
@@ -224,3 +225,16 @@ for (const [file, line] of [
     assert.ok(check(dir).stdout.includes(`newly skipped test: ${file}:1:`), check(dir).stdout);
   });
 }
+
+test("anti-cheat passes a project's first commit after a full install for every tool, and still checks other .toml files", { skip: !isPosix }, () => {
+  const dir = makeFixture("empty");
+  git(dir, "init", "-q");
+  const plan = planInstall({ manifest, target: projectTarget(dir), selected: manifest.presets.full, tools: TOOL_PROFILES.map((tool) => tool.id), homeDir: tempDir("kit-home-") });
+  applyPlan({ manifest, plan });
+  git(dir, "add", "-A");
+  assert.equal(check(dir, "--staged").status, 0, check(dir, "--staged").stdout);
+
+  write(dir, ".codex/config.toml", 'note = "# type: ignore"\n');
+  git(dir, "add", "-A");
+  assert.match(check(dir, "--staged").stdout, /new suppression: \.codex\/config\.toml:1:/);
+});
