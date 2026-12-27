@@ -306,10 +306,10 @@
       "file": "site/architecture/index.html",
       "og": "architecture",
       "nav": "Behind the scenes",
-      "title": "How DayOneKit Works in Your Project, in Flowcharts",
-      "description": "Animated flowcharts of what happens while an AI agent works: the rules it reads, the hooks that run after an edit, and the checks that send it back.",
+      "title": "Harness Engineering: How AI Agents Work in Your Project",
+      "description": "Animated flowcharts of how an AI agent fixes a bug, builds a feature or starts a project, and the rules, hooks and reviews that keep it honest.",
       "ogTitle": "What happens behind the scenes.",
-      "llms": "What happens in a project while an agent works: the files it reads, which skill it picks, the hooks after an edit, and how the stop-gate decides."
+      "llms": "Harness engineering in flowcharts: how an agent picks a way of working, fixes a bug, starts a project, builds a feature, which helper agents review it, and how checks send it back."
     },
     {
       "path": "/guides/",

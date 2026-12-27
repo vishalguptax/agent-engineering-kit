@@ -572,7 +572,7 @@ test("the flowcharts: every arrow joins two boxes, every run is a path without g
     for (const [label, steps] of Object.entries(runs)) {
       for (const [i, [arrow]] of steps.entries()) {
         const [from] = ends[arrow];
-        if (i > 0 && !["look", "send"].includes(arrow)) assert.equal(from, ends[steps[i - 1][0]][1], `${name}, ${label}: ${arrow}`);
+        if (i > 0 && !["guide", "look", "send"].includes(arrow)) assert.equal(from, ends[steps[i - 1][0]][1], `${name}, ${label}: ${arrow}`);
       }
     }
     for (const source of sources) assert.ok(existsSync(path.join(ROOT, source)), source);

@@ -15,7 +15,7 @@ The installer writes nothing until you confirm, can show every change first, mer
 - [Tools](https://dayonekit.vishalg.in/tools/): A per-tool table of rules, skills, agents, format on edit and secret guard, with the reason and docs for each.
 - [Install](https://dayonekit.vishalg.in/install/): The npx command, the install-with-your-agent prompt, terminal and CI usage, global installs, flags, update and uninstall.
 - [How it works](https://dayonekit.vishalg.in/how-it-works/): Where files go, how existing files are merged, backups, the install record, update, uninstall and the safety checks.
-- [Behind the scenes](https://dayonekit.vishalg.in/architecture/): What happens in a project while an agent works: the files it reads, which skill it picks, the hooks after an edit, and how the stop-gate decides.
+- [Behind the scenes](https://dayonekit.vishalg.in/architecture/): Harness engineering in flowcharts: how an agent picks a way of working, fixes a bug, starts a project, builds a feature, which helper agents review it, and how checks send it back.
 - [Guides](https://dayonekit.vishalg.in/guides/): Index of the guides.
 - [How to use AI coding agents properly](https://dayonekit.vishalg.in/guides/how-to-use-ai-coding-agents/): Habits for the person using an AI coding agent: clear requests, plans, small changes, proof, review, and a first week. Works without the kit.
 - [An AI coding agent workflow, from plan to commit](https://dayonekit.vishalg.in/guides/ai-coding-agent-workflow/): One real change followed through plan, build, verify, simplify, review and ship, with the actual plan, commands and output.
