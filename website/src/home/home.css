@@ -31,7 +31,7 @@ code, pre, textarea, .lines, [data-output] { font-family: "Geist Mono", "Geist F
 .btn.small { min-height: 38px; padding: 0 16px; border-radius: 10px; font-size: 15px; }
 
 header { position: fixed; inset: 0 0 auto; z-index: 10; transition: transform .25s, background .25s; color: var(--hero-ink); }
-header.solid { background: var(--bg); color: var(--ink); } header.away { transform: translateY(-101%); }
+.menu { display: none; } header.solid { background: var(--bg); color: var(--ink); } header.away { transform: translateY(-101%); }
 header nav { display: flex; align-items: center; gap: 28px; height: 66px; width: min(1360px, 100% - 48px); margin: auto; font-size: 15px; }
 header a { text-decoration: none; } header a:not(.btn, .name):hover { text-decoration: underline; text-underline-offset: 5px; }
 .name { white-space: nowrap; display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
@@ -133,7 +133,13 @@ footer { margin-top: clamp(90px, 10vw, 150px); overflow: hidden; } #farewell { d
 @media (min-width: 761px) and (max-aspect-ratio: 1/1) { .yard > svg { bottom: 20vh; } }
 @media (max-width: 760px) {
   .survey { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-block: 10px; -webkit-mask: none; mask: none; }
-  header .extra, header .small { display: none; } header nav { width: calc(100% - 36px); height: 60px; } .pitch, .game, .install, .faq, .stack, .agents { width: calc(100% - 36px); }
+  header .extra, header .small { display: none; } header nav { gap: 14px; }
+  .menu { display: block; } .menu summary { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; cursor: pointer; list-style: none; } .menu summary::-webkit-details-marker { display: none; }
+  .menu i, .menu i::before, .menu i::after { display: block; width: 22px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .2s, background .2s; } .menu i::before, .menu i::after { content: ""; } .menu i::before { transform: translateY(-7px); } .menu i::after { transform: translateY(5px); }
+  .menu[open] i { background: none; } .menu[open] i::before { transform: rotate(45deg); background: var(--ink); } .menu[open] i::after { transform: translateY(-2px) rotate(-45deg); background: var(--ink); }
+  header:has(.menu[open]) { background: var(--bg); color: var(--ink); }
+  .menu div { position: absolute; inset: 100% 0 auto; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 20px; background: var(--bg); border-bottom: 1px solid var(--line); } .menu a { display: block; padding: 13px 0; font-size: 18px; } .menu a + a { border-top: 1px solid var(--line); }
+  header nav { width: calc(100% - 36px); height: 60px; } .pitch, .game, .install, .faq, .stack, .agents { width: calc(100% - 36px); }
   .pitch { padding-top: 88px; } .acts .btn { padding-inline: 18px; } .voyage { height: 380vh; height: 380svh; } .yard > svg { height: 46vh; bottom: 5vh; } .notes, .stations text, .lens text, .extra-part text { display: none; }
   .steps { grid-template-columns: repeat(3, 1fr); } .step-text { min-height: 3em; } .legend { padding-inline: 18px; }
   .game { grid-template-columns: minmax(0, 1fr); } .moves { padding: 12px; } .moves button { padding: 9px 13px; } .code { border-right: 0; border-bottom: 1px solid var(--line); } .pane textarea { font-size: 16px; } .result { padding-inline: 16px; } [data-output] { height: 350px; }
