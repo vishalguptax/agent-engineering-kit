@@ -69,10 +69,10 @@
 <p><strong>Before coding</strong></p>
 <ul>
 <li>If the request is ambiguous, ask one focused question. State your assumptions.</li>
-<li>Judge my suggestions on evidence. If you disagree, say why and what you'd do instead; then my decision stands.</li>
+<li>Judge my suggestions on evidence. If another way is clearly better, say why before building mine, and wait; then my decision stands.</li>
 <li>For a feature or a change across several modules, get a plan approved before editing code. A clear small fix needs none.</li>
 <li>Read the code you'll change, and 2–3 files of the same kind; match their style.</li>
-<li>Use only APIs you have confirmed exist in the installed versions.</li>
+<li>Use only APIs confirmed to exist in the installed versions.</li>
 <li>Define &quot;done&quot; as checks that pass or fail: a test, a command's output, an observable result.</li>
 </ul>
 <p><strong>When to ask</strong> (§11)</p>
@@ -91,8 +91,8 @@
 </ul>
 <p><strong>Done means all of these are true</strong></p>
 <ul>
-<li>The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text or a comment), run only the check that covers it, once.</li>
-<li>The changed behavior was exercised for real, not only compiled.</li>
+<li>The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text, a comment), run only the check that covers it, once.</li>
+<li>The changed behavior was run for real, not only compiled.</li>
 <li>New or changed logic has a test, or the report says why not.</li>
 <li>The diff passes the review checklist (§8): no dead code, debug output, commented-out code or narrating comments.</li>
 <li>The report lists what changed, the commands run, their results, and anything not verified.</li>

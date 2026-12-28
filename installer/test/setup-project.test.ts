@@ -24,7 +24,7 @@ test("setup-project scans without edits, proposes once with sources, and applies
 });
 
 test("setup-project changes parts through the installer: preview first, the full list, the installed version", () => {
-  for (const part of ["--dry-run", "`--components` replaces the current choice", "every part to keep", "dayonekit@<kitVersion>", "print the command"]) assert.ok(text().includes(part), part);
+  for (const part of ["--dry-run", "`--components` replaces the current choice", "every part to keep", "dayonekit@<kitVersion>", "print the command", "pre-commit hook", "`name: command`"]) assert.ok(text().includes(part), part);
   assert.match(text(), /Run each check command once[^\n]*before saving/);
   assert.match(text(), /Don't write a new skill or agent unless/);
 });

@@ -45,9 +45,9 @@ test("the agent stops after 3 failed attempts, everywhere", () => {
 });
 
 test("the always-loaded rules say to judge a suggestion before agreeing, and that the user decides", () => {
-  assert.match(block, /Judge my suggestions on evidence[^\n]*my decision stands/);
+  assert.match(block, /Judge my suggestions on evidence[^\n]*before[^\n]*wait[^\n]*my decision stands/);
   const detail = /\*\*Judge suggestions before agreeing\.\*\*[^\n]*/.exec(rules)?.[0] ?? "";
-  for (const part of ["Don't invent objections", "do it anyway", "still needs its own approval"]) assert.ok(detail.includes(part), part);
+  for (const part of ["Don't invent objections", "before you build it", "do it anyway", "still needs its own approval"]) assert.ok(detail.includes(part), part);
 });
 
 test("skill descriptions don't compete or name other people's skills", () => {

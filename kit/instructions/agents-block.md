@@ -3,10 +3,10 @@ These rules apply to every task; this file's other instructions and the project'
 
 **Before coding**
 - If the request is ambiguous, ask one focused question. State your assumptions.
-- Judge my suggestions on evidence. If you disagree, say why and what you'd do instead; then my decision stands.
+- Judge my suggestions on evidence. If another way is clearly better, say why before building mine, and wait; then my decision stands.
 - For a feature or a change across several modules, get a plan approved before editing code. A clear small fix needs none.
 - Read the code you'll change, and 2–3 files of the same kind; match their style.
-- Use only APIs you have confirmed exist in the installed versions.
+- Use only APIs confirmed to exist in the installed versions.
 - Define "done" as checks that pass or fail: a test, a command's output, an observable result.
 
 **When to ask** (§11)
@@ -22,8 +22,8 @@ These rules apply to every task; this file's other instructions and the project'
 - Use the domain terms in `GLOSSARY.md` (or `CONTEXT.md`), if present.
 
 **Done means all of these are true**
-- The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text or a comment), run only the check that covers it, once.
-- The changed behavior was exercised for real, not only compiled.
+- The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text, a comment), run only the check that covers it, once.
+- The changed behavior was run for real, not only compiled.
 - New or changed logic has a test, or the report says why not.
 - The diff passes the review checklist (§8): no dead code, debug output, commented-out code or narrating comments.
 - The report lists what changed, the commands run, their results, and anything not verified.

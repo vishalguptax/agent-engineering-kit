@@ -18,7 +18,7 @@ If the user wants only their work preferences changed, do just the preference pa
 Leave out any part with nothing to change. For each item, name the file it came from. If you couldn't find something, say so; don't guess.
 
 1. **Project section** of `AGENTS.md` (Appendix A in `.dayonekit/RULES.md` has the format): the exact text. If one exists, show specific edits; never rewrite it.
-2. **Check commands** for `.dayonekit/checks.conf`: quick ones under `[fast]`, slow ones under `[gate]`.
+2. **Check commands** for `.dayonekit/checks.conf`, one `name: command` per line: quick ones under `[fast]`, slow ones under `[gate]`. They need the `checks` part, which also adds a pre-commit hook that blocks a commit when they fail: say so.
 3. **Kit parts** to add or remove, only where the project gives a reason, for example `frontend-reviewer` for a UI, or `checks` when there are commands to run. Suggest a project-specific skill only for a repeated process you found written down, such as a release procedure.
 4. **Better patterns**, only if you found a real problem: at most 3, and none is a normal answer. For each, give the problem it causes today with a file as proof, the change, its **Risk** (what could break), its **Effort** (small, medium or large, and the files affected), and your recommendation. The first option is always "Keep the current pattern". A difference in taste isn't a problem.
 5. **Preferences:** ask at most 5 questions, only those the project or the Profile doesn't already answer. If only `harness.conf` exists, write the `AGENTS.md` section from it and ask nothing. Each question has 2–4 options; mark one **Recommended**, with a one-line reason from step 1. If your tool has a question tool, use it; otherwise number the options.

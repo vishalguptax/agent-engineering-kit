@@ -31,7 +31,7 @@ Each case in `cases/` is a tiny Node project (built by its `fixture.sh`), a prom
 Some parts of the kit can't be reproduced exactly:
 - Eval runs never load project `CLAUDE.md` files. The rules block arrives as SessionStart hook context instead of as a memory file.
 - Permission rules (`secret-guard`'s deny list) can't be set by a plugin, so the sync step prints them and skips them.
-- Skills arrive namespaced (`dayonekit:verify-change`). Manual-only skills (`quick-fix`, `feature`, `learn`, `ship-change`) are loaded, but no prompt starts them, just as in a session where the user doesn't type them.
+- Skills arrive namespaced (`dayonekit:verify-change`). `ship-change` is manual-only: it is loaded, but no prompt starts it, just as in a session where the user doesn't type it.
 - The turn count can't be graded, so ceremony is measured by counting tool calls.
 - Agents sometimes change files with shell commands (heredocs, scripts) instead of the edit tool; on `contacts-phone-field` every run did, in both arms. Graders that read files see those changes. Graders that read the trace for Edit or Write calls (such as "no other files edited") don't, so treat those as partial.
 - `npm test` prints only its header and exits 255 inside the eval sandbox (an `.npmrc` with `offline=true` didn't help), so agents in both arms fall back to `node --test`, sometimes after a few turns of debugging. It affects both arms alike, but it inflates absolute cost and turns. Compare deltas, not raw cost.
