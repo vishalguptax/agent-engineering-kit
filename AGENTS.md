@@ -40,6 +40,7 @@ Run these inside `installer/`:
 
 ## Workflow Preferences
 - Bump `kitVersion` and add a CHANGELOG entry for user-visible changes.
+- In the same PR as a user-visible change, update every page it affects: `README.md`, `docs/` and the website. Search them for the old behavior and for places that list similar features.
 - One concern per PR; describe what, why, how tested, risks.
 - Check website changes in a browser: light, dark, phone width.
 
