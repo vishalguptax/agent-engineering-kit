@@ -6,12 +6,21 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 // Menu leaves while reading on, and comes back on the way up.
 const head = $("header");
+const menu = $(".menu");
 let last = scrollY;
 addEventListener("scroll", () => {
   if (Math.abs(scrollY - last) < 6) return;
   head.classList.toggle("away", scrollY > last && scrollY > 200);
+  if (head.classList.contains("away")) menu.open = false;
   last = scrollY;
 }, { passive: true });
+// The phone menu closes on a link, on a tap outside and on Escape.
+document.addEventListener("click", (e) => { if (!menu.contains(e.target) || e.target.closest(".menu a")) menu.open = false; });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !menu.open) return;
+  menu.open = false;
+  $("summary", menu).focus();
+});
 head.addEventListener("focusin", () => head.classList.remove("away"));
 
 // Copy
