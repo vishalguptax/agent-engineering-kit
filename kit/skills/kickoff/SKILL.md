@@ -7,7 +7,7 @@ description: At the start of non-trivial work, agree with the user how it will b
 
 The project's instructions (`AGENTS.md`, `CLAUDE.md`), including its **Workflow Preferences** and **Harness Profile** sections, take priority over the steps below.
 
-**Skip this skill** for trivial work (a typo, a one-line fix, a question): just do it. "Non-trivial" means anything the **quick-fix** skill wouldn't take: more than a few files or two modules, or an approach that isn't obvious.
+**Skip this skill** for trivial work (a typo, a one-line fix, a question): just do it. "Non-trivial" means anything over the limit in step 1 of the **quick-fix** skill.
 
 ## 1. Read the Profile (no edits)
 - Read the `## Harness Profile` section in `AGENTS.md`, or `.dayonekit/harness.conf` if there's no section.

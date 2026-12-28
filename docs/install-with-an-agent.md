@@ -139,7 +139,7 @@ Run the same command without `--dry-run` and with `--yes`, only after the user s
 Tell the user:
 - what was installed, for which tools, and anything not verified;
 - the steps the installer printed under "Next steps": installing Matt Pocock's skills (they run those commands themselves) and restarting their tools so the new rules, skills and agents load;
-- how to use it day to day: `/feature` for features and multi-file changes, `/quick-fix` for small fixes, `/verify-change` before calling work done, `/ship-change` to commit, `/learn` to turn a correction into a rule (in tools without slash commands: "use the feature skill");
+- how to use it day to day: `/feature` for features and changes across several modules, `/quick-fix` for small fixes, `/verify-change` before calling work done, `/ship-change` to commit, `/learn` to turn a correction into a rule (the agent also offers this itself) (in tools without slash commands: "use the feature skill");
 - that running `KIT --target .` again updates the kit, and `--uninstall` removes it cleanly.
 
 Don't commit anything unless they ask.

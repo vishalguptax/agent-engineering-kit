@@ -160,7 +160,7 @@
       "summary": "Designs how a change should fit the codebase, before code is written.",
       "explanation": {
         "what": "A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.",
-        "when": "After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.",
+        "when": "After exploring, when a change spans several modules or adds an interface. /feature uses it to draft the plan you approve.",
         "example": "\"Have the code-architect design the CSV export.\""
       },
       "artifacts": [
@@ -229,7 +229,7 @@
       "summary": "The full pipeline: explore → align → design → build test-first → verify → simplify → review.",
       "explanation": {
         "what": "A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.",
-        "when": "For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.",
+        "when": "For any new feature or change across several modules. The agent starts it for such work (after kickoff), or you type /feature.",
         "example": "/feature add CSV export to the reports page"
       },
       "artifacts": [
@@ -294,10 +294,10 @@
       "id": "learn",
       "name": "/learn",
       "category": "Workflows/Skills",
-      "summary": "Turn a correction into a permanent project rule.",
+      "summary": "Turn a correction into a permanent project rule, once you approve it.",
       "explanation": {
-        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.",
-        "when": "Right after the agent makes a mistake you don't want repeated.",
+        "what": "When you correct something that could happen again, the agent finishes the task, then shows you the lesson as one specific rule and where it would go: a check, a skill's step or AGENTS.md. You choose Yes, Edit or No, and it saves only what you approve. It stays quiet about one-off corrections.",
+        "when": "The agent starts it after a repeatable correction, or when you say \"always\", \"never\" or \"remember this\". You can also type /learn.",
         "example": "/learn always use the apiClient wrapper, never fetch directly"
       },
       "artifacts": [
@@ -450,7 +450,7 @@
       "summary": "Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.",
       "explanation": {
         "what": "A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).",
-        "when": "Automatically, before the first edit of a feature or multi-file change.",
+        "when": "Automatically, before the first edit of a feature or a change across several modules.",
         "example": "\"Add CSV export\" → \"I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go.\""
       },
       "artifacts": [

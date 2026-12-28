@@ -73,10 +73,10 @@ test("Codex + Cursor + Gemini: one shared skills folder, each tool's own agent f
   assert.ok(!paths.includes("CLAUDE.md"));
 });
 
-test("Codex: only the side-effect skills (ship-change, learn) get agents/openai.yaml; skills the agent may start get none", () => {
+test("Codex: only ship-change, which commits and pushes, gets agents/openai.yaml; skills the agent may start get none", () => {
   const paths = plan(makeFixture("empty"), ["codex"]).actions.map((a) => a.path);
-  for (const name of ["learn", "ship-change"]) assert.ok(paths.includes(`.agents/skills/${name}/agents/openai.yaml`), name);
-  for (const name of ["feature", "quick-fix", "verify-change"]) assert.ok(!paths.includes(`.agents/skills/${name}/agents/openai.yaml`), `${name}: the agent may start it`);
+  assert.ok(paths.includes(".agents/skills/ship-change/agents/openai.yaml"));
+  for (const name of ["feature", "quick-fix", "verify-change", "learn"]) assert.ok(!paths.includes(`.agents/skills/${name}/agents/openai.yaml`), `${name}: the agent may start it`);
   const claudeOnly = plan(makeFixture("empty"), ["claude-code"]).actions.map((a) => a.path);
   assert.ok(!claudeOnly.some((p) => p.endsWith("/agents/openai.yaml")), "only Codex reads it");
   const together = plan(makeFixture("empty"), ["claude-code", "codex"]).actions.map((a) => a.path);

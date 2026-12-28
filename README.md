@@ -149,14 +149,14 @@ The kit doesn't duplicate Matt Pocock's skills; it builds on them.
 | Situation | Do this |
 |---|---|
 | New project | "Start a new project: …" (the `new-project` skill) |
-| New feature / multi-file change | `/feature <description>` (or "use the feature skill" in tools without slash commands) |
+| New feature / change across several modules | `/feature <description>` (or "use the feature skill" in tools without slash commands) |
 | Hand over a whole task | "Use the factory skill for plan 012" |
 | Small, contained fix | `/quick-fix <description>` |
 | Before saying it's done | `/verify-change` |
 | Just want to think it through | `/grill-with-docs` |
 | Bug | Describe it; the agent uses `diagnosing-bugs` (or say "diagnose this") |
 | Before committing | "review the diff" (code-review) → `/ship-change` |
-| Agent made a mistake you corrected | `/learn <lesson>` |
+| Agent made a mistake you corrected | the agent offers to save the lesson, or `/learn <lesson>` |
 | Every few days | `/improve-codebase-architecture` |
 | Session getting long | `/handoff`, then continue in a new session |
 

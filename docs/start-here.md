@@ -26,7 +26,7 @@ You need an AI coding tool such as Claude Code, Cursor or Codex.
    Fix: the total on the cart page ignores the discount.
    ```
 4. **Watch what's different.** The agent reads your code first, makes a small change, runs your tests, and ends with proof: the commands it ran and what they printed.
-5. **Read the change** before you keep it. If something is wrong, say so. Then say *"learn from this"*, and it saves the lesson as a rule.
+5. **Read the change** before you keep it. If something is wrong, say so. If the mistake could happen again, it offers to save the lesson as a rule. You can also say *"learn from this"*.
 
 That's all you need. You don't have to learn commands: describe the task, and the agent picks the right skill.
 

@@ -87,7 +87,7 @@ Dependencies are added automatically; required components are always installed.
 `code-architect` · Designs how a change should fit the codebase, before code is written.
 
 - **What it is:** A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.
-- **When it's used:** After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.
+- **When it's used:** After exploring, when a change spans several modules or adds an interface. /feature uses it to draft the plan you approve.
 - **Example:** `"Have the code-architect design the CSV export."`
 - **Installs:** the `code-architect` agent in each selected tool's agent format, plus `.dayonekit/agents/code-architect.md`
 
@@ -125,7 +125,7 @@ Dependencies are added automatically; required components are always installed.
 `feature` · The full pipeline: explore → align → design → build test-first → verify → simplify → review.
 
 - **What it is:** A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.
-- **When it's used:** For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.
+- **When it's used:** For any new feature or change across several modules. The agent starts it for such work (after kickoff), or you type /feature.
 - **Example:** `/feature add CSV export to the reports page`
 - **Also installs:** Engineering rules, project-conventions skill, code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent
 - **Needs (not installed by the tool):** Matt Pocock's skills plugin (grilling, tdd, code-review, …). Without it, /feature falls back to the rules file.
@@ -165,10 +165,10 @@ Dependencies are added automatically; required components are always installed.
 
 ### /learn
 
-`learn` · Turn a correction into a permanent project rule.
+`learn` · Turn a correction into a permanent project rule, once you approve it.
 
-- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.
-- **When it's used:** Right after the agent makes a mistake you don't want repeated.
+- **What it is:** When you correct something that could happen again, the agent finishes the task, then shows you the lesson as one specific rule and where it would go: a check, a skill's step or AGENTS.md. You choose Yes, Edit or No, and it saves only what you approve. It stays quiet about one-off corrections.
+- **When it's used:** The agent starts it after a repeatable correction, or when you say "always", "never" or "remember this". You can also type /learn.
 - **Example:** `/learn always use the apiClient wrapper, never fetch directly`
 - **Installs:** the `learn` skill in each selected tool's skills folder
 
@@ -197,7 +197,7 @@ Dependencies are added automatically; required components are always installed.
 `kickoff` · Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.
 
 - **What it is:** A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).
-- **When it's used:** Automatically, before the first edit of a feature or multi-file change.
+- **When it's used:** Automatically, before the first edit of a feature or a change across several modules.
 - **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
 - **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
 - **Installs:** the `kickoff` skill in each selected tool's skills folder

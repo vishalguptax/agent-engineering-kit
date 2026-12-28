@@ -1,15 +1,16 @@
 ## Engineering rules (DayOneKit)
-These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in `.dayonekit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
+These rules apply to every task; this file's other instructions and the project's conventions take priority. For detail, open only the section you need in `.dayonekit/RULES.md`: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.
 
 **Before coding**
-- If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.
-- For anything beyond a trivial fix, get a plan approved before editing code.
-- Read the code you'll change, and 2–3 existing files of the same kind; match their style and patterns.
+- If the request is ambiguous, ask one focused question. State your assumptions.
+- Judge my suggestions on evidence. If you disagree, say why and what you'd do instead; then my decision stands.
+- For a feature or a change across several modules, get a plan approved before editing code. A clear small fix needs none.
+- Read the code you'll change, and 2–3 files of the same kind; match their style.
 - Use only APIs you have confirmed exist in the installed versions.
-- Write down what "done" means as checks that pass or fail: a test, a command and its output, an observable result.
+- Define "done" as checks that pass or fail: a test, a command's output, an observable result.
 
 **When to ask** (§11)
-- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill, if installed: one message, only what the Profile doesn't decide.
+- Follow the `## Harness Profile` section, if present. Start non-trivial work with the **kickoff** skill, if installed.
 - Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.
 - Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.
 
@@ -25,9 +26,9 @@ These rules apply to every task; this file's other instructions and the project'
 - The changed behavior was exercised for real, not only compiled.
 - New or changed logic has a test, or the report says why not.
 - The diff passes the review checklist (§8): no dead code, debug output, commented-out code or narrating comments.
-- The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.
+- The report lists what changed, the commands run, their results, and anything not verified.
 
 **Workflows**
-- Skills, if installed. New project: **new-project**, before any file. Feature or multi-file change: **feature**. Small fix: **quick-fix**. Before done: **verify-change**. Commit: **ship-change**.
-- When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.dayonekit/agents/X.md` and do that work yourself, in a separate pass.
-- When I correct a mistake, propose a lasting fix with the **learn** skill.
+- Skills, if installed. New project: **new-project**, before any file. Feature or larger change: **feature**. Small fix: **quick-fix**. Before done: **verify-change**. Commit: **ship-change**.
+- When a skill says "use the X agent": delegate to your tool's X sub-agent if it has one; otherwise read `.dayonekit/agents/X.md` and do it yourself, in a separate pass.
+- When a correction could recur, or I say "remember this", use the **learn** skill; it asks before saving.
