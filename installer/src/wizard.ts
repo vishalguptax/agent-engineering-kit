@@ -329,9 +329,9 @@ const HARNESS_QUESTIONS: Record<HarnessSetting, [string, string[]]> = {
   verification: ["When do checks run?", ["Final gate only (saves tokens)", "Continuous: quick checks after every edit"]],
 };
 
-/** The optional Harness Profile step: the same answers the harness-setup skill would ask for, pre-filled now. */
+/** The optional Harness Profile step: the same answers the setup-project skill would ask for, pre-filled now. */
 async function askHarness(ui: UI): Promise<HarnessAnswers | undefined> {
-  if (!(await ui.confirm("Set up your Harness Profile now (4 quick questions)? Skip it and the agent asks at the first non-trivial task.", false))) return undefined;
+  if (!(await ui.confirm("Set up your Harness Profile now (4 quick questions)? Skip it and the setup-project skill can ask later.", false))) return undefined;
   const answers: Record<string, string> = {};
   for (const [key, [question, labels]] of Object.entries(HARNESS_QUESTIONS) as [HarnessSetting, [string, string[]]][]) {
     answers[key] = HARNESS_SETTINGS[key].values[await ui.select(question, labels.map((label) => ({ label })))];

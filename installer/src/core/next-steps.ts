@@ -27,10 +27,13 @@ export function nextSteps(scan: ScanResult, selected: string[], tools: ToolId[])
   steps.push({ text: "Restart your AI tools so they load the new rules, skills and agents." });
   for (const id of tools) for (const text of toolById(id).nextSteps ?? []) steps.push({ text });
   if (scan.target.mode === "project" && selected.includes("instructions")) {
-    steps.push({
-      text: "Make it fit this project: paste this into your AI agent",
-      command: "Use the project-conventions skill to complete the project section of AGENTS.md from this project's files. Show me the draft before you save it.",
-    });
+    steps.push({ text: "Make it fit this project: paste this into your AI agent", command: setupPrompt(selected) });
   }
   return steps;
+}
+
+function setupPrompt(selected: string[]): string {
+  if (selected.includes("setup-project")) return "Use the setup-project skill to fit the kit to this project. Show me what you suggest before you change anything.";
+  const how = selected.includes("project-conventions") ? "Use the project-conventions skill to complete" : "Complete";
+  return `${how} the project section of AGENTS.md from this project's files. Show me the draft before you save it.`;
 }

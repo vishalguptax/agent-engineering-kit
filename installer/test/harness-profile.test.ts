@@ -32,8 +32,8 @@ function uninstall(dir: string) {
   applyPlan({ manifest, plan });
 }
 
-test("harness.conf with the defaults is exactly the harness-setup skill's template", () => {
-  const skill = readFileSync(path.join(KIT_ROOT, "skills", "harness-setup", "SKILL.md"), "utf8");
+test("harness.conf with the defaults is exactly the setup-project skill's template", () => {
+  const skill = readFileSync(path.join(KIT_ROOT, "skills", "setup-project", "SKILL.md"), "utf8");
   const template = skill.slice(skill.indexOf("```text\n") + 8, skill.indexOf("```", skill.indexOf("```text\n") + 8));
   const dedented = template.split("\n").map((line) => line.replace(/^ {3}/, "")).join("\n").trimEnd();
   assert.equal(renderHarnessConf(HARNESS_DEFAULTS).trimEnd(), dedented);
@@ -89,14 +89,14 @@ test("no harness.conf without a component that reads it, or in a global install"
   install(dir, ["rules", "instructions"], { harness: harnessAnswers({}) });
   assert.ok(!existsSync(path.join(dir, HARNESS_CONF)));
   const home = tempDir("kit-global-");
-  const plan = planInstall({ manifest, target: globalTarget(home), selected: ["rules", "harness-setup"], tools: ["claude-code"], harness: harnessAnswers({}), homeDir: home });
+  const plan = planInstall({ manifest, target: globalTarget(home), selected: ["rules", "setup-project"], tools: ["claude-code"], harness: harnessAnswers({}), homeDir: home });
   assert.ok(!plan.actions.some((a) => a.path.endsWith("harness.conf")));
   assert.ok(plan.notes.some((n) => /Harness Profile is per project/.test(n)), plan.notes.join("\n"));
 });
 
 test("Full is every component, and the older preset names still install what they did", () => {
   const lite = presetSelection(manifest, "harness-lite");
-  for (const id of ["kickoff", "harness-setup", "stop-gate", "anti-cheat", "checks", "instructions", "rules"]) assert.ok(lite.includes(id), id);
+  for (const id of ["kickoff", "setup-project", "stop-gate", "anti-cheat", "checks", "instructions", "rules"]) assert.ok(lite.includes(id), id);
   assert.ok(!lite.includes("sense-hook"));
   for (const name of ["full", "harness-full"]) assert.deepEqual(presetSelection(manifest, name).sort(), manifest.components.map((c) => c.id).sort(), name);
 });

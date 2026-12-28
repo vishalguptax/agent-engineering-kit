@@ -123,7 +123,7 @@
           <p>Designs how a change should fit the codebase, before code is written.</p>
           <dl>
             <div><dt>What it does</dt><dd>A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.</dd></div>
-            <div><dt>When it’s used</dt><dd>After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.</dd></div>
+            <div><dt>When it’s used</dt><dd>After exploring, when a change spans several modules or adds an interface. /feature uses it to draft the plan you approve.</dd></div>
             <div><dt>Example</dt><dd><code>Have the code-architect design the CSV export.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
             <div><dt>Presets</dt><dd>recommended, full</dd></div>
@@ -155,7 +155,7 @@
           <h3><code>frontend-reviewer</code></h3>
           <p>Reviews UI changes: design system, accessibility, states, responsiveness.</p>
           <dl>
-            <div><dt>What it does</dt><dd>A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.</dd></div>
+            <div><dt>What it does</dt><dd>A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. It reads the code and the verification results, so the browser isn't opened twice.</dd></div>
             <div><dt>When it’s used</dt><dd>When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.</dd></div>
             <div><dt>Example</dt><dd><code>Have the frontend-reviewer check the new settings page.</code></dd></div>
             <div><dt>Access</dt><dd>Read-only: it reports, it doesn’t edit</dd></div>
@@ -175,7 +175,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.1.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

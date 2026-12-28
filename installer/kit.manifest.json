@@ -1,5 +1,5 @@
 {
-  "kitVersion": "3.0.0",
+  "kitVersion": "3.1.0",
   "ignore": ["**/.DS_Store"],
   "globalRewrites": [
     {
@@ -19,18 +19,19 @@
     "claude-snippet": "instructions",
     "fix": "quick-fix",
     "verify": "verify-change",
-    "ship": "ship-change"
+    "ship": "ship-change",
+    "harness-setup": "setup-project"
   },
-  "retiredSkills": ["simplify", "fix", "verify", "ship"],
+  "retiredSkills": ["simplify", "fix", "verify", "ship", "harness-setup"],
   "presets": {
-    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "harness-setup", "kickoff", "new-project"],
+    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "setup-project", "new-project"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
+    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "notify", "setup-project", "kickoff", "new-project", "factory"]
   },
   "olderPresets": {
-    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "harness-setup", "kickoff", "new-project"],
-    "harness-lite": ["kickoff", "harness-setup", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
+    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "setup-project", "kickoff", "new-project"],
+    "harness-lite": ["kickoff", "setup-project", "stop-gate", "anti-cheat"],
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "notify", "setup-project", "kickoff", "new-project", "factory"]
   },
   "components": [
     {
@@ -160,7 +161,7 @@
       "summary": "Designs how a change should fit the codebase, before code is written.",
       "explanation": {
         "what": "A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.",
-        "when": "After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.",
+        "when": "After exploring, when a change spans several modules or adds an interface. /feature uses it to draft the plan you approve.",
         "example": "\"Have the code-architect design the CSV export.\""
       },
       "artifacts": [
@@ -210,7 +211,7 @@
       "category": "Agents",
       "summary": "Reviews UI changes: design system, accessibility, states, responsiveness.",
       "explanation": {
-        "what": "A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.",
+        "what": "A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. It reads the code and the verification results, so the browser isn't opened twice.",
         "when": "When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.",
         "example": "\"Have the frontend-reviewer check the new settings page.\""
       },
@@ -229,7 +230,7 @@
       "summary": "The full pipeline: explore → align → design → build test-first → verify → simplify → review.",
       "explanation": {
         "what": "A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.",
-        "when": "For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.",
+        "when": "For any new feature or change across several modules. The agent starts it for such work (after kickoff), or you type /feature.",
         "example": "/feature add CSV export to the reports page"
       },
       "artifacts": [
@@ -279,7 +280,7 @@
       "category": "Workflows/Skills",
       "summary": "Focused commits and a pull request description.",
       "explanation": {
-        "what": "Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.",
+        "what": "Checks that verification and review have passed, creates a branch if you're on the main one, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.",
         "when": "When you're ready to commit.",
         "example": "/ship-change pr"
       },
@@ -294,10 +295,10 @@
       "id": "learn",
       "name": "/learn",
       "category": "Workflows/Skills",
-      "summary": "Turn a correction into a permanent project rule.",
+      "summary": "Turn a correction into a permanent project rule, once you approve it.",
       "explanation": {
-        "what": "When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.",
-        "when": "Right after the agent makes a mistake you don't want repeated.",
+        "what": "When you correct something that could happen again, the agent finishes the task, then shows you the lesson as one specific rule and where it would go: a check, a skill's step or AGENTS.md. You choose Yes, Edit or No, and it saves only what you approve. It stays quiet about one-off corrections.",
+        "when": "The agent starts it after a repeatable correction, or when you say \"always\", \"never\" or \"remember this\". You can also type /learn.",
         "example": "/learn always use the apiClient wrapper, never fetch directly"
       },
       "artifacts": [
@@ -427,19 +428,42 @@
       "required": false
     },
     {
-      "id": "harness-setup",
-      "name": "harness-setup skill",
-      "category": "Workflows/Skills",
-      "summary": "Asks you once how the agent should work in this project, and remembers it as your Harness Profile.",
+      "id": "notify",
+      "name": "Notifications hook",
+      "category": "Hooks & Safety",
+      "summary": "Plays a sound and shows a desktop notification when the agent needs you, has finished, or was stopped by an error.",
       "explanation": {
-        "what": "A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .dayonekit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.",
-        "when": "Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.",
-        "example": "\"Set up my harness settings\" → 5 questions → AGENTS.md gets your Harness Profile."
+        "what": "A small Node script plus a notification hook for Claude Code and Copilot CLI (Copilot: only when it needs you). It uses what macOS, Windows and Linux already have, and shows only the status and the folder's name, never your code or messages. Other tools, such as Codex and Cursor, have their own notifications; the installer tells you which setting to turn on.",
+        "when": "In Claude Code, when you seem to be away: about 6 seconds after it asks something, about a minute after it finishes, or at once when an error or usage limit stops it. Install it with --global to have it in all your projects, or set DAYONEKIT_NOTIFY=off to turn it off for yourself.",
+        "example": "You switch to your browser → a sound and \"Claude Code: my-shop. Waiting for your answer or approval.\""
       },
       "artifacts": [
-        { "kind": "skill", "name": "harness-setup" }
+        {
+          "kind": "notify",
+          "source": "hooks/notify.mjs"
+        }
       ],
-      "dependsOn": ["rules"],
+      "dependsOn": [],
+      "external": [
+        "Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)",
+        "Linux: notify-send, and canberra-gtk-play or paplay for the sound"
+      ],
+      "required": false
+    },
+    {
+      "id": "setup-project",
+      "name": "setup-project skill",
+      "category": "Workflows/Skills",
+      "summary": "Fits the kit to your project: scans it, suggests rules, checks and parts, and saves only what you approve.",
+      "explanation": {
+        "what": "A skill that reads your project and sends one message with what it suggests: the project section of AGENTS.md, check commands, kit parts to add or remove, and at most 5 questions about how the agent should work (your Harness Profile). Every suggestion names the file it came from. If it finds a pattern that causes a real problem, it can suggest a better one with its risk and effort; keeping yours is always an option, and it never changes your code. The Profile is saved in AGENTS.md (outside the kit's block) and in .dayonekit/harness.conf for the hooks; the installer never overwrites either.",
+        "when": "Once, right after installing. Run it again when the project changes or to change your settings.",
+        "example": "\"Use the setup-project skill\" → a list of suggestions → you approve 1, 2 and 4 → only those are saved."
+      },
+      "artifacts": [
+        { "kind": "skill", "name": "setup-project" }
+      ],
+      "dependsOn": ["rules", "instructions", "project-conventions"],
       "external": [],
       "required": false
     },
@@ -449,14 +473,14 @@
       "category": "Workflows/Skills",
       "summary": "Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.",
       "explanation": {
-        "what": "A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).",
-        "when": "Automatically, before the first edit of a feature or multi-file change.",
+        "what": "A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (one option marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).",
+        "when": "Automatically, before the first edit of a feature or a change across several modules.",
         "example": "\"Add CSV export\" → \"I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go.\""
       },
       "artifacts": [
         { "kind": "skill", "name": "kickoff" }
       ],
-      "dependsOn": ["instructions", "harness-setup"],
+      "dependsOn": ["instructions", "setup-project"],
       "external": [],
       "required": false
     },

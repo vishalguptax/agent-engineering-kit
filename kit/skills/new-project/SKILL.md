@@ -15,6 +15,8 @@ Send one message with at most 3 questions, each with a **Recommended** option:
 2. **Stack:** recommend the simplest one that fits what the user knows and where it will run. Offer at most 2 alternatives.
 3. **Where it runs:** only if it changes the stack (web, phone, server, command line).
 
+If it has a UI and nothing defines its design yet, propose a `DESIGN.md` in the same message (§7 of `.dayonekit/RULES.md`).
+
 Skip anything the user already said. Wait for the answer.
 
 ## 2. Build the skeleton

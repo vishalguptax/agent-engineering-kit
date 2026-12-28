@@ -12,7 +12,7 @@ const manifest = loadManifest();
 const skill = (name: string) => readFileSync(path.join(KIT_ROOT, "skills", name, "SKILL.md"), "utf8");
 
 test("the harness skills point to the rulebook's asking rules instead of repeating them", () => {
-  for (const name of ["harness-setup", "kickoff"]) {
+  for (const name of ["setup-project", "kickoff"]) {
     const text = skill(name);
     assert.match(text, /§11 of `\.dayonekit\/RULES\.md`/, name);
     assert.doesNotMatch(text, /\*\*G[1-4]\*\*|\*\*Never ask\*\*/, `${name}: a second copy can drift from §11`);
@@ -20,13 +20,14 @@ test("the harness skills point to the rulebook's asking rules instead of repeati
   }
 });
 
-test("kickoff sends one message: what it understood, up to 3 costed questions, and a use-the-defaults option", () => {
+test("kickoff sends one message: what it understood, up to 3 questions, and a use-the-defaults option", () => {
   const text = skill("kickoff");
   assert.match(text, /\*\*one\*\* message/i);
   assert.match(text, /What I understood/);
   assert.match(text, /Use my Profile defaults and go/);
   for (const option of ["Single session", "Sub-agents", "Fresh session", "Quick", "Standard", "Strict", "Final gate", "Continuous"]) assert.ok(text.includes(option), option);
-  assert.match(text, /speed and token cost/i);
+  assert.doesNotMatch(text, /each option shows its speed and token cost/i);
+  assert.match(text, /unusually long or expensive/);
   assert.match(text, /only when the slices touch different files/i, "sub-agents are offered only for independent slices");
   assert.match(text, /\.dayonekit\/sessions\/NNN-handoff\.md/, "a fresh session gets a handoff file");
   assert.match(text, /ready-to-paste prompt/i);
@@ -57,8 +58,8 @@ test("the AGENTS block costs at most 150 tokens more than in 1.2.3", () => {
   assert.ok(extra <= 150, `${extra} tokens over 1.2.3`);
 });
 
-test("harness-setup asks at most 5 questions and writes both Profile files", () => {
-  const text = skill("harness-setup");
+test("setup-project asks at most 5 questions and writes both Profile files", () => {
+  const text = skill("setup-project");
   assert.match(text, /at most 5 questions/i);
   // Agents follow the section because it is always loaded; with only harness.conf they never opened it (live trial, plan 006).
   assert.match(text, /## Harness Profile/);
@@ -67,8 +68,8 @@ test("harness-setup asks at most 5 questions and writes both Profile files", () 
   for (const setting of ["Ask policy", "Default mode", "Execution", "Verification", "Always ask before"]) assert.ok(text.includes(setting), setting);
 });
 
-test("harness-setup's harness.conf keys and values are the ones the hooks read", () => {
-  const text = skill("harness-setup");
+test("setup-project's harness.conf keys and values are the ones the hooks read", () => {
+  const text = skill("setup-project");
   const sense = readFileSync(path.join(KIT_ROOT, "hooks", "sense.mjs"), "utf8");
   assert.match(text, /^\s*verification: final\s+# final \| continuous$/m);
   assert.match(text, /^\s*mode: standard\s+# quick \| standard \| strict$/m);
@@ -76,7 +77,7 @@ test("harness-setup's harness.conf keys and values are the ones the hooks read",
 });
 
 test("harness skills use no tool-specific syntax", () => {
-  for (const name of ["harness-setup", "kickoff"]) {
+  for (const name of ["setup-project", "kickoff"]) {
     const text = skill(name);
     assert.doesNotMatch(text, /AskUserQuestion|\$ARGUMENTS|CLAUDE_PROJECT_DIR|(^|\s)\/[a-z-]+\b(?!\/)/m, name);
   }
@@ -85,7 +86,7 @@ test("harness skills use no tool-specific syntax", () => {
 test("a user-edited Harness Profile in AGENTS.md survives a kit update byte for byte", () => {
   const dir = makeFixture("empty");
   const install = () => {
-    const plan = planInstall({ manifest, target: projectTarget(dir), selected: ["rules", "instructions", "harness-setup"], tools: ["codex"], homeDir: tempDir("kit-home-") });
+    const plan = planInstall({ manifest, target: projectTarget(dir), selected: ["rules", "instructions", "setup-project"], tools: ["codex"], homeDir: tempDir("kit-home-") });
     assert.deepEqual(plan.blockers, []);
     applyPlan({ manifest, plan });
   };
@@ -102,5 +103,5 @@ test("a user-edited Harness Profile in AGENTS.md survives a kit update byte for 
 });
 
 test("no kit text still offers the removed Cost setting", () => {
-  for (const text of [skill("harness-setup"), skill("kickoff"), readFileSync(path.join(KIT_ROOT, "rules", "RULES.md"), "utf8")]) assert.doesNotMatch(text, /\*\*Cost\*\*|^\s*cost:|verification, cost|final gate, balanced/m);
+  for (const text of [skill("setup-project"), skill("kickoff"), readFileSync(path.join(KIT_ROOT, "rules", "RULES.md"), "utf8")]) assert.doesNotMatch(text, /\*\*Cost\*\*|^\s*cost:|verification, cost|final gate, balanced/m);
 });

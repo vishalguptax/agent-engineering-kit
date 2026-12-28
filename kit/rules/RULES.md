@@ -21,12 +21,14 @@
 The **feature** and **quick-fix** skills run this workflow. When one of the optional skills they mention isn't installed, do that step as described here. Scale each step to the task: seconds for a one-line fix, real effort for a feature.
 
 1. **Align.** Restate the goal in a sentence or two. Read the code paths involved end to end, and the glossary and ADRs if they exist. If anything is ambiguous, interview the human one focused question at a time until the important branches are resolved. If the request seems wrong or risky, say so first.
-2. **Plan.** For anything beyond a trivial change, use the plan template (`.dayonekit/plan-template.md`): Must vs Flexible requirements, No-Gos, Rabbit Holes, binary Done When items, small slices. Get it approved before implementing; use your tool's plan mode if it has one.
+2. **Plan.** For a feature or a change across several modules, use the plan template (`.dayonekit/plan-template.md`): Must vs Flexible requirements, No-Gos, Rabbit Holes, binary Done When items, small slices. Get it approved before implementing; use your tool's plan mode if it has one. A clear small fix (step 1 of the **quick-fix** skill has the limit) needs no plan or approval.
 3. **Build test-first.** For logic and bug fixes: write a failing test, make it pass, then refactor. For a bug, the failing test reproduces it. Keep the code working after every slice. If the plan proves wrong, stop and re-plan with the human instead of improvising a detour.
 4. **Verify** with the **verify-change** skill. If something can't be verified (no test setup, no access), say so; never claim it works.
 5. **Simplify** your own changes: remove dead code and duplication, flatten nesting, inline one-use abstractions, fix vague names. Verify again.
 6. **Review** the full diff against the checklist in §8 and remove anything the task didn't need.
-7. **Report** concisely: what changed and why, files touched, commands run and their results, assumptions, anything not verified, and out-of-scope issues you noticed (not fixed). Surface trade-offs and risks; no filler or self-praise. Push back, with reasons, on a request that would harm the codebase.
+7. **Report** concisely: what changed and why, files touched, commands run and their results, assumptions, anything not verified, and out-of-scope issues you noticed (not fixed). Surface trade-offs and risks; no filler or self-praise.
+
+**Judge suggestions before agreeing.** The human can be wrong, and so can you. Check a suggestion against the code and the alternatives, then say what you think: agree, agree in part, or suggest something better, with the reason. Say so when it would harm the codebase, and also when it works but a better option exists. Don't invent objections: if it's good, say so and go on. Change your view for a new fact or reason, not because the human repeats it. If it's clearly worse, say so before you build it and wait for the answer; a small difference or a matter of taste only needs a line in the report. Object once; when they decide ("do it anyway" is enough), do it their way and note the risk in the report. A decision like that never covers a destructive or irreversible action, or one that exposes secrets: that still needs its own approval.
 
 ---
 
@@ -115,13 +117,24 @@ The **feature** and **quick-fix** skills run this workflow. When one of the opti
 
 ## 7. Frontend / UI (when the project has a UI)
 
-- Reuse the project's design system, components, tokens, and styling approach. A `DESIGN.md` at the root (the open DESIGN.md format) is the design system: use its tokens, not hard-coded values. Follow an existing design or Figma file exactly.
+**Design first.** Before a new screen or component, find what defines the project's design: `DESIGN.md`, theme or token files, a component library, Figma, the existing screens, or what the user described. Don't invent a style without looking.
+- *Something defines it:* follow it. No new file, no question.
+- *Existing screens conflict:* name the conflict and ask which one to keep.
+- *Nothing defines it (no UI yet):* Before any UI code, propose a `DESIGN.md` once, in the same message as your other questions, and wait for the answer. Offering it after building is too late. If the user says no or "just build it", go ahead, and add "No DESIGN.md, by choice" to **Conventions** in `AGENTS.md` so it isn't asked again.
+- *A prototype, or a small change to existing UI:* no question; match what's around it.
+
+**Creating `DESIGN.md`:** at the root of the app, at most about 60 lines, with the sections that apply: Overview, Colors, Typography, Layout, Shapes, Motion, Components, Do's and Don'ts. Save it once approved.
+- *UI exists:* record what the code really uses. If it has token or theme files, point to them instead of copying values. Don't redesign.
+- *No UI yet:* suggest one design that comes from the product: who uses it, for what, on which device, in what mood. Be specific (named typefaces, color values with roles, density, one memorable element), and say why each fits. If the design would suit an unrelated product just as well, it's a default, not a choice: revise it.
+
+**Building**
+- Follow the design exactly. Reuse the existing components, tokens and styling approach; a new value or variant goes into the shared files first, not inline.
 - Handle every state: loading, empty, error, success, partial, disabled.
 - Accessibility: semantic elements, labelled inputs, alt text, keyboard navigation, visible focus, sufficient contrast, ARIA only when needed.
 - Responsive from phone to desktop, with no horizontal overflow. Avoid layout shift and oversized bundles; lazy-load heavy, non-critical parts.
 - Follow the framework's patterns as this project uses them (server/client boundaries, data fetching).
-- With creative freedom, pick a clear visual direction (type, spacing scale, palette, hierarchy) instead of generic defaults: identical card grids, default fonts, purple-blue gradients, random emoji, decorative clutter. Motion is purposeful and restrained.
-- Check the result in the running app, at the screen sizes it supports.
+- Use real content for this product. No decoration that says nothing: identical card grids, gradients, emoji as icons. Motion is purposeful and restrained.
+- Check the result in the running app, at the screen sizes it supports (on the web, phone and desktop), once: compare it with the design and a neighboring screen, and fix what's off. If you can't see it, say so.
 
 ---
 
@@ -164,7 +177,7 @@ Every item is true or false; a false item gets fixed before the change is presen
 
 - Reproduce the problem first. Read the full error, stack trace, and logs.
 - Form one hypothesis, test it with the smallest experiment, and fix the **root cause**, not the symptom. Change one thing at a time; no shotgun edits.
-- After 2–3 failed attempts, stop: summarize what you tried and learned, and ask the human or re-plan.
+- After 3 failed attempts, stop: summarize what you tried and learned, and ask the human or re-plan.
 - Add a regression test, and remove temporary debug code after the fix.
 
 ---
@@ -184,12 +197,12 @@ Every item is true or false; a false item gets fixed before the change is presen
 
 Asking costs the human's attention; guessing costs rework. Ask at a few fixed points, then work.
 
-**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.dayonekit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **harness-setup** skill writes it once; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
+**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.dayonekit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **setup-project** skill writes it; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
 
 **Ask only at these gates**
-- **G1** Project setup: the **harness-setup** skill, once per project (offered at the first non-trivial task; never forced).
+- **G1** Project setup: the **setup-project** skill, after installing the kit (never forced).
 - **G2** Kickoff of non-trivial work: the **kickoff** skill, one message, only for what the Profile doesn't decide.
-- **G3** Plan approval.
+- **G3** Plan approval, for a feature or a change across several modules.
 - **G4** Mid-task, only when one of these is true:
   - the plan is proven wrong;
   - the scope outgrows the appetite;
@@ -204,17 +217,19 @@ Asking costs the human's attention; guessing costs rework. Ask at a few fixed po
 - style choices the codebase already shows.
 
 **How to ask**
-- One batched message per gate, with at most 3 questions (harness-setup may ask up to 5, once). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
+- One batched message per gate, with at most 3 questions (setup-project may ask up to 5). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
 - Each question has 2–4 options; one is marked **Recommended**, with a one-line reason from the repo.
-- At kickoff, each option shows its speed and token cost, and the last option is "Use my Profile defaults and go".
+- At kickoff, the last option is "Use my Profile defaults and go".
 - Use the tool's question tool if it has one; otherwise plain text with numbered options.
 - After "use the defaults" or "just do it", don't ask again until the next gate.
 
-**Execution choices and their cost**
-- **Single session:** cheapest; slowest on big tasks.
-- **Sub-agents in parallel:** faster wall-clock, more tokens. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
+**Time and cost.** Don't bring them up for normal work. If the work will be unusually long or expensive (many sub-agents, hours of runs, paid services), give a rough estimate with the plan and get it confirmed before you start. Never skip a check or lower quality to save tokens.
+
+**Execution choices**
+- **Single session:** the default; slower on big tasks.
+- **Sub-agents in parallel:** faster on big tasks. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
 - **Fresh session:** for a heavy context or a long task: write `.dayonekit/sessions/NNN-handoff.md` and print a ready-to-paste prompt.
-- **Verification:** a final gate saves tokens; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
+- **Verification:** a final gate is the default; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
 
 ---
 
@@ -255,5 +270,5 @@ Optional: how this team wants the workflow skills to behave. Leave out a line to
 - Plans: (default: a plan file in .dayonekit/plans/ for every feature)
 - Tests: (default: test-first; e.g. "no test suite for scripts/: verify by running them")
 - Commits: (default: Conventional Commits)
-- Ask before: (default: anything non-trivial)
+- Ask before: (default: a feature or a change across several modules)
 ```

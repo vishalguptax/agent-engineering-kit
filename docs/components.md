@@ -6,9 +6,9 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, harness-setup skill, kickoff skill, new-project skill |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, setup-project skill, new-project skill |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill, new-project skill, factory skill |
+| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, Notifications hook, setup-project skill, kickoff skill, new-project skill, factory skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -87,7 +87,7 @@ Dependencies are added automatically; required components are always installed.
 `code-architect` · Designs how a change should fit the codebase, before code is written.
 
 - **What it is:** A read-only agent that turns the task and the explorer's findings into one implementation blueprint: files to touch, interfaces, data flow, test plan, and build order in small verifiable slices. It recommends the simplest design that reuses existing patterns.
-- **When it's used:** After exploring and before building anything beyond a trivial change. /feature uses it to draft the plan you approve.
+- **When it's used:** After exploring, when a change spans several modules or adds an interface. /feature uses it to draft the plan you approve.
 - **Example:** `"Have the code-architect design the CSV export."`
 - **Installs:** the `code-architect` agent in each selected tool's agent format, plus `.dayonekit/agents/code-architect.md`
 
@@ -113,7 +113,7 @@ Dependencies are added automatically; required components are always installed.
 
 `frontend-reviewer` · Reviews UI changes: design system, accessibility, states, responsiveness.
 
-- **What it is:** A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.
+- **What it is:** A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. It reads the code and the verification results, so the browser isn't opened twice.
 - **When it's used:** When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.
 - **Example:** `"Have the frontend-reviewer check the new settings page."`
 - **Installs:** the `frontend-reviewer` agent in each selected tool's agent format, plus `.dayonekit/agents/frontend-reviewer.md`
@@ -125,7 +125,7 @@ Dependencies are added automatically; required components are always installed.
 `feature` · The full pipeline: explore → align → design → build test-first → verify → simplify → review.
 
 - **What it is:** A slash command that walks the agent through the whole lifecycle for a feature. It explores the code, interviews you, designs a blueprint, waits for your approval, builds with TDD, then runs the verifier, code-simplifier and the reviewers before reporting.
-- **When it's used:** For any new feature or multi-file change. The agent starts it for such work (after kickoff), or you type /feature.
+- **When it's used:** For any new feature or change across several modules. The agent starts it for such work (after kickoff), or you type /feature.
 - **Example:** `/feature add CSV export to the reports page`
 - **Also installs:** Engineering rules, project-conventions skill, code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent
 - **Needs (not installed by the tool):** Matt Pocock's skills plugin (grilling, tdd, code-review, …). Without it, /feature falls back to the rules file.
@@ -156,7 +156,7 @@ Dependencies are added automatically; required components are always installed.
 
 `ship-change` · Focused commits and a pull request description.
 
-- **What it is:** Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.
+- **What it is:** Checks that verification and review have passed, creates a branch if you're on the main one, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.
 - **When it's used:** When you're ready to commit.
 - **Example:** `/ship-change pr`
 - **Also installs:** /verify-change, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent
@@ -165,10 +165,10 @@ Dependencies are added automatically; required components are always installed.
 
 ### /learn
 
-`learn` · Turn a correction into a permanent project rule.
+`learn` · Turn a correction into a permanent project rule, once you approve it.
 
-- **What it is:** When you correct the agent, /learn writes the lesson as one specific rule and proposes where it goes in AGENTS.md. It applies the rule only after you approve.
-- **When it's used:** Right after the agent makes a mistake you don't want repeated.
+- **What it is:** When you correct something that could happen again, the agent finishes the task, then shows you the lesson as one specific rule and where it would go: a check, a skill's step or AGENTS.md. You choose Yes, Edit or No, and it saves only what you approve. It stays quiet about one-off corrections.
+- **When it's used:** The agent starts it after a repeatable correction, or when you say "always", "never" or "remember this". You can also type /learn.
 - **Example:** `/learn always use the apiClient wrapper, never fetch directly`
 - **Installs:** the `learn` skill in each selected tool's skills folder
 
@@ -182,24 +182,24 @@ Dependencies are added automatically; required components are always installed.
 - **Also installs:** Engineering rules
 - **Installs:** the `project-conventions` skill in each selected tool's skills folder
 
-### harness-setup skill
+### setup-project skill
 
-`harness-setup` · Asks you once how the agent should work in this project, and remembers it as your Harness Profile.
+`setup-project` · Fits the kit to your project: scans it, suggests rules, checks and parts, and saves only what you approve.
 
-- **What it is:** A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .dayonekit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.
-- **When it's used:** Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.
-- **Example:** `"Set up my harness settings" → 5 questions → AGENTS.md gets your Harness Profile.`
-- **Also installs:** Engineering rules
-- **Installs:** the `harness-setup` skill in each selected tool's skills folder
+- **What it is:** A skill that reads your project and sends one message with what it suggests: the project section of AGENTS.md, check commands, kit parts to add or remove, and at most 5 questions about how the agent should work (your Harness Profile). Every suggestion names the file it came from. If it finds a pattern that causes a real problem, it can suggest a better one with its risk and effort; keeping yours is always an option, and it never changes your code. The Profile is saved in AGENTS.md (outside the kit's block) and in .dayonekit/harness.conf for the hooks; the installer never overwrites either.
+- **When it's used:** Once, right after installing. Run it again when the project changes or to change your settings.
+- **Example:** `"Use the setup-project skill" → a list of suggestions → you approve 1, 2 and 4 → only those are saved.`
+- **Also installs:** Engineering rules, Agent instructions (AGENTS.md), project-conventions skill
+- **Installs:** the `setup-project` skill in each selected tool's skills folder
 
 ### kickoff skill
 
 `kickoff` · Before non-trivial work, agrees with you how it's done (mode, sub-agents or a fresh session, when checks run) in one message.
 
-- **What it is:** A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).
-- **When it's used:** Automatically, before the first edit of a feature or multi-file change.
+- **What it is:** A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (one option marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).
+- **When it's used:** Automatically, before the first edit of a feature or a change across several modules.
 - **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
-- **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
+- **Also installs:** Agent instructions (AGENTS.md), setup-project skill
 - **Installs:** the `kickoff` skill in each selected tool's skills folder
 
 ### new-project skill
@@ -286,3 +286,13 @@ Dependencies are added automatically; required components are always installed.
 - **Also installs:** Pre-commit checks
 - **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)
 - **Installs:** `.dayonekit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)
+
+### Notifications hook
+
+`notify` · Plays a sound and shows a desktop notification when the agent needs you, has finished, or was stopped by an error.
+
+- **What it is:** A small Node script plus a notification hook for Claude Code and Copilot CLI (Copilot: only when it needs you). It uses what macOS, Windows and Linux already have, and shows only the status and the folder's name, never your code or messages. Other tools, such as Codex and Cursor, have their own notifications; the installer tells you which setting to turn on.
+- **When it's used:** In Claude Code, when you seem to be away: about 6 seconds after it asks something, about a minute after it finishes, or at once when an error or usage limit stops it. Install it with --global to have it in all your projects, or set DAYONEKIT_NOTIFY=off to turn it off for yourself.
+- **Example:** `You switch to your browser → a sound and "Claude Code: my-shop. Waiting for your answer or approval."`
+- **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Linux: notify-send, and canberra-gtk-play or paplay for the sound
+- **Installs:** `.dayonekit/notify.mjs` and a notification hook for Claude Code and Copilot CLI

@@ -1,6 +1,6 @@
 ---
 name: "project-conventions"
-description: "Detect the project's tech stack, real commands, and coding conventions before writing code. Use automatically when starting work in a new project or an unfamiliar area of the codebase, or before creating new files."
+description: "Detect the project's tech stack, real commands, and coding conventions before writing code. Use when starting work in an existing project or area of the codebase you don't know yet, or before creating new files in it."
 ---
 
 # Project conventions discovery

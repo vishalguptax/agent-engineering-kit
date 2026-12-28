@@ -158,7 +158,7 @@ test("quick setup: Enter installs the Recommended set into the current folder", 
   const { code, printed } = await setup([""], dir);
   assert.equal(code, 0, printed);
   assert.match(printed, /Tools found: +Claude Code/);
-  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), Review policy \(REVIEW\.md\), 7 agents, 9 skills, Auto-format hook, Secret guard\n/);
+  assert.match(printed, /Will install the Recommended set:\n  Engineering rules, Agent instructions \(AGENTS\.md\), Review policy \(REVIEW\.md\), 7 agents, 8 skills, Auto-format hook, Secret guard\n/);
   assert.match(printed, /1\) Install +\(Enter\)/);
   assert.match(printed, /Done: \d+ file\(s\) changed/);
   assert.deepEqual(readRecord(projectTarget(dir), manifest)!.components.sort(), presetSelection(manifest, "recommended").sort());
@@ -274,7 +274,7 @@ test("quick setup: a frontend project also gets the frontend reviewer", async ()
   const dir = makeFixture("empty");
   writeFileSync(path.join(dir, "package.json"), JSON.stringify({ dependencies: { react: "19.0.0" } }));
   const { printed } = await setup([""], dir);
-  assert.match(printed, /8 agents, 9 skills/, "7 agents normally, plus the frontend reviewer");
+  assert.match(printed, /8 agents, 8 skills/, "7 agents normally, plus the frontend reviewer");
   assert.ok(readRecord(projectTarget(dir), manifest)!.components.includes("frontend-reviewer"));
 });
 

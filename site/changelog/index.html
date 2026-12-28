@@ -50,11 +50,30 @@
     <main id="main">
     <div class="page-head">
       <h1>Changelog</h1>
-      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">3.0.0</span>. This page is generated from <a href="https://github.com/vishalguptax/dayonekit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+      <p class="lead">Every release, newest first. The version on npm is <span data-bake="version">3.1.0</span>. This page is generated from <a href="https://github.com/vishalguptax/dayonekit/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
     </div>
 
     <div class="prose"><!-- bake:changelog -->
 <p>This project follows <a href="https://semver.org">Semantic Versioning</a>. The kit version lives in <code>installer/kit.manifest.json</code> (<code>kitVersion</code>) and is written into every install record.</p>
+<h2 id="v3-1-0">3.1.0 <span class="date">2026-12-29</span></h2>
+<p>Clearer skills, and one step that fits the kit to your project. Run <code>npx dayonekit@latest</code> and choose <strong>Update</strong>.</p>
+<ul>
+<li><strong>New <code>setup-project</code> skill.</strong> After installing, tell your agent <em>&quot;Use the setup-project skill.&quot;</em> It scans the project and suggests the project section of <code>AGENTS.md</code>, check commands, kit parts and work preferences, and saves only what you approve. If a pattern in your code causes a real problem, it can suggest a better one with its risk and effort. It never changes your code.</li>
+<li><strong>It replaces <code>harness-setup</code>.</strong> Update swaps the skill and keeps your Harness Profile. The old name still works in <code>--components</code>.</li>
+<li><strong>The agent judges your suggestions before it agrees.</strong> If another way is clearly better, it says why before building yours, and waits. Then you decide; &quot;do it anyway&quot; is enough. Risky actions still need their own approval.</li>
+<li><strong><code>learn</code> starts by itself</strong> when you correct something that could happen again, or say &quot;always&quot;, &quot;never&quot; or &quot;remember this&quot;. It asks once, after the task, and saves only what you approve.</li>
+<li><strong>One rule for plan approval:</strong> a feature or a change across several modules needs an approved plan; a clear small fix doesn't.</li>
+<li><strong><code>kickoff</code> is now only in Full.</strong> Existing installs keep it.</li>
+<li><strong>Fewer sub-agents for small features:</strong> <code>feature</code> uses the design and clean-up agents only when the change is big enough.</li>
+<li><strong>A design before the first screen.</strong> In a project with no UI yet, the agent proposes a short <code>DESIGN.md</code> and waits for your answer; &quot;just build it&quot; is fine. Where a design or screens already exist, it follows them, and asks only if they conflict.</li>
+<li><strong>One look at the finished screen:</strong> <code>frontend-reviewer</code> reads the code and doesn't open the browser a second time.</li>
+<li><strong><code>ship-change</code> commits on a new branch</strong> when you're on the main branch, unless you or the project say to commit to main.</li>
+<li><strong>Review findings get checked before they're fixed:</strong> <code>feature</code> drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.</li>
+<li><strong><code>quick-fix</code> starts more reliably</strong> for bug fixes and small changes.</li>
+<li><strong>Less talk about cost.</strong> <code>kickoff</code> no longer lists the token cost of every option. The agent gives a rough estimate, and asks first, only when the work will be unusually long or expensive, and never lowers quality to save tokens.</li>
+<li><strong>New, optional: notifications.</strong> A sound and a desktop notification on macOS, Windows and Linux when Claude Code needs you, has finished while you were away, or was stopped by an error or usage limit; for Copilot CLI, when it needs you. It's in Full, or tick it under <strong>Add or remove components</strong> in the installer; with <code>--global</code> it covers all your projects.</li>
+<li><strong>A guide to the agents:</strong> <a href="https://github.com/vishalguptax/dayonekit/blob/main/docs/start-here.md#which-agent-does-what">Which agent does what</a>.</li>
+</ul>
 <h2 id="v3-0-0">3.0.0 <span class="date">2026-12-28</span></h2>
 <p>The kit's folder and markers now use the project's name. Run <code>npx dayonekit@latest</code> in your project and choose <strong>Update</strong>.</p>
 <ul>
@@ -360,7 +379,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.1.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

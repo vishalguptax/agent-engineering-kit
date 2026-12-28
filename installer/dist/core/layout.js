@@ -1,5 +1,5 @@
 import { renderAgent } from "../render/agent.js";
-import { FORMAT_SCRIPT, formatHookAddition, formatHookSeed } from "../render/hooks.js";
+import { FORMAT_SCRIPT, formatHookAddition, formatHookSeed, NOTIFY_SCRIPT, notifyHookAdditions } from "../render/hooks.js";
 import { RUN_SCRIPT, viaRunner } from "../render/hook-runner.js";
 import { claudeImportBlock, geminiContextAddition } from "../render/instructions.js";
 import { harnessHookSeed, SENSE_SCRIPT, senseHookAddition, STOP_GATE_SCRIPT, stopHookAddition } from "../render/harness-hooks.js";
@@ -166,6 +166,22 @@ export function desiredLayout({ manifest, target, components, tools, checks = ""
                     }
                     break;
                 }
+                case "notify": {
+                    const hooked = tools.flatMap((tool) => {
+                        const spec = tool.notifyHook;
+                        if (!spec || spec.kind === "note")
+                            note(tool, spec?.note ?? "the kit has no notification hook for it; look for notifications in its own settings.");
+                        return spec && spec.kind !== "note" ? [{ tool, spec }] : [];
+                    });
+                    if (hooked.length === 0)
+                        break;
+                    copy(NOTIFY_SCRIPT, kitText(artifact.source), component.id, hooked.map(({ tool }) => tool.id));
+                    for (const { tool, spec } of hooked) {
+                        for (const addition of notifyHookAdditions(spec.kind, target.mode))
+                            addHook(spec.file, addition, spec.kind === "copilot-hooks" ? harnessHookSeed(spec.kind) : {}, component.id, tool.id);
+                    }
+                    break;
+                }
                 case "review-policy": {
                     if (isGlobal) {
                         notes.push("The review policy is per project (code reviewers read it from the repository), so it was left out of the global install.");
@@ -280,7 +296,9 @@ export function knownJsonAdditions(target) {
             ...[...formatsOf("senseHook")].flatMap((format) => [senseHookAddition(format), senseHookAddition(format, true)]),
         ]
         : [];
-    const current = [...harness, ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode))];
+    const notifyKinds = target.mode === "global" ? ["claude-settings"] : ["claude-settings", "copilot-hooks"];
+    const notify = notifyKinds.flatMap((kind) => notifyHookAdditions(kind, target.mode));
+    const current = [...harness, ...notify, ...[...hookKinds].map((kind) => formatHookAddition(kind, target.mode))];
     const hooks = [...current, ...current.map(viaRunner)];
     return [
         ...hooks,
@@ -310,7 +328,7 @@ export function installablePaths(manifest, target) {
     const tools = target.mode === "global" ? [toolById("claude-code")] : TOOL_PROFILES;
     const skillNames = [...manifest.components.flatMap((c) => c.artifacts.flatMap((a) => (a.kind === "skill" ? [a.name] : []))), ...manifest.retiredSkills];
     const agents = agentNames(manifest);
-    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT, RUN_SCRIPT]);
+    const paths = new Set([RULEBOOK_PATH, PLAN_TEMPLATE_PATH, "AGENTS.md", "CLAUDE.md", GEMINI_SETTINGS, FORMAT_SCRIPT, CHECK_SCRIPT, CHECKS_CONF, PROTECTED_LIST, ANTI_CHEAT_SCRIPT, STOP_GATE_SCRIPT, SENSE_SCRIPT, NOTIFY_SCRIPT, RUN_SCRIPT]);
     for (const name of agents)
         paths.add(`${AGENT_REFERENCE_DIR}/${name}.md`);
     for (const tool of tools) {
@@ -326,7 +344,7 @@ export function installablePaths(manifest, target) {
                 for (const name of agents)
                     paths.add(inTarget(target, `${location.dir}/${agentFileName(name, location.format)}`));
         }
-        for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook])
+        for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook, tool.notifyHook])
             if (spec && "file" in spec)
                 paths.add(inTarget(target, spec.file));
         if (tool.reviewFile && target.mode === "project")

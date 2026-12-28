@@ -82,6 +82,17 @@ assert.equal(answer.decision, "block", stop.stdout + stop.stderr);
 assert.match(answer.reason, /switch=\[\]/, "the project's checks don't inherit the runner's switch");
 step("the stop-gate hook blocks while the checks fail");
 
+if (!isWindows) {
+  // Stand-ins for the sound programs (macOS, Linux), so this shows they start without playing anything.
+  for (const player of ["afplay", "canberra-gtk-play"]) writeFileSync(path.join(env.PATH, player), '#!/bin/sh\necho "$@" > "$HOME/played"\n', { mode: 0o755 });
+}
+const notified = run(sh, ["-c", commands.find((command) => command.includes("notify"))!], JSON.stringify({ hook_event_name: "Notification", notification_type: "idle_prompt", cwd: app }));
+assert.equal(notified.status, 0, notified.stderr);
+assert.equal(notified.stdout, "");
+for (let i = 0; i < 50 && !isWindows && !existsSync(path.join(home, "played")); i++) await new Promise((resolve) => setTimeout(resolve, 100));
+assert.ok(isWindows || existsSync(path.join(home, "played")), "the notification's sound didn't start");
+step("the notification hook runs");
+
 assert.ok(!existsSync(path.join(app, "EVIL")), "the project's own files ran code");
 step("nothing from the project's bunfig.toml or tsconfig.json ran");
 

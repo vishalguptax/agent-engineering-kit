@@ -1,6 +1,6 @@
 ---
 name: quick-fix
-description: Small, contained change or bug fix with a quick verify loop - when the change is clear and touches only a few files. Escalates to the feature workflow when it grows.
+description: Use for any bug fix or small, clear change that touches only a few files, before the first edit. Not for a feature or a change across several modules; that's feature.
 ---
 
 # Quick fix

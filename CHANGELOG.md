@@ -2,6 +2,26 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 3.1.0 — 2026-12-29
+
+Clearer skills, and one step that fits the kit to your project. Run `npx dayonekit@latest` and choose **Update**.
+
+- **New `setup-project` skill.** After installing, tell your agent *"Use the setup-project skill."* It scans the project and suggests the project section of `AGENTS.md`, check commands, kit parts and work preferences, and saves only what you approve. If a pattern in your code causes a real problem, it can suggest a better one with its risk and effort. It never changes your code.
+- **It replaces `harness-setup`.** Update swaps the skill and keeps your Harness Profile. The old name still works in `--components`.
+- **The agent judges your suggestions before it agrees.** If another way is clearly better, it says why before building yours, and waits. Then you decide; "do it anyway" is enough. Risky actions still need their own approval.
+- **`learn` starts by itself** when you correct something that could happen again, or say "always", "never" or "remember this". It asks once, after the task, and saves only what you approve.
+- **One rule for plan approval:** a feature or a change across several modules needs an approved plan; a clear small fix doesn't.
+- **`kickoff` is now only in Full.** Existing installs keep it.
+- **Fewer sub-agents for small features:** `feature` uses the design and clean-up agents only when the change is big enough.
+- **A design before the first screen.** In a project with no UI yet, the agent proposes a short `DESIGN.md` and waits for your answer; "just build it" is fine. Where a design or screens already exist, it follows them, and asks only if they conflict.
+- **One look at the finished screen:** `frontend-reviewer` reads the code and doesn't open the browser a second time.
+- **`ship-change` commits on a new branch** when you're on the main branch, unless you or the project say to commit to main.
+- **Review findings get checked before they're fixed:** `feature` drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.
+- **`quick-fix` starts more reliably** for bug fixes and small changes.
+- **Less talk about cost.** `kickoff` no longer lists the token cost of every option. The agent gives a rough estimate, and asks first, only when the work will be unusually long or expensive, and never lowers quality to save tokens.
+- **New, optional: notifications.** A sound and a desktop notification on macOS, Windows and Linux when Claude Code needs you, has finished while you were away, or was stopped by an error or usage limit; for Copilot CLI, when it needs you. It's in Full, or tick it under **Add or remove components** in the installer; with `--global` it covers all your projects.
+- **A guide to the agents:** [Which agent does what](docs/start-here.md#which-agent-does-what).
+
 ## 3.0.0 — 2026-12-28
 
 The kit's folder and markers now use the project's name. Run `npx dayonekit@latest` in your project and choose **Update**.

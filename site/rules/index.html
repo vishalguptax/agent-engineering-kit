@@ -65,18 +65,20 @@
       <p>It sits between <code>&lt;!-- dayonekit:start --&gt;</code> and <code>&lt;!-- dayonekit:end --&gt;</code>, so an update replaces it in place and uninstall removes it cleanly. Your own sections of <code>AGENTS.md</code> stay yours, and the block says they take priority.</p>
       <article class="sheet" aria-label="The kit's block in AGENTS.md">
         <div class="prose"><!-- bake:always-on -->
-<p>These rules apply to every task; this file's other instructions and the project's own conventions take priority. For detail, open only the section you need in <code>.dayonekit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.</p>
+<p>These rules apply to every task; this project's own instructions and conventions take priority. Open only the section you need in <code>.dayonekit/RULES.md</code>: §1 stack, §2 workflow, §3 principles, §4 code quality, §5 testing, §6 security, §7 UI, §8 review checklist, §9 debugging, §10 git, §11 decision gates.</p>
 <p><strong>Before coding</strong></p>
 <ul>
-<li>If the request is ambiguous, ask one focused question. Never guess silently; state each assumption you make.</li>
-<li>For anything beyond a trivial fix, get a plan approved before editing code.</li>
-<li>Read the code you'll change, and 2–3 existing files of the same kind; match their style and patterns.</li>
-<li>Use only APIs you have confirmed exist in the installed versions.</li>
-<li>Write down what &quot;done&quot; means as checks that pass or fail: a test, a command and its output, an observable result.</li>
+<li>If the request is ambiguous, ask one question. State your assumptions.</li>
+<li>Judge my suggestions on evidence. If another way is clearly better, say why before building mine, and wait; then my decision stands.</li>
+<li>For a feature or a change across several modules, get a plan approved before coding. A clear small fix needs none.</li>
+<li>Before new UI, find and follow the project's design; if there's none, propose a <code>DESIGN.md</code> and wait (§7).</li>
+<li>Read the code you'll change, and 2–3 files of the same kind; match their style.</li>
+<li>Use only APIs confirmed to exist in the installed versions.</li>
+<li>Define &quot;done&quot; as checks that pass or fail: a test, an output, a visible result.</li>
 </ul>
 <p><strong>When to ask</strong> (§11)</p>
 <ul>
-<li>Follow the <code>## Harness Profile</code> section, if present. Start non-trivial work with the <strong>kickoff</strong> skill, if installed: one message, only what the Profile doesn't decide.</li>
+<li>Follow the <code>## Harness Profile</code> section, if present. Start non-trivial work with the <strong>kickoff</strong> skill, if installed.</li>
 <li>Otherwise ask only at plan approval, or when the plan proves wrong, the scope outgrows it, the next step is irreversible or on the Profile's ask-before list, the context is nearly full, or 3 fixes failed.</li>
 <li>Never ask what the code, docs, Profile or this session answer. At most 3 questions per message, each with a recommended option.</li>
 </ul>
@@ -86,21 +88,21 @@
 <li>Add no features, options, abstractions or dependencies that weren't asked for.</li>
 <li>Never delete, skip or weaken a test, suppress a lint or type error, or swallow an error to make a check pass.</li>
 <li>Put no secrets, credentials or environment-specific values in code.</li>
-<li>Use the domain terms in <code>GLOSSARY.md</code> (or <code>CONTEXT.md</code>), if present.</li>
+<li>Use the domain terms in <code>GLOSSARY.md</code> or <code>CONTEXT.md</code>, if present.</li>
 </ul>
-<p><strong>Done means all of these are true</strong></p>
+<p><strong>Done means</strong></p>
 <ul>
-<li>The project's format, lint, type-check, test and build commands pass (those that exist). For a trivial change (a typo, text or a comment), run only the check that covers it, once.</li>
-<li>The changed behavior was exercised for real, not only compiled.</li>
+<li>The project's format, lint, type-check, test and build commands pass (if they exist). For a typo, text or comment, run only the check that covers it, once.</li>
+<li>The changed behavior was run for real, not only compiled.</li>
 <li>New or changed logic has a test, or the report says why not.</li>
-<li>The diff passes the review checklist (§8): no dead code, debug output, commented-out code or narrating comments.</li>
-<li>The report lists what changed, the commands run and their results, and anything not verified. Without that evidence, it isn't done.</li>
+<li>The diff passes the review checklist (§8): no dead or commented-out code, debug output or narrating comments.</li>
+<li>The report lists what changed, the commands run, their results, and anything not verified.</li>
 </ul>
 <p><strong>Workflows</strong></p>
 <ul>
-<li>Skills, if installed. New project: <strong>new-project</strong>, before any file. Feature or multi-file change: <strong>feature</strong>. Small fix: <strong>quick-fix</strong>. Before done: <strong>verify-change</strong>. Commit: <strong>ship-change</strong>.</li>
-<li>When a skill says &quot;use the X agent&quot;: delegate to your tool's X sub-agent if it has one; otherwise read <code>.dayonekit/agents/X.md</code> and do that work yourself, in a separate pass.</li>
-<li>When I correct a mistake, propose a lasting fix with the <strong>learn</strong> skill.</li>
+<li>Skills, if installed. New project: <strong>new-project</strong>, before any file. Feature or larger change: <strong>feature</strong>. Small fix: <strong>quick-fix</strong>. Before done: <strong>verify-change</strong>. Commit: <strong>ship-change</strong>.</li>
+<li>&quot;Use the X agent&quot; in a skill: delegate to your tool's X sub-agent if it has one; otherwise read <code>.dayonekit/agents/X.md</code> and do it yourself in a separate pass.</li>
+<li>When a correction could recur, or I say &quot;remember this&quot;, use the <strong>learn</strong> skill; it asks before saving.</li>
 </ul>
       <!-- /bake:always-on --></div>
       </article>
@@ -150,7 +152,7 @@
 
   <!-- bake:footer -->
   <footer class="foot w">
-    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.0.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
+    <p>MIT, by <a href="https://vishalg.in">Vishal Gupta</a>. Version <span data-bake="version">3.1.0</span>, for <span data-bake="tool-count">18</span> tools.</p>
     <ul>
       <li data-bake-cell="stars" hidden><span data-bake="stars">0</span> GitHub stars</li>
       <li data-bake-cell="downloads" hidden><span data-bake="downloads">0</span> npm downloads last week</li>

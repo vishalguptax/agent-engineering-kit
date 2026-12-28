@@ -28,6 +28,7 @@ export type Artifact =
   | { kind: "anti-cheat"; source: string }
   | { kind: "stop-gate"; source: string }
   | { kind: "sense-hook"; source: string }
+  | { kind: "notify"; source: string }
   | { kind: "review-policy"; source: string };
 
 export interface Component {
@@ -77,6 +78,7 @@ export function artifactSources(artifact: Artifact): string[] {
     case "format-hook":
     case "stop-gate":
     case "sense-hook":
+    case "notify":
       return [artifact.source, HOOK_RUNNER_SOURCE];
     default:
       return [artifact.source];

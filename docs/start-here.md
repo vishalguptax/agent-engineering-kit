@@ -26,7 +26,7 @@ You need an AI coding tool such as Claude Code, Cursor or Codex.
    Fix: the total on the cart page ignores the discount.
    ```
 4. **Watch what's different.** The agent reads your code first, makes a small change, runs your tests, and ends with proof: the commands it ran and what they printed.
-5. **Read the change** before you keep it. If something is wrong, say so. Then say *"learn from this"*, and it saves the lesson as a rule.
+5. **Read the change** before you keep it. If something is wrong, say so. If the mistake could happen again, it offers to save the lesson as a rule. You can also say *"learn from this"*.
 
 That's all you need. You don't have to learn commands: describe the task, and the agent picks the right skill.
 
@@ -47,6 +47,21 @@ That's all you need. You don't have to learn commands: describe the task, and th
 | **A senior developer** | Fill in the conventions in `AGENTS.md`, and add the **Pre-commit checks** and **Anti-cheat** parts | |
 | **A lead** | [Monorepo and teams](#monorepo-and-teams), then [Run the gate in CI](ci-gate.md), so the same rules hold for everyone | |
 
+## Which agent does what
+
+The agents are named after the job they do, not a job title. Your main agent writes the code and calls these when they help; you can also ask for one by name.
+
+| If you're looking for | Use | What it does |
+|---|---|---|
+| Someone who knows the code | `code-explorer` | Maps how an area works before you change it |
+| Architect | `code-architect` | Designs a change that spans several modules or adds an interface |
+| QA engineer | `verifier` | Runs the real checks and tries the actual behavior |
+| QA analyst | `test-analyzer` | Checks that the tests really prove the change |
+| Security reviewer | `security-reviewer` | Looks for ways the change could be attacked or leak data |
+| Senior reviewer | `silent-failure-hunter`, `code-simplifier` | Finds hidden errors; removes needless code |
+| Frontend reviewer | `frontend-reviewer` | Checks UI changes (added for frontend projects) |
+| Backend, senior or junior developer | your main agent | A title adds no knowledge. Your conventions in `AGENTS.md` do |
+
 ## New project
 
 1. In an empty folder, run `git init`, then `npx dayonekit`.
@@ -64,7 +79,7 @@ Paste the [install prompt](install-with-an-agent.md) into your agent. It reads t
 | A feature | *"Add CSV export"* | `feature`: questions, a plan you approve, then build, test and review |
 | A new module | *"Add a billing module"* | `feature`, copying the structure of your existing modules |
 
-**Left for you:** read the project section in `AGENTS.md`. If you ran `npx dayonekit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the project-conventions skill to complete the project section of AGENTS.md from this project's files."*
+**Left for you:** read the project section in `AGENTS.md`. If you ran `npx dayonekit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the setup-project skill."* It scans the project, suggests what to fill in and change, and saves only what you approve.
 
 ## Examples by language
 
