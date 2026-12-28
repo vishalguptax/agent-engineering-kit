@@ -186,10 +186,10 @@ Every item is true or false; a false item gets fixed before the change is presen
 
 Asking costs the human's attention; guessing costs rework. Ask at a few fixed points, then work.
 
-**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.dayonekit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **harness-setup** skill writes it once; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
+**The Harness Profile.** A project's `## Harness Profile` section in `AGENTS.md` (and `.dayonekit/harness.conf`, which the hooks read) records how the human wants work done: ask policy, default mode, execution, verification, and what to always ask before. The **setup-project** skill writes it; follow it, and don't ask what it answers. It belongs to the project: the installer never overwrites or removes it.
 
 **Ask only at these gates**
-- **G1** Project setup: the **harness-setup** skill, once per project (offered at the first non-trivial task; never forced).
+- **G1** Project setup: the **setup-project** skill, after installing the kit (never forced).
 - **G2** Kickoff of non-trivial work: the **kickoff** skill, one message, only for what the Profile doesn't decide.
 - **G3** Plan approval, for a feature or a change across several modules.
 - **G4** Mid-task, only when one of these is true:
@@ -206,7 +206,7 @@ Asking costs the human's attention; guessing costs rework. Ask at a few fixed po
 - style choices the codebase already shows.
 
 **How to ask**
-- One batched message per gate, with at most 3 questions (harness-setup may ask up to 5, once). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
+- One batched message per gate, with at most 3 questions (setup-project may ask up to 5). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
 - Each question has 2–4 options; one is marked **Recommended**, with a one-line reason from the repo.
 - At kickoff, each option shows its speed and token cost, and the last option is "Use my Profile defaults and go".
 - Use the tool's question tool if it has one; otherwise plain text with numbered options.

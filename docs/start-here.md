@@ -64,7 +64,7 @@ Paste the [install prompt](install-with-an-agent.md) into your agent. It reads t
 | A feature | *"Add CSV export"* | `feature`: questions, a plan you approve, then build, test and review |
 | A new module | *"Add a billing module"* | `feature`, copying the structure of your existing modules |
 
-**Left for you:** read the project section in `AGENTS.md`. If you ran `npx dayonekit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the project-conventions skill to complete the project section of AGENTS.md from this project's files."*
+**Left for you:** read the project section in `AGENTS.md`. If you ran `npx dayonekit` yourself, it holds only the stack and commands it could detect, so ask your agent: *"Use the setup-project skill."* It scans the project, suggests what to fill in and change, and saves only what you approve.
 
 ## Examples by language
 

@@ -1,5 +1,5 @@
 /**
- * The Harness Profile file the hooks read (.dayonekit/harness.conf). The harness-setup skill writes it (and the
+ * The Harness Profile file the hooks read (.dayonekit/harness.conf). The setup-project skill writes it (and the
  * matching "## Harness Profile" section in AGENTS.md); the installer's optional Profile step only pre-fills it.
  * Either way it belongs to the project: never updated, recorded or removed by the installer.
  */
@@ -14,7 +14,7 @@ export const HARNESS_SETTINGS = {
 const SETTINGS = Object.keys(HARNESS_SETTINGS);
 export const HARNESS_DEFAULTS = Object.fromEntries(SETTINGS.map((key) => [key, HARNESS_SETTINGS[key].values[0]]));
 /** Components that read the Profile; the installer pre-fills it only when one of them is selected. */
-export const PROFILE_READERS = ["harness-setup", "kickoff", "sense-hook"];
+export const PROFILE_READERS = ["setup-project", "kickoff", "sense-hook"];
 /** Validated answers from an untrusted object , with defaults for the ones left out. */
 export function harnessAnswers(value) {
     if (typeof value !== "object" || value === null || Array.isArray(value))

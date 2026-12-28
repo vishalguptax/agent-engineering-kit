@@ -63,7 +63,7 @@ test("sense runs only when the Harness Profile says continuous, or in Strict mod
   const strict = project(checks, "verification: final\nmode: strict\n");
   assert.ok(sense(strict, "claude", claudeEdit(strict)).json, "Strict forces continuous checking (D4)");
   const commented = project(checks, "# Harness Profile\nverification: continuous   # final | continuous\n");
-  assert.ok(sense(commented, "claude", claudeEdit(commented)).json, "the harness-setup template's trailing comments are ignored");
+  assert.ok(sense(commented, "claude", claudeEdit(commented)).json, "the setup-project template's trailing comments are ignored");
 });
 
 test("sense --format formats the file first, even when continuous checking is off", { skip: !isPosix }, () => {

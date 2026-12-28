@@ -43,7 +43,7 @@
       ],
       "use": [
         "Restart Claude Code in the project, so it loads the new files.",
-        "Ask it to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Ask it to fit the kit to your project: “Use the setup-project skill.” It shows its suggestions first and saves only what you approve.",
         "Fix something small with /quick-fix, then build something bigger with /feature and a one-line description. It shows you a plan before it edits code."
       ]
     },
@@ -69,7 +69,7 @@
       ],
       "use": [
         "Restart Codex in the project, so it loads the new files.",
-        "Ask it to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Ask it to fit the kit to your project: “Use the setup-project skill.” It shows its suggestions first and saves only what you approve.",
         "Name a skill in your request: “Use the quick-fix skill” for something small, “Use the feature skill” for something bigger. The feature skill shows you a plan before it edits code."
       ]
     },
@@ -94,7 +94,7 @@
       ],
       "use": [
         "Restart Cursor, so it loads the new files.",
-        "Ask the agent to fill in the project section of AGENTS.md: “Use the project-conventions skill to fill in the project section of AGENTS.md.” Read what it wrote.",
+        "Ask the agent to fit the kit to your project: “Use the setup-project skill.” It shows its suggestions first and saves only what you approve.",
         "Name a skill in your request: “Use the quick-fix skill” for something small, “Use the feature skill” for something bigger. The feature skill shows you a plan before it edits code."
       ]
     },

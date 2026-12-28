@@ -44,7 +44,7 @@ If a file already exists with different content, compare the two before deciding
 ## 4. Finish
 
 1. Install Matt Pocock's skills: `/plugin install mattpocock-skills@claude-plugins-official` in Claude Code, or `npx skills@latest add mattpocock/skills` for other tools (not both). Then run `/setup-matt-pocock-skills` once in the repo.
-2. Fill in the project section of `AGENTS.md` (above the kit's block) using Appendix A of the rulebook, or ask the agent: *"Use the project-conventions skill to fill in the project section of AGENTS.md."*
+2. Fill in the project section of `AGENTS.md` (above the kit's block) using Appendix A of the rulebook, or ask the agent: *"Use the setup-project skill."* It shows you its suggestions before it saves anything.
 3. Restart your tools and check the skills appear.
 4. Commit `AGENTS.md`, `.dayonekit/`, the tool folders and `GLOSSARY.md` so your team shares them.
 

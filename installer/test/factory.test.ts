@@ -30,10 +30,10 @@ test("level 5 needs an open folder, host enforcement, no bypass and a rollback, 
   for (const part of ["say which, and finish at level 4", "`CODEOWNERS` leaves without an owner", "require_code_owner_review", "required_status_checks", "can skip those rules", "roll it back", "only a person opens a folder"]) assert.ok(text.includes(part), part);
 });
 
-test("factory is never installed or recommended by default; the approach skills are", () => {
+test("factory and kickoff are not installed by default; setup-project and new-project are", () => {
   const recommended = presetSelection(manifest, "recommended");
-  assert.ok(!recommended.includes("factory") && !recommended.includes("checks"));
-  for (const id of ["kickoff", "harness-setup", "new-project"]) assert.ok(recommended.includes(id), id);
+  assert.ok(!recommended.includes("factory") && !recommended.includes("checks") && !recommended.includes("kickoff"));
+  for (const id of ["setup-project", "new-project"]) assert.ok(recommended.includes(id), id);
   assert.match(skill("kickoff"), /Never recommend Hand it over/);
 });
 

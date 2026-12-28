@@ -19,18 +19,19 @@
     "claude-snippet": "instructions",
     "fix": "quick-fix",
     "verify": "verify-change",
-    "ship": "ship-change"
+    "ship": "ship-change",
+    "harness-setup": "setup-project"
   },
-  "retiredSkills": ["simplify", "fix", "verify", "ship"],
+  "retiredSkills": ["simplify", "fix", "verify", "ship", "harness-setup"],
   "presets": {
-    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "harness-setup", "kickoff", "new-project"],
+    "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "setup-project", "new-project"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
+    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "setup-project", "kickoff", "new-project", "factory"]
   },
   "olderPresets": {
-    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "harness-setup", "kickoff", "new-project"],
-    "harness-lite": ["kickoff", "harness-setup", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "harness-setup", "kickoff", "new-project", "factory"]
+    "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "setup-project", "kickoff", "new-project"],
+    "harness-lite": ["kickoff", "setup-project", "stop-gate", "anti-cheat"],
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "setup-project", "kickoff", "new-project", "factory"]
   },
   "components": [
     {
@@ -427,19 +428,19 @@
       "required": false
     },
     {
-      "id": "harness-setup",
-      "name": "harness-setup skill",
+      "id": "setup-project",
+      "name": "setup-project skill",
       "category": "Workflows/Skills",
-      "summary": "Asks you once how the agent should work in this project, and remembers it as your Harness Profile.",
+      "summary": "Fits the kit to your project: scans it, suggests rules, checks and parts, and saves only what you approve.",
       "explanation": {
-        "what": "A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .dayonekit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.",
-        "when": "Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.",
-        "example": "\"Set up my harness settings\" → 5 questions → AGENTS.md gets your Harness Profile."
+        "what": "A skill that reads your project and sends one message with what it suggests: the project section of AGENTS.md, check commands, kit parts to add or remove, and at most 5 questions about how the agent should work (your Harness Profile). Every suggestion names the file it came from. If it finds a pattern that causes a real problem, it can suggest a better one with its risk and effort; keeping yours is always an option, and it never changes your code. The Profile is saved in AGENTS.md (outside the kit's block) and in .dayonekit/harness.conf for the hooks; the installer never overwrites either.",
+        "when": "Once, right after installing. Run it again when the project changes or to change your settings.",
+        "example": "\"Use the setup-project skill\" → a list of suggestions → you approve 1, 2 and 4 → only those are saved."
       },
       "artifacts": [
-        { "kind": "skill", "name": "harness-setup" }
+        { "kind": "skill", "name": "setup-project" }
       ],
-      "dependsOn": ["rules"],
+      "dependsOn": ["rules", "instructions", "project-conventions"],
       "external": [],
       "required": false
     },
@@ -456,7 +457,7 @@
       "artifacts": [
         { "kind": "skill", "name": "kickoff" }
       ],
-      "dependsOn": ["instructions", "harness-setup"],
+      "dependsOn": ["instructions", "setup-project"],
       "external": [],
       "required": false
     },

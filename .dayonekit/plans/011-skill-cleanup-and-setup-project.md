@@ -57,6 +57,7 @@ Three small pull requests and one release. If `setup-project` doesn't beat today
 - R6 (Must): The installer's last step, and the docs, point to `setup-project`.
 - R9 (Must): The agent judges a suggestion before agreeing. The always-loaded rules get one line, for example: "Judge my suggestions on evidence, not on who made them. If you disagree, say why and what you'd do instead; then my decision stands." `RULES.md` §2 gets the detail: no invented objections, change position only for a reason or an explicit decision, and an override never skips the approval steps for risky actions.
 - R10 (Must): The agent may start `learn` (this replaces the decision in b5ca07d). It starts when the user corrects something that could happen again, says "always", "never" or "remember this", or the same mistake happens twice; not for a one-off, a change of mind, or what the code, a check or a rule already covers. It finishes the task first, then asks once for all lessons, showing the exact text and place: Yes, Edit or No. Yes saves exactly that text; a No isn't raised again in the session.
+- R11 (Must, added 2026-12-29): `setup-project` may suggest a better pattern, at most 3, only for a real problem shown in a file, each with its risk and effort. Keeping the current pattern is always an option. Setup never changes code: an approved pattern becomes one line for new code, and moving existing code is a separate task. `kickoff` may offer the same as one of its questions.
 - R7 (Flexible): A short "Which agent does what?" table in the docs, using the words people look for (architect, QA, reviewer).
 - R8 (Flexible): Find out whether the current reviewers catch backend problems.
 
@@ -78,7 +79,7 @@ Three small pull requests and one release. If `setup-project` doesn't beat today
 ## Slices
 Tests first in each one.
 1. **Clean-up** (R1, R2, R9, R10). Edit the kit text; update the tests that quote it.
-2. **`setup-project`** (R3, R4, R5, R6).
+2. **`setup-project`** (R3, R4, R5, R6, R11).
    - Kit: new skill, remove `harness-setup`; update `kickoff`, `RULES.md` §11 and the comment in `harness.conf`.
    - Manifest: `componentRenames` and `retiredSkills` for `harness-setup`; presets, including the older ones; `kickoff`'s dependency.
    - Installer: `next-steps.ts`, `harness.ts` (`PROFILE_READERS`), `wizard.ts`.

@@ -6,9 +6,9 @@ Everything the installer can put into a project, grouped the way the installer s
 
 | Preset | Installs |
 |---|---|
-| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, harness-setup skill, kickoff skill, new-project skill |
+| recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, setup-project skill, new-project skill |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, harness-setup skill, kickoff skill, new-project skill, factory skill |
+| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, setup-project skill, kickoff skill, new-project skill, factory skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -182,15 +182,15 @@ Dependencies are added automatically; required components are always installed.
 - **Also installs:** Engineering rules
 - **Installs:** the `project-conventions` skill in each selected tool's skills folder
 
-### harness-setup skill
+### setup-project skill
 
-`harness-setup` · Asks you once how the agent should work in this project, and remembers it as your Harness Profile.
+`setup-project` · Fits the kit to your project: scans it, suggests rules, checks and parts, and saves only what you approve.
 
-- **What it is:** A skill that asks at most 5 multiple-choice questions, each with a recommended answer based on your repo: when the agent may ask you things, the default mode (Quick, Standard, Strict), single session vs sub-agents vs fresh sessions, whether checks run after every edit or once at the end, and what it must always ask before. It writes the answers to a ## Harness Profile section in AGENTS.md (outside the kit's block, so updates never touch it) and to .dayonekit/harness.conf for the hooks. Both are yours: the installer never overwrites or removes them.
-- **When it's used:** Once per project: when you ask for it, or when the kickoff skill offers it on the first non-trivial task. Run it again to change your settings.
-- **Example:** `"Set up my harness settings" → 5 questions → AGENTS.md gets your Harness Profile.`
-- **Also installs:** Engineering rules
-- **Installs:** the `harness-setup` skill in each selected tool's skills folder
+- **What it is:** A skill that reads your project and sends one message with what it suggests: the project section of AGENTS.md, check commands, kit parts to add or remove, and at most 5 questions about how the agent should work (your Harness Profile). Every suggestion names the file it came from. If it finds a pattern that causes a real problem, it can suggest a better one with its risk and effort; keeping yours is always an option, and it never changes your code. The Profile is saved in AGENTS.md (outside the kit's block) and in .dayonekit/harness.conf for the hooks; the installer never overwrites either.
+- **When it's used:** Once, right after installing. Run it again when the project changes or to change your settings.
+- **Example:** `"Use the setup-project skill" → a list of suggestions → you approve 1, 2 and 4 → only those are saved.`
+- **Also installs:** Engineering rules, Agent instructions (AGENTS.md), project-conventions skill
+- **Installs:** the `setup-project` skill in each selected tool's skills folder
 
 ### kickoff skill
 
@@ -199,7 +199,7 @@ Dependencies are added automatically; required components are always installed.
 - **What it is:** A skill the agent uses at the start of any non-trivial task. It sends one message: what it understood and how big the change is, up to 3 questions (each option shows its speed and token cost, one marked Recommended), and a last option to use your Profile defaults and go. It asks only what your Harness Profile doesn't already decide, never for trivial tasks. It can split independent slices across sub-agents, or write a handoff file and a ready-to-paste prompt for a fresh session, but only when you choose that. When the agent may ask you, and when it must not, is in the rulebook (§11).
 - **When it's used:** Automatically, before the first edit of a feature or a change across several modules.
 - **Example:** `"Add CSV export" → "I understood: … (3 files). Mode: Standard (Recommended) / Strict … Execution: single session (Recommended) / fresh session … or use my Profile defaults and go."`
-- **Also installs:** Agent instructions (AGENTS.md), harness-setup skill
+- **Also installs:** Agent instructions (AGENTS.md), setup-project skill
 - **Installs:** the `kickoff` skill in each selected tool's skills folder
 
 ### new-project skill
