@@ -99,6 +99,7 @@ jobs:
           python -m http.server 8123 --bind 127.0.0.1 --directory installer/standalone &
           server=$!
           trap 'kill $server' EXIT
+          curl -s --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8123/
           export DAYONEKIT_VERSION=$(node -p "require('./package.json').version") DAYONEKIT_DOWNLOAD_URL=http://127.0.0.1:8123
           for shell in powershell pwsh; do
             DAYONEKIT_HOME="$RUNNER_TEMP/kit-$shell" $shell -NoProfile -Command '& ([scriptblock]::Create((Get-Content -Raw install.ps1))) --version' | tee version.txt
