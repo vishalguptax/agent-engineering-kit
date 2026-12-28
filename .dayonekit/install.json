@@ -3,7 +3,7 @@
   "kitVersion": "3.1.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-28T19:36:37.179Z",
+  "updatedAt": "2026-12-28T19:44:21.816Z",
   "components": [
     "rules",
     "instructions",
@@ -358,7 +358,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "ad7ff6f973aaba0da5620e166f96ed4256f4b09dbf35572291682681ff9ba4f4"
+      "installedHash": "f9e0c527a558c694859daeced655fcf388c67ef0b8dc92d96d49584e6602f55f"
     }
   ],
   "filesModified": [],
@@ -403,6 +403,7 @@
     ".dayonekit/backup/2026-12-27T20-52-48Z",
     ".dayonekit/backup/2026-12-28T19-12-54Z",
     ".dayonekit/backup/2026-12-28T19-35-36Z",
-    ".dayonekit/backup/2026-12-28T19-36-37Z"
+    ".dayonekit/backup/2026-12-28T19-36-37Z",
+    ".dayonekit/backup/2026-12-28T19-44-21Z"
   ]
 }
