@@ -3,7 +3,7 @@
   "kitVersion": "3.1.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-28T19:12:54.862Z",
+  "updatedAt": "2026-12-28T19:35:36.938Z",
   "components": [
     "rules",
     "instructions",
@@ -128,7 +128,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "04c043b791c19ae84e52bcd7e36837a3e86e2c1502fc04cf7a4311c1d9537a5e"
+      "installedHash": "1250f1afb3d32ad42c78deab0e60626080c504ed43794e65cbf15ae4424688ee"
     },
     {
       "path": ".claude/skills/quick-fix/SKILL.md",
@@ -242,7 +242,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "19751e33e52477f725630d5d2d76bee83f0afa99c8f2a645081cc52d35e6667b"
+      "installedHash": "10430e413ef15445f0388b53937a72d8f7e21bb6337f5ccaa78ab6bcc29e9f98"
     },
     {
       "path": ".dayonekit/plan-template.md",
@@ -401,6 +401,7 @@
     ".dayonekit/backup/2026-12-27T17-04-32Z",
     ".dayonekit/backup/2026-12-27T17-36-24Z",
     ".dayonekit/backup/2026-12-27T20-52-48Z",
-    ".dayonekit/backup/2026-12-28T19-12-54Z"
+    ".dayonekit/backup/2026-12-28T19-12-54Z",
+    ".dayonekit/backup/2026-12-28T19-35-36Z"
   ]
 }

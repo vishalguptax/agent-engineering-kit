@@ -19,7 +19,7 @@ The task is what the user asked for when starting this skill. Follow the kit's r
 5. If new domain terms or hard-to-reverse decisions come up, update the glossary and ADRs (the **domain-modeling** skill if available) and show me the changes.
 
 ## Phase 2 — Plan (no edits except the plan file)
-6. Design the change. When it spans several modules or adds a new interface, use the **code-architect** agent (with the explorer's report and the agreed decisions); otherwise design it yourself. Apply the **codebase-design** skill's guidance if available: deep modules, a lot of behaviour behind a small interface.
+6. Design the change. When it spans several modules or adds a new interface, use the **code-architect** agent (with the explorer's report and the agreed decisions); otherwise design it yourself. Apply the **codebase-design** skill's guidance if available: deep modules, a lot of behaviour behind a small interface. For new screens or components, follow the project's design, or propose a `DESIGN.md` in the plan if there's no UI yet (§7 of the rules); name the existing screens and components the new ones build on.
 7. Write the plan to `.dayonekit/plans/NNN-<slug>.md` (or where the Workflow Preferences say) using `.dayonekit/plan-template.md` (NNN = next number in that folder). Make sure that:
    - every requirement is **Must** or **Flexible**, and No-Gos and Rabbit Holes are explicit;
    - every **Done When** item is binary and observable (rewrite "handles", "supports", "works with", "properly");

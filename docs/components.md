@@ -113,7 +113,7 @@ Dependencies are added automatically; required components are always installed.
 
 `frontend-reviewer` · Reviews UI changes: design system, accessibility, states, responsiveness.
 
-- **What it is:** A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.
+- **What it is:** A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. It reads the code and the verification results, so the browser isn't opened twice.
 - **When it's used:** When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.
 - **Example:** `"Have the frontend-reviewer check the new settings page."`
 - **Installs:** the `frontend-reviewer` agent in each selected tool's agent format, plus `.dayonekit/agents/frontend-reviewer.md`

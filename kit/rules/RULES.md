@@ -117,13 +117,24 @@ The **feature** and **quick-fix** skills run this workflow. When one of the opti
 
 ## 7. Frontend / UI (when the project has a UI)
 
-- Reuse the project's design system, components, tokens, and styling approach. A `DESIGN.md` at the root (the open DESIGN.md format) is the design system: use its tokens, not hard-coded values. Follow an existing design or Figma file exactly.
+**Design first.** Before a new screen or component, find what defines the project's design: `DESIGN.md`, theme or token files, a component library, Figma, the existing screens, or what the user described. Don't invent a style without looking.
+- *Something defines it:* follow it. No new file, no question.
+- *Existing screens conflict:* name the conflict and ask which one to keep.
+- *Nothing defines it (no UI yet):* Before any UI code, propose a `DESIGN.md` once, in the same message as your other questions, and wait for the answer. Offering it after building is too late. If the user says no or "just build it", go ahead, and add "No DESIGN.md, by choice" to **Conventions** in `AGENTS.md` so it isn't asked again.
+- *A prototype, or a small change to existing UI:* no question; match what's around it.
+
+**Creating `DESIGN.md`:** at the root of the app, at most about 60 lines, with the sections that apply: Overview, Colors, Typography, Layout, Shapes, Motion, Components, Do's and Don'ts. Save it once approved.
+- *UI exists:* record what the code really uses. If it has token or theme files, point to them instead of copying values. Don't redesign.
+- *No UI yet:* suggest one design that comes from the product: who uses it, for what, on which device, in what mood. Be specific (named typefaces, color values with roles, density, one memorable element), and say why each fits. If the design would suit an unrelated product just as well, it's a default, not a choice: revise it.
+
+**Building**
+- Follow the design exactly. Reuse the existing components, tokens and styling approach; a new value or variant goes into the shared files first, not inline.
 - Handle every state: loading, empty, error, success, partial, disabled.
 - Accessibility: semantic elements, labelled inputs, alt text, keyboard navigation, visible focus, sufficient contrast, ARIA only when needed.
 - Responsive from phone to desktop, with no horizontal overflow. Avoid layout shift and oversized bundles; lazy-load heavy, non-critical parts.
 - Follow the framework's patterns as this project uses them (server/client boundaries, data fetching).
-- With creative freedom, pick a clear visual direction (type, spacing scale, palette, hierarchy) instead of generic defaults: identical card grids, default fonts, purple-blue gradients, random emoji, decorative clutter. Motion is purposeful and restrained.
-- Check the result in the running app, at the screen sizes it supports.
+- Use real content for this product. No decoration that says nothing: identical card grids, gradients, emoji as icons. Motion is purposeful and restrained.
+- Check the result in the running app, at the screen sizes it supports (on the web, phone and desktop), once: compare it with the design and a neighboring screen, and fix what's off. If you can't see it, say so.
 
 ---
 

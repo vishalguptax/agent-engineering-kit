@@ -62,3 +62,16 @@ test("feature uses the design and clean-up agents only when the change is big en
 });
 
 test("test-analyzer reads AGENTS.md, which every tool gets", () => assert.match(kit("agents/test-analyzer.md"), /from AGENTS\.md \/ CLAUDE\.md/));
+
+test("design first: follow the design a project has, existing screens included; propose DESIGN.md only when there is none", () => {
+  assert.match(block, /Before new UI, find and follow the project's design; if there's none, propose a `DESIGN\.md` and wait[^\n]*§7/);
+  const ui = rules.slice(rules.indexOf("## 7. Frontend"), rules.indexOf("## 8. "));
+  for (const part of ["the existing screens", "No new file, no question", "ask which one to keep", "Before any UI code, propose a `DESIGN.md` once", "just build it", "prototype", "60 lines", "point to them instead of copying values", "an unrelated product"]) assert.ok(ui.includes(part), part);
+  assert.doesNotMatch(ui, /React|Tailwind|shadcn|Svelte|Vue/, "any stack");
+  for (const name of ["new-project", "feature"]) assert.match(skill(name), /`DESIGN\.md`[^\n]*§7|§7[^\n]*`DESIGN\.md`/, name);
+});
+
+test("the finished screen is looked at once: the reviewer doesn't open the browser again", () => {
+  assert.match(rules, /Check the result in the running app, at the screen sizes it supports[^\n]*once/);
+  assert.match(kit("agents/frontend-reviewer.md"), /Don't open the browser again/);
+});

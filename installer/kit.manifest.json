@@ -211,7 +211,7 @@
       "category": "Agents",
       "summary": "Reviews UI changes: design system, accessibility, states, responsiveness.",
       "explanation": {
-        "what": "A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. With browser tools it also looks at the real screens.",
+        "what": "A read-only reviewer for UI changes. It checks the change follows the project's DESIGN.md or existing components, handles loading/empty/error states, is accessible and responsive, and doesn't hurt performance. It reads the code and the verification results, so the browser isn't opened twice.",
         "when": "When a change touches components, pages, styles, or client-side code. Pre-selected when the installer detects a frontend stack.",
         "example": "\"Have the frontend-reviewer check the new settings page.\""
       },
