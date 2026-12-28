@@ -75,3 +75,14 @@ test("the finished screen is looked at once: the reviewer doesn't open the brows
   assert.match(rules, /Check the result in the running app, at the screen sizes it supports[^\n]*once/);
   assert.match(kit("agents/frontend-reviewer.md"), /Don't open the browser again/);
 });
+
+test("ship-change commits on a branch, not on main, unless told otherwise", () =>
+  assert.match(skill("ship-change"), /on the main branch, create a new branch first[^\n]*unless/));
+
+test("feature checks a review finding against the code before fixing it", () =>
+  assert.match(skill("feature"), /Check each finding against the code[^\n]*Drop a wrong one[^\n]*not even an extra guard[^\n]*Fix the confirmed/));
+
+test("quick-fix's description says when to use it, not its steps", () => {
+  assert.match(description("quick-fix"), /^Use for /);
+  assert.doesNotMatch(description("quick-fix"), /verify loop/);
+});

@@ -156,7 +156,7 @@ Dependencies are added automatically; required components are always installed.
 
 `ship-change` · Focused commits and a pull request description.
 
-- **What it is:** Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.
+- **What it is:** Checks that verification and review have passed, creates a branch if you're on the main one, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.
 - **When it's used:** When you're ready to commit.
 - **Example:** `/ship-change pr`
 - **Also installs:** /verify-change, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent

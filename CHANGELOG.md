@@ -15,6 +15,9 @@ Clearer skills, and one step that fits the kit to your project. Run `npx dayonek
 - **Fewer sub-agents for small features:** `feature` uses the design and clean-up agents only when the change is big enough.
 - **A design before the first screen.** In a project with no UI yet, the agent proposes a short `DESIGN.md` and waits for your answer; "just build it" is fine. Where a design or screens already exist, it follows them, and asks only if they conflict.
 - **One look at the finished screen:** `frontend-reviewer` reads the code and doesn't open the browser a second time.
+- **`ship-change` commits on a new branch** when you're on the main branch, unless you or the project say to commit to main.
+- **Review findings get checked before they're fixed:** `feature` drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.
+- **`quick-fix` starts more reliably** for bug fixes and small changes.
 - **A guide to the agents:** [Which agent does what](docs/start-here.md#which-agent-does-what).
 
 ## 3.0.0 — 2026-12-28

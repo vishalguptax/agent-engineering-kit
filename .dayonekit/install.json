@@ -3,7 +3,7 @@
   "kitVersion": "3.1.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-28T19:35:36.938Z",
+  "updatedAt": "2026-12-28T19:36:37.179Z",
   "components": [
     "rules",
     "instructions",
@@ -128,7 +128,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "1250f1afb3d32ad42c78deab0e60626080c504ed43794e65cbf15ae4424688ee"
+      "installedHash": "426c9c844368fdcc9886fd7a023ce59cf4c31ad74519959f29f5cb00ec02617a"
     },
     {
       "path": ".claude/skills/quick-fix/SKILL.md",
@@ -138,7 +138,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "d16351fb2a6426762cfd4c8f165efa0816b647dd002b06386168faaf0d7ca90b"
+      "installedHash": "ebfc46758b4254faac03a212e85f442fbfdda23557001f23b8a96acc0f024006"
     },
     {
       "path": ".claude/skills/verify-change/SKILL.md",
@@ -358,7 +358,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "465dc2b98af678fbaa608fde2e25407da9cbcdf887a2ed3d2971d7fac02711db"
+      "installedHash": "ad7ff6f973aaba0da5620e166f96ed4256f4b09dbf35572291682681ff9ba4f4"
     }
   ],
   "filesModified": [],
@@ -402,6 +402,7 @@
     ".dayonekit/backup/2026-12-27T17-36-24Z",
     ".dayonekit/backup/2026-12-27T20-52-48Z",
     ".dayonekit/backup/2026-12-28T19-12-54Z",
-    ".dayonekit/backup/2026-12-28T19-35-36Z"
+    ".dayonekit/backup/2026-12-28T19-35-36Z",
+    ".dayonekit/backup/2026-12-28T19-36-37Z"
   ]
 }
