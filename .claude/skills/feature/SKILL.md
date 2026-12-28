@@ -1,6 +1,6 @@
 ---
 name: "feature"
-description: "Full end-to-end workflow for building a feature or non-trivial change - explore, align, plan, build test-first, verify, simplify, review, and report. Uses this kit's agents and, when installed, Matt Pocock's skills (grilling, domain-modeling, codebase-design, tdd, code-review)."
+description: "Full end-to-end workflow for building a feature or non-trivial change - explore, align, plan, build test-first, verify, simplify, review, and report."
 ---
 
 # Feature workflow
@@ -19,7 +19,7 @@ The task is what the user asked for when starting this skill. Follow the kit's r
 5. If new domain terms or hard-to-reverse decisions come up, update the glossary and ADRs (the **domain-modeling** skill if available) and show me the changes.
 
 ## Phase 2 — Plan (no edits except the plan file)
-6. Use the **code-architect** agent (with the explorer's report and the agreed decisions) to design the change, applying the **codebase-design** skill's guidance if available: deep modules, a lot of behaviour behind a small interface.
+6. Design the change. When it spans several modules or adds a new interface, use the **code-architect** agent (with the explorer's report and the agreed decisions); otherwise design it yourself. Apply the **codebase-design** skill's guidance if available: deep modules, a lot of behaviour behind a small interface.
 7. Write the plan to `.dayonekit/plans/NNN-<slug>.md` (or where the Workflow Preferences say) using `.dayonekit/plan-template.md` (NNN = next number in that folder). Make sure that:
    - every requirement is **Must** or **Flexible**, and No-Gos and Rabbit Holes are explicit;
    - every **Done When** item is binary and observable (rewrite "handles", "supports", "works with", "properly");
@@ -36,7 +36,7 @@ The task is what the user asked for when starting this skill. Follow the kit's r
 12. Use the **verify-change** skill. Fix every failure you introduced (never by weakening tests, suppressing warnings, or swallowing errors) until it passes, or report clearly what can't be verified.
 
 ## Phase 5 — Simplify
-13. Use the **code-simplifier** agent on the changed code. Verify again afterwards.
+13. Simplify the changed code as §2 of `.dayonekit/RULES.md` describes; for a large diff, use the **code-simplifier** agent. If anything changed, verify again.
 
 ## Phase 6 — Review
 14. Review the diff for standards and against the plan (the **code-review** skill if available, or your tool's built-in review).

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "kitVersion": "3.0.0",
+  "kitVersion": "3.1.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-27T20:52:48.281Z",
+  "updatedAt": "2026-12-28T19:12:54.862Z",
   "components": [
     "rules",
     "instructions",
@@ -118,7 +118,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "5a43f3066ac14cafc66c0fe99d8bf0d9159e5bfc62594973cb46ef5d7465bdaa"
+      "installedHash": "9fc2d7c3ea2582673e4211fb612ae62c586112574b09fc35e7645c3db6cdb253"
     },
     {
       "path": ".claude/skills/feature/SKILL.md",
@@ -128,7 +128,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "ac7ede0a145c3957cdd2b2ebc693681e07e98e34644489e8c5fc34d455c2605c"
+      "installedHash": "04c043b791c19ae84e52bcd7e36837a3e86e2c1502fc04cf7a4311c1d9537a5e"
     },
     {
       "path": ".claude/skills/quick-fix/SKILL.md",
@@ -158,7 +158,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "eb217c130e446a1ca14019459aa5e1528d17cd3b86095c1814a259a41e3617ba"
+      "installedHash": "517013fcf5623a9ebb46da9d56226172acdf8b5d1f8c437703ba47f9b8ea961b"
     },
     {
       "path": ".claude/skills/project-conventions/SKILL.md",
@@ -168,7 +168,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "a60f7644b3c24a0a9d8909697bd8978960e59fe746c8207c5d3b80276b05a14e"
+      "installedHash": "1caf7fda2f76ba1184e253e966a86d3adf205e0dcebcdff3da3c6a94027c02b3"
     },
     {
       "path": ".dayonekit/format.mjs",
@@ -242,7 +242,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "c84338ff1c08bce404b0fbabee1a5a854fa04b27e9c3792448a6e7a94e66b882"
+      "installedHash": "19751e33e52477f725630d5d2d76bee83f0afa99c8f2a645081cc52d35e6667b"
     },
     {
       "path": ".dayonekit/plan-template.md",
@@ -322,7 +322,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "e819f3604a81e852d58fbc128aba9e873bd54830f63ccebe1b90bcdf93cbff3f"
+      "installedHash": "f246d57fe339600befb39c0c6a6268df3d66ec205c19096cb7d201f2f452b7cd"
     },
     {
       "path": ".dayonekit/.gitignore",
@@ -400,6 +400,7 @@
     ".dayonekit/backup/2026-12-27T15-55-28Z",
     ".dayonekit/backup/2026-12-27T17-04-32Z",
     ".dayonekit/backup/2026-12-27T17-36-24Z",
-    ".dayonekit/backup/2026-12-27T20-52-48Z"
+    ".dayonekit/backup/2026-12-27T20-52-48Z",
+    ".dayonekit/backup/2026-12-28T19-12-54Z"
   ]
 }
