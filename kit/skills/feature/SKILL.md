@@ -45,7 +45,7 @@ The task is what the user asked for when starting this skill. Follow the kit's r
     - **silent-failure-hunter** — when the change has error handling, I/O, network, parsing, or async code.
     - **security-reviewer** — when it touches auth, user input, APIs, data, files, payments, secrets/config, or dependencies.
     - **frontend-reviewer** (if installed) — when it touches UI.
-16. Fix all must-fix and in-scope should-fix findings, verify again, and confirm the review checklist (§8 of `.dayonekit/RULES.md`).
+16. Check each finding against the code and its callers; reviewers can be wrong. Drop a wrong one and say why in the report: if the failure it describes can't happen, change nothing for it, not even an extra guard. Fix the confirmed must-fix and in-scope should-fix findings, verify again, and confirm the review checklist (§8 of `.dayonekit/RULES.md`).
 
 ## Phase 7 — Report
 17. Check every Done When item and record the evidence in the plan; set its status to Done.

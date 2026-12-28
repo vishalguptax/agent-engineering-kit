@@ -67,6 +67,9 @@
 <li><strong>Fewer sub-agents for small features:</strong> <code>feature</code> uses the design and clean-up agents only when the change is big enough.</li>
 <li><strong>A design before the first screen.</strong> In a project with no UI yet, the agent proposes a short <code>DESIGN.md</code> and waits for your answer; &quot;just build it&quot; is fine. Where a design or screens already exist, it follows them, and asks only if they conflict.</li>
 <li><strong>One look at the finished screen:</strong> <code>frontend-reviewer</code> reads the code and doesn't open the browser a second time.</li>
+<li><strong><code>ship-change</code> commits on a new branch</strong> when you're on the main branch, unless you or the project say to commit to main.</li>
+<li><strong>Review findings get checked before they're fixed:</strong> <code>feature</code> drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.</li>
+<li><strong><code>quick-fix</code> starts more reliably</strong> for bug fixes and small changes.</li>
 <li><strong>A guide to the agents:</strong> <a href="https://github.com/vishalguptax/dayonekit/blob/main/docs/start-here.md#which-agent-does-what">Which agent does what</a>.</li>
 </ul>
 <h2 id="v3-0-0">3.0.0 <span class="date">2026-12-28</span></h2>

@@ -280,7 +280,7 @@
       "category": "Workflows/Skills",
       "summary": "Focused commits and a pull request description.",
       "explanation": {
-        "what": "Checks that verification and review have passed, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.",
+        "what": "Checks that verification and review have passed, creates a branch if you're on the main one, groups the changes into focused commits with clear messages, and writes a PR description. It only pushes or opens a PR if you ask it to.",
         "when": "When you're ready to commit.",
         "example": "/ship-change pr"
       },
