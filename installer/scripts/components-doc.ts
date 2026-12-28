@@ -61,6 +61,8 @@ function describeArtifact(artifact: Artifact): string {
       return "`.dayonekit/stop-gate.mjs` and a stop hook for each tool whose docs confirm one (project installs only)";
     case "sense-hook":
       return "`.dayonekit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)";
+    case "notify":
+      return "`.dayonekit/notify.mjs` and a notification hook for Claude Code and Copilot CLI";
     case "anti-cheat":
       return "`.dayonekit/anti-cheat.sh`, which `.dayonekit/check.sh` runs (project installs only)";
     case "review-policy":

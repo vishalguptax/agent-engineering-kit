@@ -6,7 +6,7 @@ import { blockersFor, presetSelection, resolveSelection, suggestedComponents } f
 const manifest = loadManifest();
 
 /** The gates that change how a session runs, and handing over a whole task: only the harness presets add them. */
-const HARNESS = ["anti-cheat", "stop-gate", "sense-hook", "factory"];
+const HARNESS = ["anti-cheat", "stop-gate", "sense-hook", "factory", "notify"];
 
 test("presets resolve to their listed components (plus required ones)", () => {
   assert.deepEqual(presetSelection(manifest, "minimal").sort(), ["format-hook", "instructions", "rules"]);

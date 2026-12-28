@@ -21,6 +21,7 @@ export const TOOL_PROFILES = [
         secretGuard: { kind: "claude-settings", file: ".claude/settings.json" },
         senseHook: { kind: "claude-settings", file: ".claude/settings.json", docs: "https://code.claude.com/docs/en/hooks#posttooluse-decision-control" },
         stopHook: { kind: "claude-settings", file: ".claude/settings.json", docs: "https://code.claude.com/docs/en/hooks#stop-decision-control" },
+        notifyHook: { kind: "claude-settings", file: ".claude/settings.json", docs: "https://code.claude.com/docs/en/hooks#notification" },
         questionUi: { kind: "yes", name: "AskUserQuestion", docs: "https://code.claude.com/docs/en/hooks#askuserquestion" },
         nextSteps: ["Claude Code: run /agents and type / to check the agents and skills loaded."],
         mattSkillsCommand: "/plugin install mattpocock-skills@claude-plugins-official",
@@ -44,6 +45,7 @@ export const TOOL_PROFILES = [
             note: "Codex runs project hooks only in a trusted project, after you review them with /hooks (again whenever a kit update changes them). Its hooks don't name the edited file, so the [fast] checks run on the whole project.",
         },
         stopHook: { kind: "codex-hooks", file: ".codex/hooks.json", docs: "https://learn.chatgpt.com/docs/hooks", note: "Codex runs project hooks only in a trusted project, after you review them with /hooks (again whenever a kit update changes them)." },
+        notifyHook: { kind: "note", note: "Codex has its own notifications for approvals and finished turns, so the kit adds none. Set tui.notifications in ~/.codex/config.toml.", docs: "https://learn.chatgpt.com/docs/config-file/config-advanced" },
         questionUi: { kind: "note", note: "Codex's plan mode asks clarifying questions, but no question tool is documented; the agent asks with numbered options.", docs: "https://learn.chatgpt.com/guides/best-practices" },
     },
     {
@@ -66,6 +68,7 @@ export const TOOL_PROFILES = [
             note: "Cursor's postToolUse input doesn't document the edited file, so the [fast] checks run on the whole project. Project hooks need a trusted workspace.",
         },
         stopHook: { kind: "cursor-hooks", file: ".cursor/hooks.json", docs: "https://docs.grok.com/build/agents-window/hooks", note: "Cursor can't block a stop, so the gate sends the failures as a follow-up message instead (at most 3 in a row)." },
+        notifyHook: { kind: "note", note: "Cursor has its own notifications and completion sound, so the kit adds none. Turn them on in Cursor Settings > General > Notifications.", docs: "https://forum.cursor.com/t/how-to-disable-sounds-2026-version/170259" },
         questionUi: { kind: "yes", name: "the ask question tool", docs: "https://cursor.com/changelog/2-4" },
     },
     {
@@ -93,6 +96,7 @@ export const TOOL_PROFILES = [
             docs: "https://docs.github.com/en/copilot/reference/hooks-reference",
             note: "Copilot CLI and the cloud agent document blocking a stop; VS Code doesn't yet, so there the verify skill and the pre-commit checks are the fallback.",
         },
+        notifyHook: { kind: "copilot-hooks", file: ".github/hooks/dayonekit.json", docs: "https://docs.github.com/en/copilot/reference/hooks-reference#notification-hook" },
         questionUi: { kind: "yes", name: "askQuestions (VS Code)", docs: "https://code.visualstudio.com/docs/agents/reference/tools-reference" },
     },
     {
@@ -119,6 +123,7 @@ export const TOOL_PROFILES = [
             docs: "https://geminicli.com/docs/hooks/reference",
             note: "Gemini CLI only loads .gemini/settings.json in a trusted folder, and warns before running a project hook for the first time.",
         },
+        notifyHook: { kind: "note", note: "Gemini CLI has its own notifications, so the kit adds none. Set general.enableNotifications to true in ~/.gemini/settings.json.", docs: "https://geminicli.com/docs/cli/notifications/" },
         questionUi: { kind: "yes", name: "ask_user", docs: "https://geminicli.com/docs/tools/ask-user" },
         nextSteps: ["Gemini CLI: on the free tier it was replaced by Antigravity CLI on 2026-06-18 (paid and API-key use continue). If you've moved, run the installer again and pick Google Antigravity."],
     },
@@ -141,6 +146,7 @@ export const TOOL_PROFILES = [
             docs: "https://antigravity.google/docs/hooks/",
             note: "Workspace hooks are blocked in Restricted Mode until you trust the project's folders, and they fail open: if the script can't run, the stop is allowed. The hook runs .dayonekit/stop-gate.mjs by a project-relative path, as Antigravity's own examples do; its docs don't say which folder hooks start in.",
         },
+        notifyHook: { kind: "note", note: "Antigravity has its own notifications, so the kit adds none. Turn on \"Enable notifications for agent\" in its settings.", docs: "https://antigravity.google/docs/settings/" },
         questionUi: { kind: "yes", name: "ask_question", docs: "https://antigravity.google/docs/hooks" },
     },
     {
@@ -413,7 +419,7 @@ export function profileProblems(profiles) {
                 problems.push(`${tool.id}: agents.reads is empty`);
             tool.agents.reads.forEach((l) => checkPath(tool.id, l.dir));
         }
-        for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook]) {
+        for (const spec of [tool.formatHook, tool.secretGuard, tool.senseHook, tool.stopHook, tool.notifyHook]) {
             if (spec && "file" in spec)
                 checkPath(tool.id, spec.file);
         }

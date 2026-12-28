@@ -39,6 +39,7 @@ If a file already exists with different content, compare the two before deciding
 - **Format on edit.** Copy `hooks/format.mjs` to `.dayonekit/format.mjs`. It needs Node.js, or `hooks/run.sh` and the DayOneKit program (see [how-it-works.md](how-it-works.md#without-nodejs)).
 - **Pre-commit checks.** Copy `checks/check.sh` to `.dayonekit/check.sh`, list your commands in `.dayonekit/checks.conf` as `name: command` lines (under `[fast]` for lint and type-check, `[gate]` for tests and build), and add `sh "$(git rev-parse --show-toplevel)/.dayonekit/check.sh" --staged` to `.git/hooks/pre-commit`.
 - **Anti-cheat checks.** Copy `checks/anti-cheat.sh` to `.dayonekit/anti-cheat.sh`; `check.sh` runs it when it's there.
+- **Notifications hook.** Copy `hooks/notify.mjs` to `.dayonekit/`, then add a `Notification` and a `StopFailure` hook to `.claude/settings.json` that call `node "$CLAUDE_PROJECT_DIR/.dayonekit/notify.mjs" --from claude`.
 - **Stop-gate and continuous checks hooks.** Copy `hooks/stop-gate.mjs` and `hooks/sense.mjs` to `.dayonekit/`, then add each tool's hook entry as [how-it-works.md](how-it-works.md) and [supported-tools.md](supported-tools.md) describe (they call `node .dayonekit/stop-gate.mjs --from <tool>` and `node .dayonekit/sense.mjs --from <tool>`). Easier: let the installer write them.
 
 ## 4. Finish

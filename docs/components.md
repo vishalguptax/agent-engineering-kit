@@ -8,7 +8,7 @@ Everything the installer can put into a project, grouped the way the installer s
 |---|---|
 | recommended | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, setup-project skill, new-project skill |
 | minimal | Engineering rules, Agent instructions (AGENTS.md), Auto-format hook |
-| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, setup-project skill, kickoff skill, new-project skill, factory skill |
+| full | Engineering rules, Agent instructions (AGENTS.md), Review policy (REVIEW.md), code-explorer agent, code-architect agent, verifier agent, code-simplifier agent, test-analyzer agent, silent-failure-hunter agent, security-reviewer agent, frontend-reviewer agent, /feature workflow, /quick-fix, /verify-change, /ship-change, /learn, project-conventions skill, Auto-format hook, Secret guard, Pre-commit checks, Anti-cheat checks, Stop-gate hook, Continuous checks hook, Notifications hook, setup-project skill, kickoff skill, new-project skill, factory skill |
 
 Dependencies are added automatically; required components are always installed.
 
@@ -286,3 +286,13 @@ Dependencies are added automatically; required components are always installed.
 - **Also installs:** Pre-commit checks
 - **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)
 - **Installs:** `.dayonekit/sense.mjs` and an after-edit hook for each tool whose docs confirm one (project installs only)
+
+### Notifications hook
+
+`notify` · Plays a sound and shows a desktop notification when the agent needs you, has finished, or was stopped by an error.
+
+- **What it is:** A small Node script plus a notification hook for Claude Code and Copilot CLI (Copilot: only when it needs you). It uses what macOS, Windows and Linux already have, and shows only the status and the folder's name, never your code or messages. Other tools, such as Codex and Cursor, have their own notifications; the installer tells you which setting to turn on.
+- **When it's used:** In Claude Code, when you seem to be away: about 6 seconds after it asks something, about a minute after it finishes, or at once when an error or usage limit stops it. Install it with --global to have it in all your projects, or set DAYONEKIT_NOTIFY=off to turn it off for yourself.
+- **Example:** `You switch to your browser → a sound and "Claude Code: my-shop. Waiting for your answer or approval."`
+- **Needs (not installed by the tool):** Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Linux: notify-send, and canberra-gtk-play or paplay for the sound
+- **Installs:** `.dayonekit/notify.mjs` and a notification hook for Claude Code and Copilot CLI

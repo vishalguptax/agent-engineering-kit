@@ -110,7 +110,7 @@ Guides that help with or without the kit:
 | **Agent instructions** | A short block in `AGENTS.md` (about 700 tokens) with the always-on rules as pass/fail lines and what "done" means, for every tool, between markers so it can be updated or removed cleanly (Claude Code gets a one-line `@AGENTS.md` import in `CLAUDE.md`) |
 | **Agents** | Task-shaped helpers, each with one job and its own context:<br>`code-explorer` (maps existing code) and `code-architect` (designs the change)<br>`verifier` (runs real checks, reports evidence) and `code-simplifier` (cleans up without changing behavior)<br>`test-analyzer`, `silent-failure-hunter`, `security-reviewer`, and optional `frontend-reviewer` (focused reviews) |
 | **Skills** | `feature` (plan to review, for bigger work), `quick-fix` (small changes), `verify-change` (proof it works), `ship-change` (commits + PR), `learn` (turns a correction into a rule), and `project-conventions` (detects your stack and commands) |
-| **Approach skills** | `new-project` (from an empty folder to a running app with one test), `setup-project` (scans your project after installing, suggests rules, checks and parts, and saves only what you approve) and `kickoff` (in Full: one message before non-trivial work, with what it understood, at most 3 costed questions, or "use my Profile defaults") |
+| **Approach skills** | `new-project` (from an empty folder to a running app with one test), `setup-project` (scans your project after installing, suggests rules, checks and parts, and saves only what you approve) and `kickoff` (in Full: one message before non-trivial work, with what it understood, at most 3 questions, or "use my Profile defaults") |
 | **Factory skill** (optional) | `factory`: hand over an approved spec, get back a finished branch with proof |
 | **Auto-format hook** | Formats every file the agent edits with *your* project's formatter (`.dayonekit/format.mjs`, run by Node) |
 | **Review policy** | `REVIEW.md`, and `.cursor/BUGBOT.md` for Cursor: what an automatic code reviewer should look for |
@@ -119,6 +119,7 @@ Guides that help with or without the kit:
 | **Anti-cheat checks** (optional) | Fails the checks when a change adds `@ts-ignore`, `eslint-disable` and the like, skips a test or deletes one, unless the line says why with `dayonekit: allow` |
 | **Stop-gate hook** (optional) | Keeps the agent working while the checks fail (at most 3 times in a row), in the tools whose docs confirm a blocking stop hook |
 | **Continuous checks hook** (optional) | After each edit, runs the `[fast]` checks and sends only the failures back to the agent, when your Harness Profile asks for it |
+| **Notifications hook** (optional) | A sound and a desktop notification when the agent needs you, has finished, or was stopped by an error, on macOS, Windows and Linux. For Claude Code, and Copilot CLI when it needs you; for other tools, the installer names their own setting. `DAYONEKIT_NOTIFY=off` turns it off |
 
 Full details for each part are in [docs/components.md](docs/components.md). The presets are `recommended` (the default), `minimal` and `full` (every part); `--list-components` lists every part.
 

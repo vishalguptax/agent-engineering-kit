@@ -95,7 +95,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          (cd installer && npx tsx --test test/install-powershell.test.ts)
+          (cd installer && npx tsx --test test/install-powershell.test.ts test/notify.test.ts)
           python -m http.server 8123 --bind 127.0.0.1 --directory installer/standalone &
           server=$!
           trap 'kill $server' EXIT

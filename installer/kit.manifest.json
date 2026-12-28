@@ -26,12 +26,12 @@
   "presets": {
     "recommended": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "setup-project", "new-project"],
     "minimal": ["rules", "instructions", "format-hook"],
-    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "setup-project", "kickoff", "new-project", "factory"]
+    "full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "notify", "setup-project", "kickoff", "new-project", "factory"]
   },
   "olderPresets": {
     "everything": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "setup-project", "kickoff", "new-project"],
     "harness-lite": ["kickoff", "setup-project", "stop-gate", "anti-cheat"],
-    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "setup-project", "kickoff", "new-project", "factory"]
+    "harness-full": ["rules", "instructions", "review-policy", "code-explorer", "code-architect", "verifier", "code-simplifier", "test-analyzer", "silent-failure-hunter", "security-reviewer", "frontend-reviewer", "feature", "quick-fix", "verify-change", "ship-change", "learn", "project-conventions", "format-hook", "secret-guard", "checks", "anti-cheat", "stop-gate", "sense-hook", "notify", "setup-project", "kickoff", "new-project", "factory"]
   },
   "components": [
     {
@@ -425,6 +425,29 @@
       ],
       "dependsOn": ["checks"],
       "external": ["Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)"],
+      "required": false
+    },
+    {
+      "id": "notify",
+      "name": "Notifications hook",
+      "category": "Hooks & Safety",
+      "summary": "Plays a sound and shows a desktop notification when the agent needs you, has finished, or was stopped by an error.",
+      "explanation": {
+        "what": "A small Node script plus a notification hook for Claude Code and Copilot CLI (Copilot: only when it needs you). It uses what macOS, Windows and Linux already have, and shows only the status and the folder's name, never your code or messages. Other tools, such as Codex and Cursor, have their own notifications; the installer tells you which setting to turn on.",
+        "when": "In Claude Code, when you seem to be away: about 6 seconds after it asks something, about a minute after it finishes, or at once when an error or usage limit stops it. Install it with --global to have it in all your projects, or set DAYONEKIT_NOTIFY=off to turn it off for yourself.",
+        "example": "You switch to your browser → a sound and \"Claude Code: my-shop. Waiting for your answer or approval.\""
+      },
+      "artifacts": [
+        {
+          "kind": "notify",
+          "source": "hooks/notify.mjs"
+        }
+      ],
+      "dependsOn": [],
+      "external": [
+        "Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)",
+        "Linux: notify-send, and canberra-gtk-play or paplay for the sound"
+      ],
       "required": false
     },
     {

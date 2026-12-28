@@ -23,6 +23,7 @@ export function artifactSources(artifact) {
         case "format-hook":
         case "stop-gate":
         case "sense-hook":
+        case "notify":
             return [artifact.source, HOOK_RUNNER_SOURCE];
         default:
             return [artifact.source];

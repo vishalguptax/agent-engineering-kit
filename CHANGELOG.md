@@ -19,6 +19,7 @@ Clearer skills, and one step that fits the kit to your project. Run `npx dayonek
 - **Review findings get checked before they're fixed:** `feature` drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.
 - **`quick-fix` starts more reliably** for bug fixes and small changes.
 - **Less talk about cost.** `kickoff` no longer lists the token cost of every option. The agent gives a rough estimate, and asks first, only when the work will be unusually long or expensive, and never lowers quality to save tokens.
+- **New, optional: notifications.** A sound and a desktop notification on macOS, Windows and Linux when Claude Code needs you, has finished while you were away, or was stopped by an error or usage limit; for Copilot CLI, when it needs you. It's in Full, or tick it under **Add or remove components** in the installer; with `--global` it covers all your projects.
 - **A guide to the agents:** [Which agent does what](docs/start-here.md#which-agent-does-what).
 
 ## 3.0.0 — 2026-12-28

@@ -132,6 +132,17 @@
             <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook)</dd></div>
           </dl>
         </article>
+        <article id="notify">
+          <h3><code>notify</code></h3>
+          <p>Plays a sound and shows a desktop notification when the agent needs you, has finished, or was stopped by an error.</p>
+          <dl>
+            <div><dt>What it does</dt><dd>A small Node script plus a notification hook for Claude Code and Copilot CLI (Copilot: only when it needs you). It uses what macOS, Windows and Linux already have, and shows only the status and the folder's name, never your code or messages. Other tools, such as Codex and Cursor, have their own notifications; the installer tells you which setting to turn on.</dd></div>
+            <div><dt>When it’s used</dt><dd>In Claude Code, when you seem to be away: about 6 seconds after it asks something, about a minute after it finishes, or at once when an error or usage limit stops it. Install it with --global to have it in all your projects, or set DAYONEKIT_NOTIFY=off to turn it off for yourself.</dd></div>
+            <div><dt>Example</dt><dd>You switch to your browser → a sound and &quot;Claude Code: my-shop. Waiting for your answer or approval.&quot;</dd></div>
+            <div><dt>Presets</dt><dd>full</dd></div>
+            <div><dt>Needs</dt><dd>Node.js 18+ or the DayOneKit program from install.sh (it runs the hook); Linux: notify-send, and canberra-gtk-play or paplay for the sound</dd></div>
+          </dl>
+        </article>
       </div>
       <!-- /bake:safety -->
     </section>
