@@ -2,6 +2,19 @@
 
 This project follows [Semantic Versioning](https://semver.org). The kit version lives in `installer/kit.manifest.json` (`kitVersion`) and is written into every install record.
 
+## 3.1.0 — 2026-12-29
+
+Clearer skills, and one step that fits the kit to your project. Run `npx dayonekit@latest` and choose **Update**.
+
+- **New `setup-project` skill.** After installing, tell your agent *"Use the setup-project skill."* It scans the project and suggests the project section of `AGENTS.md`, check commands, kit parts and work preferences, and saves only what you approve. If a pattern in your code causes a real problem, it can suggest a better one with its risk and effort. It never changes your code.
+- **It replaces `harness-setup`.** Update swaps the skill and keeps your Harness Profile. The old name still works in `--components`.
+- **The agent judges your suggestions before it agrees.** If another way is clearly better, it says why before building yours, and waits. Then you decide; "do it anyway" is enough. Risky actions still need their own approval.
+- **`learn` starts by itself** when you correct something that could happen again, or say "always", "never" or "remember this". It asks once, after the task, and saves only what you approve.
+- **One rule for plan approval:** a feature or a change across several modules needs an approved plan; a clear small fix doesn't.
+- **`kickoff` is now only in Full.** Existing installs keep it.
+- **Fewer sub-agents for small features:** `feature` uses the design and clean-up agents only when the change is big enough.
+- **A guide to the agents:** [Which agent does what](docs/start-here.md#which-agent-does-what).
+
 ## 3.0.0 — 2026-12-28
 
 The kit's folder and markers now use the project's name. Run `npx dayonekit@latest` in your project and choose **Update**.

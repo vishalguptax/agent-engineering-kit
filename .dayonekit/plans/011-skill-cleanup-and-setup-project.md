@@ -116,3 +116,8 @@ Tests first in each one.
 3.1.0: the old component name and existing installs keep working.
 
 ## Build log
+- 2026-12-29: Slices 1–3 built. Trials used `claude-sonnet-5-6` in scratch projects, old kit (3.0.0) against new; about $7 in all.
+  - Judge rule: the first wording let the agent build the worse idea and object afterwards. Reworded to "say why before building mine, and wait": it objected first in 5 of 6 runs (old kit: 0 of 2), and never stalled on a good idea or a matter of taste (6 of 6).
+  - `learn`: asked after a repeatable correction in 5 of 5 runs, stayed quiet after a one-off in 4 of 4, and never saved without a yes.
+  - `setup-project`: 4 runs on 3 projects; nothing changed before approval, and only approved items were saved. It hadn't said that `checks` adds a pre-commit hook; now it does.
+  - Backend review (R8): the current agents caught all 4 planted bugs, one run each. No `backend-reviewer`.
