@@ -219,15 +219,17 @@ Asking costs the human's attention; guessing costs rework. Ask at a few fixed po
 **How to ask**
 - One batched message per gate, with at most 3 questions (setup-project may ask up to 5). The **feature** skill's interview is part of agreeing on the plan (G3), so it may take more messages, one question at a time.
 - Each question has 2–4 options; one is marked **Recommended**, with a one-line reason from the repo.
-- At kickoff, each option shows its speed and token cost, and the last option is "Use my Profile defaults and go".
+- At kickoff, the last option is "Use my Profile defaults and go".
 - Use the tool's question tool if it has one; otherwise plain text with numbered options.
 - After "use the defaults" or "just do it", don't ask again until the next gate.
 
-**Execution choices and their cost**
-- **Single session:** cheapest; slowest on big tasks.
-- **Sub-agents in parallel:** faster wall-clock, more tokens. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
+**Time and cost.** Don't bring them up for normal work. If the work will be unusually long or expensive (many sub-agents, hours of runs, paid services), give a rough estimate with the plan and get it confirmed before you start. Never skip a check or lower quality to save tokens.
+
+**Execution choices**
+- **Single session:** the default; slower on big tasks.
+- **Sub-agents in parallel:** faster on big tasks. Only for slices that touch different files; each sub-agent verifies its slice and the main agent runs the final gate. Never fan out without the human choosing it.
 - **Fresh session:** for a heavy context or a long task: write `.dayonekit/sessions/NNN-handoff.md` and print a ready-to-paste prompt.
-- **Verification:** a final gate saves tokens; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
+- **Verification:** a final gate is the default; continuous checks after every edit (the sense hook, or Strict mode) catch mistakes earlier for cheaper models or risky code.
 
 ---
 

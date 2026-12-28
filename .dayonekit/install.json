@@ -3,7 +3,7 @@
   "kitVersion": "3.1.0",
   "mode": "project",
   "installedAt": "2026-10-09T09:28:52.078Z",
-  "updatedAt": "2026-12-28T19:44:21.816Z",
+  "updatedAt": "2026-12-28T20:05:04.820Z",
   "components": [
     "rules",
     "instructions",
@@ -242,7 +242,7 @@
       "toolIds": [
         "claude-code"
       ],
-      "installedHash": "10430e413ef15445f0388b53937a72d8f7e21bb6337f5ccaa78ab6bcc29e9f98"
+      "installedHash": "f5cbe3ffc1f5629a6eb12ee62440783fe83bc1918e5209ab3893a2d1d68509f2"
     },
     {
       "path": ".dayonekit/plan-template.md",
@@ -404,6 +404,7 @@
     ".dayonekit/backup/2026-12-28T19-12-54Z",
     ".dayonekit/backup/2026-12-28T19-35-36Z",
     ".dayonekit/backup/2026-12-28T19-36-37Z",
-    ".dayonekit/backup/2026-12-28T19-44-21Z"
+    ".dayonekit/backup/2026-12-28T19-44-21Z",
+    ".dayonekit/backup/2026-12-28T20-05-04Z"
   ]
 }

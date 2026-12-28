@@ -58,6 +58,6 @@ Pin `--model` so results stay comparable over time. Add `-j 4` to run in paralle
 
 ## Rule for use
 
-Before adding a rule or step to the kit, run a task that needs it on the current kit, at least 5 times. If the agent already does the right thing, don't add it. If it fails, make the change, run the same task again, and keep the change only if it clearly fails less. Set the pass mark before running, and read the replies as well as the scores.
+Before adding a rule or step that's meant to change what agents do, run a task that needs it on the current kit, at least 5 times. If the agent already does the right thing, don't add it. If it fails, make the change, run the same task again, and keep the change only if it clearly fails less. Set the pass mark before running, and read the replies as well as the scores.
 
 At each new model generation, try removing one kit step, rerun, and keep the removal if the delta holds. Make the change in `kit/` on a branch, run `node evals/sync-kit.mjs`, run the same command with the same `--model`, and compare against the last run's mean Δ and per-case Δ. If the change is to an installer setting rather than to `kit/`, use `--preset` (for example, `minimal` measures the rules alone).

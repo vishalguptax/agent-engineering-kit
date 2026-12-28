@@ -18,6 +18,7 @@ Clearer skills, and one step that fits the kit to your project. Run `npx dayonek
 - **`ship-change` commits on a new branch** when you're on the main branch, unless you or the project say to commit to main.
 - **Review findings get checked before they're fixed:** `feature` drops a finding that's wrong and says why, instead of adding code for a problem that can't happen.
 - **`quick-fix` starts more reliably** for bug fixes and small changes.
+- **Less talk about cost.** `kickoff` no longer lists the token cost of every option. The agent gives a rough estimate, and asks first, only when the work will be unusually long or expensive, and never lowers quality to save tokens.
 - **A guide to the agents:** [Which agent does what](docs/start-here.md#which-agent-does-what).
 
 ## 3.0.0 — 2026-12-28

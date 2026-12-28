@@ -27,8 +27,8 @@ Leave out any part with nothing to change. For each item, name the file it came 
 |---|---|
 | **Ask policy** | Ask at kickoff only, for non-trivial work · Ask at kickoff for everything non-trivial, even when the Profile decides · Never ask, use the Profile |
 | **Default mode** | Standard (feature workflow) · Quick (quick-fix) · Strict (feature workflow, all reviewers, checks after every edit) |
-| **Execution** | Single session (cheapest) · Sub-agents for independent slices (faster, more tokens) · Fresh session per plan (a handoff file and a ready-to-paste prompt) |
-| **Verification** | Final gate only (saves tokens; good for frontier models) · Continuous: quick checks after every edit (for cheaper models or risky code) |
+| **Execution** | Single session (default) · Sub-agents for independent slices (faster on big tasks) · Fresh session per plan (a handoff file and a ready-to-paste prompt) |
+| **Verification** | Final gate only (default; good for frontier models) · Continuous: quick checks after every edit (for smaller models or risky code) |
 | **Always ask before** | Always: destructive commands, dependency changes, pushing. Offer to add more (deleting files, migrations, public API changes) |
 
 End with: approve all, approve some (which numbers), or change something.

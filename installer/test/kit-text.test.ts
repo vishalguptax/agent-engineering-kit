@@ -86,3 +86,10 @@ test("quick-fix's description says when to use it, not its steps", () => {
   assert.match(description("quick-fix"), /^Use for /);
   assert.doesNotMatch(description("quick-fix"), /verify loop/);
 });
+
+test("cost is mentioned only before unusually long or expensive work, and never lowers quality", () => {
+  const gates = rules.slice(rules.indexOf("## 11. Decision Gates"));
+  assert.match(gates, /unusually long or expensive[^\n]*rough estimate[^\n]*confirm/);
+  assert.match(gates, /Never skip a check or lower quality to save tokens/);
+  assert.doesNotMatch(gates, /each option shows its speed and token cost/);
+});

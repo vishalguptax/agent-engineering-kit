@@ -20,13 +20,14 @@ test("the harness skills point to the rulebook's asking rules instead of repeati
   }
 });
 
-test("kickoff sends one message: what it understood, up to 3 costed questions, and a use-the-defaults option", () => {
+test("kickoff sends one message: what it understood, up to 3 questions, and a use-the-defaults option", () => {
   const text = skill("kickoff");
   assert.match(text, /\*\*one\*\* message/i);
   assert.match(text, /What I understood/);
   assert.match(text, /Use my Profile defaults and go/);
   for (const option of ["Single session", "Sub-agents", "Fresh session", "Quick", "Standard", "Strict", "Final gate", "Continuous"]) assert.ok(text.includes(option), option);
-  assert.match(text, /speed and token cost/i);
+  assert.doesNotMatch(text, /each option shows its speed and token cost/i);
+  assert.match(text, /unusually long or expensive/);
   assert.match(text, /only when the slices touch different files/i, "sub-agents are offered only for independent slices");
   assert.match(text, /\.dayonekit\/sessions\/NNN-handoff\.md/, "a fresh session gets a handoff file");
   assert.match(text, /ready-to-paste prompt/i);
